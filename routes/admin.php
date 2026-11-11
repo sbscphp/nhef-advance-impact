@@ -366,7 +366,7 @@ Route::prefix('v1/admin')->group(function () {
         });
 
         // Every route below is shared by both scopes (DashboardService branches internally on
-        // AdminScopeEnum::current()), except campaign-tracking (NHEF-only) and
+        // AdminScopeEnum::current(), or relies on tenant scoping for campaign-tracking), except
         // donation-intelligence (Institution-only).
         Route::prefix('dashboard')->group(function () {
             Route::get('/national-snapshot', [AdminDashboardController::class, 'nationalSnapshot'])

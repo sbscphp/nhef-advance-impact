@@ -126,15 +126,15 @@ class DashboardService
     }
 
     /**
-     * NHEF-only: cross-institution active campaign progress. No Institution Admin equivalent
-     * exists on their dashboard (their own campaigns show only as a count, in snapshot()).
+     * NHEF sees active campaign progress across every institution; an Institution Admin sees the
+     * same card scoped to just their own institution's campaigns - CampaignInstitution's own
+     * tenant scope (BelongsToTenant) already restricts {@see self::$campaignInstitutionRepository}'s
+     * query automatically, so no extra scoping is needed here.
      *
      * @param  array<string, mixed>  $filters
      */
     public function campaignTracking(array $filters): LengthAwarePaginator
     {
-        $this->assertNhefScope('This dashboard card is only available to NHEF-level accounts.');
-
         $perPage = max(1, min((int) ($filters['per_page'] ?? 10), 100));
         $paginator = $this->campaignInstitutionRepository->paginateActiveTracking($filters, $perPage);
 
