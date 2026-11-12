@@ -19,6 +19,7 @@ class GenericDatabaseNotification extends Notification implements ShouldQueue
     /**
      * @param  array<string, mixed>  $meta
      * @param  list<string>  $tags
+     * @param  list<array{label: string, value: string}>|null  $detailsRows
      */
     public function __construct(
         public readonly string $module,
@@ -27,7 +28,9 @@ class GenericDatabaseNotification extends Notification implements ShouldQueue
         public readonly string $message,
         public readonly array $meta = [],
         public readonly ?string $actionUrl = null,
+        public readonly ?string $actionText = null,
         public readonly ?string $mailSubject = null,
+        public readonly ?array $detailsRows = null,
         public readonly ?string $icon = null,
         public readonly string $severity = 'info',
         public readonly array $tags = [],
@@ -61,7 +64,8 @@ class GenericDatabaseNotification extends Notification implements ShouldQueue
                 // Not `message`: Laravel's Mailer injects its own `$message` view variable and would clobber it.
                 'bodyText' => $this->message,
                 'actionUrl' => $this->actionUrl,
-                'actionText' => 'Open',
+                'actionText' => $this->actionText ?? 'Open',
+                'detailsRows' => $this->detailsRows,
             ]);
     }
 
@@ -77,6 +81,7 @@ class GenericDatabaseNotification extends Notification implements ShouldQueue
             'message' => $this->message,
             'meta' => $this->meta,
             'action_url' => $this->actionUrl,
+            'action_text' => $this->actionText,
             'mail_subject' => $this->mailSubject,
             'icon' => $this->icon,
             'severity' => $this->severity,

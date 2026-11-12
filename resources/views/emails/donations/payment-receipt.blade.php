@@ -9,12 +9,18 @@
 
 @section('content')
     @include('emails.components.details-table', [
-        'rows' => [
+        'rows' => array_filter([
             ['label' => 'Campaign', 'value' => $campaignTitle],
             ['label' => 'Amount', 'value' => $amountFormatted],
-            ['label' => 'Reference', 'value' => $reference],
-        ],
+            filled($paymentMethodLabel ?? null) ? ['label' => 'Payment Method', 'value' => $paymentMethodLabel] : null,
+            filled($paymentDate ?? null) ? ['label' => 'Payment Date', 'value' => $paymentDate] : null,
+            ['label' => 'Receipt No.', 'value' => $reference],
+        ]),
     ])
+
+    @if(filled($receiptUrl ?? null))
+        @include('emails.components.button', ['url' => $receiptUrl, 'label' => 'Download Receipt'])
+    @endif
 
     <p style="margin:0; font-size:14px; line-height:1.6; color:{{ $theme->text_color }};">If you did not make this payment, please contact us at <a href="mailto:{{ $supportEmail }}">{{ $supportEmail }}</a>.</p>
 @endsection

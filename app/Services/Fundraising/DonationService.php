@@ -8,6 +8,7 @@ use App\Enums\DonationFrequencyEnum;
 use App\Enums\DonationStatusEnum;
 use App\Enums\eRole;
 use App\Enums\ModuleEnums;
+use App\Enums\PaymentMethodEnum;
 use App\Enums\PaymentStatusEnum;
 use App\Enums\UserTypeEnum;
 use App\Exceptions\ApiException;
@@ -40,6 +41,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class DonationService
@@ -569,6 +571,7 @@ class DonationService
                 : null;
 
             $payment = $this->paymentRepository->markSuccessful($payment, [
+                'method' => PaymentMethodEnum::fromGatewayChannel($result['channel'] ?? null)?->value,
                 'paid_at' => now(),
                 'card_last_four' => $result['card_last_four'],
                 'meta' => array_filter([
@@ -808,11 +811,21 @@ class DonationService
      */
     private function notifyPaymentSucceeded(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference): string
     {
+        $receiptUrl = URL::signedRoute('receipts.download', ['uuid' => $payment->uuid]);
+
         if ($donation->isGuest()) {
-            $this->sendGuestReceipt($donation, $campaign, $payment, $reference);
+            $this->sendGuestReceipt($donation, $campaign, $payment, $reference, $receiptUrl);
 
             return 'A payment receipt email has been sent to '.$donation->guest_email.'.';
         }
+
+        $detailsRows = array_filter([
+            ['label' => 'Campaign', 'value' => $campaign->title],
+            ['label' => 'Amount', 'value' => Money::format($payment->amount, $payment->currency)],
+            $payment->method !== null ? ['label' => 'Payment Method', 'value' => PaymentMethodEnum::from($payment->method)->label()] : null,
+            ['label' => 'Payment Date', 'value' => ($payment->paid_at ?? now())->toFormattedDateString()],
+            ['label' => 'Receipt No.', 'value' => $reference],
+        ]);
 
         $notification = new GenericDatabaseNotification(
             module: ModuleEnums::fundraising->value,
@@ -820,8 +833,11 @@ class DonationService
             title: 'Donation received',
             message: 'Thank you! Your donation of '.Money::format($payment->amount, $payment->currency).' towards "'.$campaign->title.'" was received.',
             meta: ['donation_uuid' => $donation->uuid, 'campaign_uuid' => $campaign->uuid],
+            actionUrl: $receiptUrl,
+            actionText: 'Download Receipt',
             sendMail: true,
             mailSubject: 'Donation received - '.$campaign->title,
+            detailsRows: $detailsRows,
         );
 
         try {
@@ -886,7 +902,7 @@ class DonationService
             ?? null;
     }
 
-    private function sendGuestReceipt(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference): void
+    private function sendGuestReceipt(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference, string $receiptUrl): void
     {
         try {
             $theme = app(ThemeResolver::class)->resolveForMail();
@@ -897,6 +913,9 @@ class DonationService
                 $campaign->title,
                 Money::format($payment->amount, $payment->currency),
                 $reference,
+                $receiptUrl,
+                $payment->method !== null ? PaymentMethodEnum::from($payment->method)->label() : null,
+                ($payment->paid_at ?? now())->toFormattedDateString(),
             ));
         } catch (\Throwable $th) {
             Log::warning('Guest donation receipt email failed.', [

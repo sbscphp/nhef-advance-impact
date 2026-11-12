@@ -4,6 +4,7 @@ namespace App\Services\Fundraising;
 
 use App\Enums\AuditActionEnum;
 use App\Enums\ModuleEnums;
+use App\Enums\PaymentMethodEnum;
 use App\Enums\PaymentStatusEnum;
 use App\Enums\PledgeFrequencyEnum;
 use App\Enums\PledgeInstallmentStatusEnum;
@@ -34,6 +35,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class PledgeService
@@ -268,6 +270,7 @@ class PledgeService
     {
         return DB::transaction(function () use ($payment, $result, $reference, $request): array {
             $payment = $this->paymentRepository->markSuccessful($payment, [
+                'method' => PaymentMethodEnum::fromGatewayChannel($result['channel'] ?? null)?->value,
                 'paid_at' => now(),
                 'card_last_four' => $result['card_last_four'],
                 'meta' => array_filter([
@@ -332,7 +335,7 @@ class PledgeService
                 );
             }
 
-            $emailNotice = $this->notifyPaymentSucceeded($pledge, $campaign, $reference);
+            $emailNotice = $this->notifyPaymentSucceeded($pledge, $campaign, $payment, $reference);
 
             return [
                 'payment' => $payment,
@@ -456,13 +459,23 @@ class PledgeService
      *
      * @return string a human-readable note on which email was sent, for the verify response.
      */
-    private function notifyPaymentSucceeded(Pledge $pledge, Campaign $campaign, string $reference): string
+    private function notifyPaymentSucceeded(Pledge $pledge, Campaign $campaign, PledgePayment $payment, string $reference): string
     {
+        $receiptUrl = URL::signedRoute('pledge-receipts.download', ['uuid' => $payment->uuid]);
+
         if ($pledge->isGuest()) {
-            $this->sendGuestReceipt($pledge, $campaign, $reference);
+            $this->sendGuestReceipt($pledge, $campaign, $payment, $reference, $receiptUrl);
 
             return 'A payment receipt email has been sent to '.$pledge->guest_email.'.';
         }
+
+        $detailsRows = array_filter([
+            ['label' => 'Campaign', 'value' => $campaign->title],
+            ['label' => 'Amount', 'value' => Money::format($payment->amount, $payment->currency)],
+            $payment->method !== null ? ['label' => 'Payment Method', 'value' => PaymentMethodEnum::from($payment->method)->label()] : null,
+            ['label' => 'Payment Date', 'value' => ($payment->paid_at ?? now())->toFormattedDateString()],
+            ['label' => 'Receipt No.', 'value' => $reference],
+        ]);
 
         $notification = new GenericDatabaseNotification(
             module: ModuleEnums::fundraising->value,
@@ -470,8 +483,11 @@ class PledgeService
             title: 'Payment received',
             message: 'Thank you! Your payment of '.$pledge->currency.' '.number_format((float) $pledge->amount_paid, 2).' towards "'.$campaign->title.'" was received.',
             meta: ['pledge_uuid' => $pledge->uuid, 'campaign_uuid' => $campaign->uuid],
+            actionUrl: $receiptUrl,
+            actionText: 'Download Receipt',
             sendMail: true,
             mailSubject: 'Payment received - '.$campaign->title,
+            detailsRows: $detailsRows,
         );
 
         try {
@@ -488,7 +504,7 @@ class PledgeService
         return 'A payment confirmation email has been sent to your registered email address.';
     }
 
-    private function sendGuestReceipt(Pledge $pledge, Campaign $campaign, string $reference): void
+    private function sendGuestReceipt(Pledge $pledge, Campaign $campaign, PledgePayment $payment, string $reference, string $receiptUrl): void
     {
         try {
             $theme = app(ThemeResolver::class)->resolveForMail();
@@ -497,8 +513,11 @@ class PledgeService
                 $pledge->guest_name,
                 $theme,
                 $campaign->title,
-                Money::format($pledge->amount_paid, $pledge->currency),
+                Money::format($payment->amount, $payment->currency),
                 $reference,
+                $receiptUrl,
+                $payment->method !== null ? PaymentMethodEnum::from($payment->method)->label() : null,
+                ($payment->paid_at ?? now())->toFormattedDateString(),
             ));
         } catch (\Throwable $th) {
             Log::warning('Guest payment receipt email failed.', [

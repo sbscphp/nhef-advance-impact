@@ -55,7 +55,7 @@
     </table>
 
     <div class="amount-box">
-        <div class="amount-label">Total Donation Amount</div>
+        <div class="amount-label">{{ $amountLabel ?? 'Total Donation Amount' }}</div>
         <p class="amount-value">{{ $amountFormatted }}</p>
     </div>
 
@@ -75,11 +75,11 @@
         </table>
     </div>
 
-    <p class="section-title">Donation Details</p>
+    <p class="section-title">{{ $detailsSectionTitle ?? 'Donation Details' }}</p>
     <div class="info-box">
         <table class="info-table">
             <tr>
-                <td class="info-label">Donation Date</td>
+                <td class="info-label">{{ $dateLabel ?? 'Donation Date' }}</td>
                 <td class="info-value">{{ $donationDate }}</td>
             </tr>
             <tr>
@@ -122,7 +122,7 @@
     </table>
 
     <div class="footer">
-        This is an official donation receipt. For questions regarding this donation, please contact us at
+        This is an official {{ $footerNoun ?? 'donation' }} receipt. For questions regarding this {{ $footerNoun ?? 'donation' }}, please contact us at
         {{ $contactEmail }} or visit {{ $website }}.
     </div>
 </body>
