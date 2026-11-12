@@ -3,6 +3,8 @@
 namespace App\Services\Fundraising;
 
 use App\Enums\AuditActionEnum;
+use App\Enums\CampaignTypeEnum;
+use App\Enums\eRole;
 use App\Enums\ModuleEnums;
 use App\Enums\PaymentMethodEnum;
 use App\Enums\PaymentStatusEnum;
@@ -19,7 +21,10 @@ use App\Models\PledgeInstallment;
 use App\Models\PledgePayment;
 use App\Models\User;
 use App\Notifications\GenericDatabaseNotification;
+use App\Repositories\Contracts\Admin\AdminRepositoryInterface;
 use App\Repositories\Contracts\Campaign\CampaignRepositoryInterface;
+use App\Repositories\Contracts\CampaignInstitution\CampaignInstitutionRepositoryInterface;
+use App\Repositories\Contracts\Institution\InstitutionRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeInstallmentRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgePaymentRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeRepositoryInterface;
@@ -49,6 +54,9 @@ class PledgeService
         private readonly NotificationDispatchService $notificationDispatchService,
         private readonly PaymentMethodService $paymentMethodService,
         private readonly CustomFieldValueService $customFieldValueService,
+        private readonly AdminRepositoryInterface $adminRepository,
+        private readonly CampaignInstitutionRepositoryInterface $campaignInstitutionRepository,
+        private readonly InstitutionRepositoryInterface $institutionRepository,
     ) {}
 
     /**
@@ -336,6 +344,7 @@ class PledgeService
             }
 
             $emailNotice = $this->notifyPaymentSucceeded($pledge, $campaign, $payment, $reference);
+            $this->notifyInstitutionOfPledgePayment($pledge, $campaign, $payment);
 
             return [
                 'payment' => $payment,
@@ -502,6 +511,56 @@ class PledgeService
         }
 
         return 'A payment confirmation email has been sent to your registered email address.';
+    }
+
+    /**
+     * Notifies only the "Institution Admin" role. For NGD campaigns (which span many
+     * institutions), uses the pledger's own institution, not every participant - matches
+     * DonationService::notifyInstitutionOfDonation()'s same reasoning.
+     */
+    private function notifyInstitutionOfPledgePayment(Pledge $pledge, Campaign $campaign, PledgePayment $payment): void
+    {
+        $institutionId = $this->resolvePledgeInstitutionId($pledge, $campaign);
+
+        if ($institutionId === null) {
+            return;
+        }
+
+        $adminUuids = $this->adminRepository->uuidsForInstitutionsWithRole([$institutionId], eRole::INSTITUTION_ADMIN->value);
+
+        try {
+            $this->notificationDispatchService->notifyAdminsByUuids($adminUuids, new GenericDatabaseNotification(
+                module: ModuleEnums::fundraising->value,
+                event: 'pledge_payment_received',
+                title: 'New pledge payment received',
+                message: $pledge->donorName().' paid '.Money::format($payment->amount, $payment->currency).' towards their pledge for "'.$campaign->title.'".',
+                meta: ['pledge_uuid' => $pledge->uuid, 'campaign_uuid' => $campaign->uuid],
+                sendMail: true,
+                mailSubject: 'New pledge payment received - '.$campaign->title,
+            ));
+        } catch (\Throwable $th) {
+            // Same reasoning as notifyPaymentSucceeded(): isolate mail failures from the transaction.
+            Log::warning('Institution pledge-payment-received notification failed.', [
+                'pledge_uuid' => $pledge->uuid,
+                'institution_id' => $institutionId,
+                'error' => $th->getMessage(),
+            ]);
+        }
+    }
+
+    private function resolvePledgeInstitutionId(Pledge $pledge, Campaign $campaign): ?int
+    {
+        if ($campaign->type === CampaignTypeEnum::STANDARD->value) {
+            return $this->campaignInstitutionRepository->allForCampaign($campaign->id)->first()?->institution_id;
+        }
+
+        if ($pledge->user === null || $pledge->user->tertiary_institution_id === null) {
+            return null;
+        }
+
+        return $this->institutionRepository
+            ->institutionIdsByTertiaryInstitutionIds([$pledge->user->tertiary_institution_id])[$pledge->user->tertiary_institution_id]
+            ?? null;
     }
 
     private function sendGuestReceipt(Pledge $pledge, Campaign $campaign, PledgePayment $payment, string $reference, string $receiptUrl): void
