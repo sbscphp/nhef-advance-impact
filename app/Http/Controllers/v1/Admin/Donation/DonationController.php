@@ -171,8 +171,9 @@ class DonationController extends Controller
         try {
             $admin = $this->requireAdmin($request);
             $result = $this->donationService->recordManualDonation($admin, $request->validated(), $request);
+            $message = 'Donation recorded.'.(filled($result['email_notice'] ?? null) ? ' '.$result['email_notice'] : '');
 
-            return JsonResponser::send(false, 'Donation recorded.', DonationResource::make($result['donation'])->resolve(), 201);
+            return JsonResponser::send(false, $message, DonationResource::make($result['donation'])->resolve(), 201);
         } catch (\Throwable $th) {
             return GeneralHelper::handleControllerThrowable($th, 'Admin\Donation\DonationController@store');
         }

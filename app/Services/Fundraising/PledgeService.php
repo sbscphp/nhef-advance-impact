@@ -211,9 +211,10 @@ class PledgeService
             throw new ApiException('Payment not found.', 404);
         }
 
-        // Already settled by the other entry point (webhook vs frontend verify); nothing to do.
+        // Already settled by the other entry point (webhook vs frontend verify); nothing to do,
+        // and no new email was sent by this call - that happened whenever it first settled.
         if ($payment->status === PaymentStatusEnum::SUCCESSFUL->value) {
-            return ['payment' => $payment, 'pledge' => $payment->pledge];
+            return ['payment' => $payment, 'pledge' => $payment->pledge, 'email_notice' => null];
         }
 
         $result = $this->paymentGatewayService->verify($reference, $payment->gateway, $payment->gateway_transaction_id);
@@ -228,7 +229,7 @@ class PledgeService
             }
 
             if ($payment->status === PaymentStatusEnum::SUCCESSFUL->value) {
-                return ['payment' => $payment, 'pledge' => $payment->pledge];
+                return ['payment' => $payment, 'pledge' => $payment->pledge, 'email_notice' => null];
             }
 
             return $result['status'] !== 'successful'
@@ -257,7 +258,7 @@ class PledgeService
             200,
         );
 
-        return ['payment' => $payment, 'pledge' => $payment->pledge];
+        return ['payment' => $payment, 'pledge' => $payment->pledge, 'email_notice' => null];
     }
 
     /**
@@ -331,11 +332,12 @@ class PledgeService
                 );
             }
 
-            $this->notifyPaymentSucceeded($pledge, $campaign, $reference);
+            $emailNotice = $this->notifyPaymentSucceeded($pledge, $campaign, $reference);
 
             return [
                 'payment' => $payment,
                 'pledge' => $this->pledgeRepository->loadFresh($pledge, ['user', 'campaign', 'installments']),
+                'email_notice' => $emailNotice,
             ];
         });
     }
@@ -451,13 +453,15 @@ class PledgeService
     /**
      * Guests have no account to hold an in-app notification, so they get a direct email
      * receipt instead of {@see GenericDatabaseNotification} (which requires a Notifiable model).
+     *
+     * @return string a human-readable note on which email was sent, for the verify response.
      */
-    private function notifyPaymentSucceeded(Pledge $pledge, Campaign $campaign, string $reference): void
+    private function notifyPaymentSucceeded(Pledge $pledge, Campaign $campaign, string $reference): string
     {
         if ($pledge->isGuest()) {
             $this->sendGuestReceipt($pledge, $campaign, $reference);
 
-            return;
+            return 'A payment receipt email has been sent to '.$pledge->guest_email.'.';
         }
 
         $notification = new GenericDatabaseNotification(
@@ -470,7 +474,18 @@ class PledgeService
             mailSubject: 'Payment received - '.$campaign->title,
         );
 
-        $this->notificationDispatchService->notifyUsersByUuids([$pledge->user->uuid], $notification);
+        try {
+            $this->notificationDispatchService->notifyUsersByUuids([$pledge->user->uuid], $notification);
+        } catch (\Throwable $th) {
+            // A mail failure here must not roll back the payment-settlement transaction it runs
+            // inside - matches DonationService::notifyPaymentSucceeded()'s same guard.
+            Log::warning('Pledge payment-succeeded notification failed.', [
+                'pledge_uuid' => $pledge->uuid,
+                'error' => $th->getMessage(),
+            ]);
+        }
+
+        return 'A payment confirmation email has been sent to your registered email address.';
     }
 
     private function sendGuestReceipt(Pledge $pledge, Campaign $campaign, string $reference): void

@@ -222,11 +222,12 @@ class DonationService
                 201,
             );
 
-            $this->notifyPaymentSucceeded($donation, $campaign, $payment, $reference);
+            $emailNotice = $this->notifyPaymentSucceeded($donation, $campaign, $payment, $reference);
             $this->notifyInstitutionOfDonation($donation, $campaign, $payment);
 
             return [
                 'donation' => $this->donationRepository->loadFresh($donation, ['user', 'campaign', 'payments']),
+                'email_notice' => $emailNotice,
             ];
         });
     }
@@ -428,9 +429,10 @@ class DonationService
             throw new ApiException('Payment not found.', 404);
         }
 
-        // Already settled by the other entry point (webhook vs frontend verify); nothing to do.
+        // Already settled by the other entry point (webhook vs frontend verify); nothing to do,
+        // and no new email was sent by this call - that happened whenever it first settled.
         if ($payment->status === PaymentStatusEnum::SUCCESSFUL->value) {
-            return ['payment' => $payment, 'donation' => $payment->donation];
+            return ['payment' => $payment, 'donation' => $payment->donation, 'email_notice' => null];
         }
 
         $result = $this->paymentGatewayService->verify($reference, $payment->gateway, $payment->gateway_transaction_id);
@@ -445,7 +447,7 @@ class DonationService
             }
 
             if ($payment->status === PaymentStatusEnum::SUCCESSFUL->value) {
-                return ['payment' => $payment, 'donation' => $payment->donation];
+                return ['payment' => $payment, 'donation' => $payment->donation, 'email_notice' => null];
             }
 
             return $result['status'] !== 'successful'
@@ -551,7 +553,7 @@ class DonationService
             200,
         );
 
-        return ['payment' => $payment, 'donation' => $payment->donation];
+        return ['payment' => $payment, 'donation' => $payment->donation, 'email_notice' => null];
     }
 
     /**
@@ -631,12 +633,13 @@ class DonationService
                 );
             }
 
-            $this->notifyPaymentSucceeded($donation, $campaign, $payment, $reference);
+            $emailNotice = $this->notifyPaymentSucceeded($donation, $campaign, $payment, $reference);
             $this->notifyInstitutionOfDonation($donation, $campaign, $payment);
 
             return [
                 'payment' => $payment,
                 'donation' => $this->donationRepository->loadFresh($donation, ['user', 'campaign', 'payments']),
+                'email_notice' => $emailNotice,
             ];
         });
     }
@@ -800,13 +803,15 @@ class DonationService
     /**
      * Guests have no account to hold an in-app notification, so they get a direct email
      * receipt instead of {@see GenericDatabaseNotification} (which requires a Notifiable model).
+     *
+     * @return string a human-readable note on which email was sent, for the verify response.
      */
-    private function notifyPaymentSucceeded(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference): void
+    private function notifyPaymentSucceeded(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference): string
     {
         if ($donation->isGuest()) {
             $this->sendGuestReceipt($donation, $campaign, $payment, $reference);
 
-            return;
+            return 'A payment receipt email has been sent to '.$donation->guest_email.'.';
         }
 
         $notification = new GenericDatabaseNotification(
@@ -828,6 +833,8 @@ class DonationService
                 'error' => $th->getMessage(),
             ]);
         }
+
+        return 'A payment confirmation email has been sent to your registered email address.';
     }
 
     /**

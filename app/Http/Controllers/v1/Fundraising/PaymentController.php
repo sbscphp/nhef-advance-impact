@@ -22,8 +22,9 @@ class PaymentController extends Controller
     {
         try {
             $result = $this->pledgeService->verifyPayment($reference, $request);
+            $message = 'Payment verified.'.(filled($result['email_notice'] ?? null) ? ' '.$result['email_notice'] : '');
 
-            return JsonResponser::send(false, 'Payment verified.', [
+            return JsonResponser::send(false, $message, [
                 'payment' => PledgePaymentResource::make($result['payment']),
                 'pledge' => PledgeResource::make($result['pledge']),
             ], 200);
