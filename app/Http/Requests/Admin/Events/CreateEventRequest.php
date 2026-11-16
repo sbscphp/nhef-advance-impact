@@ -23,7 +23,7 @@ class CreateEventRequest extends ApiFormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
             'starts_at' => ['required', 'date'],
-            'ends_at' => ['sometimes', 'nullable', 'date', 'after_or_equal:starts_at'],
+            'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
             'registration_ends_at' => ['sometimes', 'nullable', 'date', 'before_or_equal:starts_at'],
             'banner_image' => ['required', $this->bannerRule()],
             'event_type' => ['required', Rule::in(EventTypeEnum::values())],

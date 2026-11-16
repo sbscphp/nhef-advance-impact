@@ -61,9 +61,8 @@ class Event extends Model
                 ->where('starts_at', '>', $now),
             'ongoing' => $query->where('status', EventStatusEnum::PUBLISHED->value)
                 ->where('starts_at', '<=', $now)
-                ->where(fn (Builder $q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', $now)),
+                ->where('ends_at', '>=', $now),
             'completed' => $query->where('status', EventStatusEnum::PUBLISHED->value)
-                ->whereNotNull('ends_at')
                 ->where('ends_at', '<', $now),
             default => $query->where('status', $displayStatus),
         };
@@ -80,7 +79,7 @@ class Event extends Model
         $now = now();
 
         return $query->orderByRaw(
-            '(CASE WHEN (registration_ends_at IS NULL OR registration_ends_at >= ?) AND (ends_at IS NULL OR ends_at >= ?) THEN 0 ELSE 1 END) ASC',
+            '(CASE WHEN (registration_ends_at IS NULL OR registration_ends_at >= ?) AND ends_at >= ? THEN 0 ELSE 1 END) ASC',
             [$now, $now]
         );
     }
@@ -115,7 +114,7 @@ class Event extends Model
             return false;
         }
 
-        return $this->ends_at === null || ! $this->ends_at->isPast();
+        return ! $this->ends_at->isPast();
     }
 
     /**
@@ -129,7 +128,7 @@ class Event extends Model
             return 'upcoming';
         }
 
-        if ($this->ends_at !== null && $this->ends_at->isPast()) {
+        if ($this->ends_at->isPast()) {
             return 'ended';
         }
 

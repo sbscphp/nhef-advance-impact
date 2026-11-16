@@ -60,7 +60,7 @@ class AdminEventService
                 'venue_name' => $eventType === EventTypeEnum::PHYSICAL->value ? ($payload['venue_name'] ?? null) : null,
                 'venue_address' => $eventType === EventTypeEnum::PHYSICAL->value ? ($payload['venue_address'] ?? null) : null,
                 'starts_at' => $payload['starts_at'],
-                'ends_at' => $payload['ends_at'] ?? null,
+                'ends_at' => $payload['ends_at'],
                 'registration_ends_at' => $payload['registration_ends_at'] ?? null,
                 'waitlist_enabled' => (bool) ($payload['waitlist_enabled'] ?? false),
                 'capacity' => 0,

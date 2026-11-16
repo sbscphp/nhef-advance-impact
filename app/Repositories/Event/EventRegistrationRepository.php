@@ -66,8 +66,8 @@ class EventRegistrationRepository implements EventRegistrationRepositoryInterfac
             ->where('event_registrations.user_id', $userId)
             ->where('event_registrations.status', EventRegistrationStatusEnum::COMPLETED->value);
 
-        $attended = (int) $base()->whereNotNull('events.ends_at')->where('events.ends_at', '<', $now)->count();
-        $upcoming = (int) $base()->where(fn ($query) => $query->whereNull('events.ends_at')->orWhere('events.ends_at', '>=', $now))->count();
+        $attended = (int) $base()->where('events.ends_at', '<', $now)->count();
+        $upcoming = (int) $base()->where('events.ends_at', '>=', $now)->count();
 
         return [
             'total' => $attended + $upcoming,
@@ -165,7 +165,6 @@ class EventRegistrationRepository implements EventRegistrationRepositoryInterfac
         // narrows to one institution's own events for an institution admin, all events for NHEF.
         $completedEventIds = Event::query()
             ->where('status', EventStatusEnum::PUBLISHED->value)
-            ->whereNotNull('ends_at')
             ->where('ends_at', '<', now())
             ->pluck('id');
 
