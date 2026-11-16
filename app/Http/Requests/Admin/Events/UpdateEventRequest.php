@@ -24,6 +24,7 @@ class UpdateEventRequest extends ApiFormRequest
             'description' => ['sometimes', 'nullable', 'string'],
             'starts_at' => ['sometimes', 'date'],
             'ends_at' => ['sometimes', 'date', 'after_or_equal:starts_at'],
+            'registration_starts_at' => ['sometimes', 'nullable', 'date', 'before_or_equal:starts_at'],
             'registration_ends_at' => ['sometimes', 'nullable', 'date', 'before_or_equal:starts_at'],
             'banner_image' => ['sometimes', 'nullable', $this->bannerRule()],
             'event_type' => ['sometimes', Rule::in(EventTypeEnum::values())],

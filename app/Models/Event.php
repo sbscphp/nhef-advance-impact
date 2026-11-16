@@ -26,6 +26,7 @@ class Event extends Model
         return [
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
+            'registration_starts_at' => 'datetime',
             'registration_ends_at' => 'datetime',
             'waitlist_enabled' => 'boolean',
         ];
@@ -69,8 +70,9 @@ class Event extends Model
     }
 
     /**
-     * Puts events still open for registration first (same three checks as
-     * {@see self::isRegistrationOpen()}), so a donor sees what they can still register for
+     * Puts events still open for registration first (same checks as
+     * {@see self::isRegistrationOpen()}, minus the status check already guaranteed by the
+     * `published()` scope applied upstream), so a donor sees what they can still register for
      * before anything closed/completed. Must run in the query, not after fetching - this
      * backs a paginated listing, so sorting in PHP after the fact would break page boundaries.
      */
@@ -79,8 +81,10 @@ class Event extends Model
         $now = now();
 
         return $query->orderByRaw(
-            '(CASE WHEN (registration_ends_at IS NULL OR registration_ends_at >= ?) AND ends_at >= ? THEN 0 ELSE 1 END) ASC',
-            [$now, $now]
+            '(CASE WHEN (registration_starts_at IS NULL OR registration_starts_at <= ?)'
+            .' AND (registration_ends_at IS NULL OR registration_ends_at >= ?)'
+            .' AND ends_at >= ? THEN 0 ELSE 1 END) ASC',
+            [$now, $now, $now]
         );
     }
 
@@ -107,6 +111,10 @@ class Event extends Model
     public function isRegistrationOpen(): bool
     {
         if ($this->status !== EventStatusEnum::PUBLISHED->value) {
+            return false;
+        }
+
+        if ($this->registration_starts_at !== null && $this->registration_starts_at->isFuture()) {
             return false;
         }
 
