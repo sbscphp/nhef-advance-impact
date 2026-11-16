@@ -70,6 +70,22 @@ class Event extends Model
     }
 
     /**
+     * Puts events still open for registration first (same three checks as
+     * {@see self::isRegistrationOpen()}), so a donor sees what they can still register for
+     * before anything closed/completed. Must run in the query, not after fetching - this
+     * backs a paginated listing, so sorting in PHP after the fact would break page boundaries.
+     */
+    public function scopeOrderByRegistrationOpenFirst(Builder $query): Builder
+    {
+        $now = now();
+
+        return $query->orderByRaw(
+            '(CASE WHEN (registration_ends_at IS NULL OR registration_ends_at >= ?) AND (ends_at IS NULL OR ends_at >= ?) THEN 0 ELSE 1 END) ASC',
+            [$now, $now]
+        );
+    }
+
+    /**
      * Admin-facing status label combining `status` with the derived {@see self::timelineStatus()}.
      *
      * @return 'draft'|'scheduled'|'ongoing'|'completed'|'cancelled'|'deactivated'|'archived'

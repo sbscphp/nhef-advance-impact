@@ -33,6 +33,8 @@ class EventRepository implements EventRepositoryInterface
 
         ListingFilterRules::applyResolvedDateRange($query, $filters, 'created_at');
 
+        $query->orderByRegistrationOpenFirst();
+
         ListingFilterRules::applySort($query, $filters, [
             'name' => fn ($query, string $direction) => $query->orderBy('title', $direction),
         ], 'starts_at', 'asc');
