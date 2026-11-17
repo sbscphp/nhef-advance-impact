@@ -77,6 +77,8 @@ class PledgeService
             throw new ApiException('This campaign is not currently accepting donations.', 422);
         }
 
+        $this->assertDonorMayGiveToCampaign($user, $campaign);
+
         $frequency = PledgeFrequencyEnum::from($validated['frequency']);
 
         if (! $frequency->isRecurring() && ! $campaign->allow_one_time) {
@@ -554,12 +556,45 @@ class PledgeService
             return $this->campaignInstitutionRepository->allForCampaign($campaign->id)->first()?->institution_id;
         }
 
-        if ($pledge->user === null || $pledge->user->tertiary_institution_id === null) {
+        return $pledge->user !== null ? $this->institutionIdFor($pledge->user) : null;
+    }
+
+    /**
+     * A logged-in pledger may only pledge to a campaign run by their own institution, or to a
+     * platform-wide campaign (no `campaign_institutions` rows at all - never unpledgeable).
+     * Guests are unrestricted, same as the public browse listing (see
+     * project_donor_institution_scoping_fix memory): no institution to check against. Matches
+     * DonationService::assertDonorMayGiveToCampaign()'s exact rule.
+     */
+    private function assertDonorMayGiveToCampaign(?User $user, Campaign $campaign): void
+    {
+        if ($user === null) {
+            return;
+        }
+
+        $campaignInstitutionIds = $this->campaignInstitutionRepository->allForCampaign($campaign->id)
+            ->pluck('institution_id')->all();
+
+        if ($campaignInstitutionIds === []) {
+            return;
+        }
+
+        $donorInstitutionId = $this->institutionIdFor($user);
+
+        if ($donorInstitutionId === null || ! in_array($donorInstitutionId, $campaignInstitutionIds, true)) {
+            throw new ApiException('This campaign is not available to your institution.', 403);
+        }
+    }
+
+    /** Resolves a pledger's own onboarded Institution.id from their tertiary_institution_id, same pattern as CampaignService::institutionIdFor(). */
+    private function institutionIdFor(User $user): ?int
+    {
+        if ($user->tertiary_institution_id === null) {
             return null;
         }
 
         return $this->institutionRepository
-            ->institutionIdsByTertiaryInstitutionIds([$pledge->user->tertiary_institution_id])[$pledge->user->tertiary_institution_id]
+            ->institutionIdsByTertiaryInstitutionIds([$user->tertiary_institution_id])[$user->tertiary_institution_id]
             ?? null;
     }
 

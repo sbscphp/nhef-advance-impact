@@ -79,6 +79,8 @@ class DonationService
             throw new ApiException('This campaign is not currently accepting donations.', 422);
         }
 
+        $this->assertDonorMayGiveToCampaign($user, $campaign);
+
         $frequency = DonationFrequencyEnum::from($validated['frequency']);
 
         if (! $frequency->isRecurring() && ! $campaign->allow_one_time) {
@@ -893,12 +895,44 @@ class DonationService
             return $this->campaignInstitutionRepository->allForCampaign($campaign->id)->first()?->institution_id;
         }
 
-        if ($donation->user === null || $donation->user->tertiary_institution_id === null) {
+        return $donation->user !== null ? $this->institutionIdFor($donation->user) : null;
+    }
+
+    /**
+     * A logged-in donor may only give to a campaign run by their own institution, or to a
+     * platform-wide campaign (no `campaign_institutions` rows at all - never undonatable).
+     * Guests are unrestricted, same as the public browse listing (see
+     * project_donor_institution_scoping_fix memory): no institution to check against.
+     */
+    private function assertDonorMayGiveToCampaign(?User $user, Campaign $campaign): void
+    {
+        if ($user === null) {
+            return;
+        }
+
+        $campaignInstitutionIds = $this->campaignInstitutionRepository->allForCampaign($campaign->id)
+            ->pluck('institution_id')->all();
+
+        if ($campaignInstitutionIds === []) {
+            return;
+        }
+
+        $donorInstitutionId = $this->institutionIdFor($user);
+
+        if ($donorInstitutionId === null || ! in_array($donorInstitutionId, $campaignInstitutionIds, true)) {
+            throw new ApiException('This campaign is not available to your institution.', 403);
+        }
+    }
+
+    /** Resolves a donor's own onboarded Institution.id from their tertiary_institution_id, same pattern as CampaignService::institutionIdFor(). */
+    private function institutionIdFor(User $user): ?int
+    {
+        if ($user->tertiary_institution_id === null) {
             return null;
         }
 
         return $this->institutionRepository
-            ->institutionIdsByTertiaryInstitutionIds([$donation->user->tertiary_institution_id])[$donation->user->tertiary_institution_id]
+            ->institutionIdsByTertiaryInstitutionIds([$user->tertiary_institution_id])[$user->tertiary_institution_id]
             ?? null;
     }
 
