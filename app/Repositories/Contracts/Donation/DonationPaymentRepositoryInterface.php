@@ -103,6 +103,13 @@ interface DonationPaymentRepositoryInterface
     public function sumSuccessfulForAdmin(?string $from, ?string $to, ?string $campaignType = null): string;
 
     /**
+     * Guest donations to campaigns owned by `$institutionId` (null institution = unscoped,
+     * platform-wide), bypassing the donor-institution scope entirely - a guest has no donor
+     * institution, so {@see self::sumSuccessfulForAdmin()} can never count them for anyone.
+     */
+    public function sumSuccessfulGuestForCampaignOwner(?string $from, ?string $to, ?int $institutionId, ?string $campaignType = null): string;
+
+    /**
      * Count of successful NGN payments, optionally date-scoped; feeds the dashboard's average
      * donation figure alongside {@see self::sumSuccessfulForAdmin()}.
      */

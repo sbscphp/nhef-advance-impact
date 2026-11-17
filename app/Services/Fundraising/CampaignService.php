@@ -1275,6 +1275,7 @@ class CampaignService
 
         $totalRaised = $this->paymentRepository->sumSuccessfulForAdmin($start, $end, $type);
         $totalDonors = count($this->paymentRepository->distinctSuccessfulDonorUserIdsForAdmin($start, $end, $type));
+        $guestDonationsRaised = $this->paymentRepository->sumSuccessfulGuestForCampaignOwner($start, $end, Institution::current()?->id, $type);
 
         return array_merge(ListingFilterRules::periodMeta($filters), [
             // Matches the unfiltered campaign list's own total (every status) - client feedback,
@@ -1291,6 +1292,12 @@ class CampaignService
             ...ViewerVisibility::money([
                 'total_raised' => $totalRaised,
                 'total_raised_formatted' => Money::format($totalRaised, 'NGN'),
+                // Guest gifts to this institution's own campaigns - never counted in total_raised
+                // above (donor-institution-scoped, and a guest has no donor institution), even
+                // though they DO count in each campaign's own raised_amount. Temporary visibility
+                // aid while the Overview/campaign-list alignment is pending.
+                'guest_donations_raised' => $guestDonationsRaised,
+                'guest_donations_raised_formatted' => Money::format($guestDonationsRaised, 'NGN'),
             ]),
             'total_donors' => $totalDonors,
         ]);

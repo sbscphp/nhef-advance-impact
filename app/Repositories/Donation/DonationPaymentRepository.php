@@ -337,6 +337,32 @@ class DonationPaymentRepository implements DonationPaymentRepositoryInterface
             ->sum('amount');
     }
 
+    /**
+     * Guest donations (no `user_id`) can never be counted by {@see self::sumSuccessfulForAdmin()}
+     * (it's donor-institution-scoped via the model's own TenantScope, and a guest has no donor
+     * institution to match against, for any institution). This bypasses that scope entirely and
+     * instead sums by which institution OWNS the campaign (via `campaign_institutions`), so a
+     * guest gift to this institution's own campaign is finally visible somewhere.
+     */
+    public function sumSuccessfulGuestForCampaignOwner(?string $from, ?string $to, ?int $institutionId, ?string $campaignType = null): string
+    {
+        return (string) DonationPayment::withoutGlobalScopes()
+            ->where('donation_payments.status', PaymentStatusEnum::SUCCESSFUL->value)
+            ->where('donation_payments.currency', 'NGN')
+            ->whereNull('donation_payments.user_id')
+            ->join('donations', 'donations.id', '=', 'donation_payments.donation_id')
+            ->when($institutionId !== null, fn ($query) => $query->whereExists(function ($sub) use ($institutionId): void {
+                $sub->selectRaw('1')
+                    ->from('campaign_institutions')
+                    ->whereColumn('campaign_institutions.campaign_id', 'donations.campaign_id')
+                    ->where('campaign_institutions.institution_id', $institutionId);
+            }))
+            ->when($campaignType !== null, fn ($query) => $this->ofCampaignType($query, $campaignType))
+            ->when($from !== null, fn ($query) => $query->whereDate('donation_payments.paid_at', '>=', $from))
+            ->when($to !== null, fn ($query) => $query->whereDate('donation_payments.paid_at', '<=', $to))
+            ->sum('donation_payments.amount');
+    }
+
     public function countSuccessfulForAdmin(?string $from, ?string $to): int
     {
         return (int) DonationPayment::query()
