@@ -111,6 +111,45 @@ class FmeDemoDataSeeder extends Seeder
         'Bayero University Kano',
     ];
 
+    /**
+     * Made-up names for each institution's seeded Networking Forum channel, picked by position
+     * in {@see self::INSTITUTION_NAMES} (not the real institution name) - a generic "Common Room"
+     * feel reads better in a demo than "<University> Alumni Forum" repeated ten times.
+     *
+     * @var list<string>
+     */
+    private const NETWORKING_FORUM_NAMES = [
+        'The Common Room',
+        'Open Floor',
+        'The Roundtable',
+        'The Think Tank',
+        'Reunion Hall',
+        'The Quad',
+        'Legacy Lounge',
+        'The Gathering Place',
+        'The Assembly',
+        'The Fireside',
+    ];
+
+    /**
+     * Made-up names for each institution's seeded Networking Community channel, same
+     * positional-pick convention as {@see self::NETWORKING_FORUM_NAMES}.
+     *
+     * @var list<string>
+     */
+    private const NETWORKING_COMMUNITY_NAMES = [
+        'The Impact Circle',
+        'Changemakers Collective',
+        'Pay It Forward Network',
+        'The Ripple Effect',
+        'Hands That Give',
+        'The Legacy Fund Circle',
+        'Giving Tree Collective',
+        'The Bridge Builders',
+        'Forward Together',
+        'The Kindred Circle',
+    ];
+
     /** @var array<string, float> country_of_residence weighting; must sum to 1.0 */
     private const COUNTRY_WEIGHTS = [
         'Nigeria' => 0.70,
@@ -911,8 +950,13 @@ class FmeDemoDataSeeder extends Seeder
             return;
         }
 
+        $nameIndex = array_search($institution->name, self::INSTITUTION_NAMES, true);
+        $nameIndex = $nameIndex === false ? 0 : $nameIndex;
+        $forumName = self::NETWORKING_FORUM_NAMES[$nameIndex % count(self::NETWORKING_FORUM_NAMES)];
+        $communityName = self::NETWORKING_COMMUNITY_NAMES[$nameIndex % count(self::NETWORKING_COMMUNITY_NAMES)];
+
         $forum = NetworkingChannel::firstOrCreate(
-            ['type' => NetworkingChannelTypeEnum::FORUM->value, 'name' => $institution->name.' Alumni Forum'],
+            ['type' => NetworkingChannelTypeEnum::FORUM->value, 'name' => $forumName],
             [
                 'institution_id' => $institution->id,
                 'description' => 'Open discussion space for '.$institution->name.' alumni.',
@@ -921,7 +965,7 @@ class FmeDemoDataSeeder extends Seeder
         );
 
         $community = NetworkingChannel::firstOrCreate(
-            ['type' => NetworkingChannelTypeEnum::COMMUNITY->value, 'name' => $institution->name.' Giving Circle'],
+            ['type' => NetworkingChannelTypeEnum::COMMUNITY->value, 'name' => $communityName],
             [
                 'institution_id' => $institution->id,
                 'description' => 'A space for '.$institution->name.' alumni to coordinate giving and mentorship.',
