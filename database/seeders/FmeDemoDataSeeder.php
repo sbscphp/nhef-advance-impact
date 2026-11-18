@@ -264,6 +264,12 @@ class FmeDemoDataSeeder extends Seeder
                 $this->createPledgesForCampaign($campaign, $constituents, rand(3, 6));
             }
 
+            // CustomerSeeder's fixed demo/QA login (nhef-customer-1|2@yopmail.com) is a separate
+            // account from $constituents above, so it never otherwise gets a donation of its own
+            // - leaving its personal "Recognition Wall" view empty even though the institution's
+            // own leaderboard is full of other donors.
+            $this->donateAsFixedDemoAccount($institution, $campaigns);
+
             $events = $this->createEvents($institution, $admin);
             foreach ($events as $event) {
                 $this->createRegistrationsForEvent($event, $constituents);
@@ -536,6 +542,79 @@ class FmeDemoDataSeeder extends Seeder
         $campaign->forceFill(['created_at' => Carbon::now()->subDays(20)])->save();
 
         return $campaign;
+    }
+
+    /**
+     * CustomerSeeder's own two fixed login emails, keyed by the institution each one belongs to.
+     * Every other institution gets its own new `demo-customer-{slug}@yopmail.com` instead (see
+     * {@see self::resolveFixedDemoCustomer()}), the same always-named, always-same-password
+     * convention {@see self::resolveInstitutionAdmin()} already uses for admins.
+     *
+     * @var array<string, string>
+     */
+    private const FIXED_DEMO_DONOR_EMAILS = [
+        'University of Lagos' => 'nhef-customer-1@yopmail.com',
+        'University of Ibadan' => 'nhef-customer-2@yopmail.com',
+    ];
+
+    /**
+     * @param  list<Campaign>  $campaigns
+     */
+    private function donateAsFixedDemoAccount(Institution $institution, array $campaigns): void
+    {
+        $email = self::FIXED_DEMO_DONOR_EMAILS[$institution->name] ?? null;
+        $donor = $email !== null
+            ? User::where('email', $email)->first()
+            : $this->resolveFixedDemoCustomer($institution);
+
+        if (! $donor instanceof User) {
+            return;
+        }
+
+        foreach ($campaigns as $campaign) {
+            $this->createDonationsForCampaign($campaign, [$donor], 1, spreadDays: 30);
+        }
+    }
+
+    /**
+     * Every institution without one of CustomerSeeder's two fixed logins gets its own real,
+     * always-the-same donor account instead - same naming convention as
+     * {@see self::resolveInstitutionAdmin()}'s `demo-admin-{slug}@yopmail.com`.
+     */
+    private function resolveFixedDemoCustomer(Institution $institution): User
+    {
+        $slug = Str::slug($institution->name);
+        $email = "demo-customer-{$slug}@yopmail.com";
+
+        $customer = User::firstOrCreate(
+            ['email' => $email],
+            [
+                'firstname' => $institution->name,
+                'lastname' => 'Donor',
+                'phone_number' => $this->nigerianPhoneNumber(),
+                'country_code' => '+234',
+                '2fa' => false,
+                'is_active' => true,
+                'can_login' => true,
+                'password' => Hash::make(self::PASSWORD),
+                'constituent_type' => ConstituentTypeEnum::ALUMNI->value,
+                'tertiary_institution_id' => $institution->tertiary_institution_id,
+                'department' => 'Computer Science',
+                'year_of_graduation' => 2015,
+                'degree_earned' => 'B.Sc',
+                'employment_status' => 'Employed',
+                'status' => 'active',
+                'email_verified_at' => now(),
+                'onboarded_at' => now(),
+                'last_active_at' => now(),
+            ]
+        );
+
+        if ($customer->roles()->count() === 0) {
+            $customer->syncRoles([eRole::CUSTOMER->value]);
+        }
+
+        return $customer;
     }
 
     /**
