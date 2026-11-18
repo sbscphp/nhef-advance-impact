@@ -145,18 +145,27 @@ class CampaignService
     }
 
     /**
-     * The overall target is the sum of its institutions' goals; `$campaign->campaignInstitutions`
-     * must be eager-loaded by the caller. Raised amount aggregates institution-level payments and
-     * pledges (NGN only, since summing across currencies isn't meaningful).
+     * NHEF (no current tenant) sees the whole shared campaign: target is the sum of every
+     * participating institution's own goal, raised is every institution's own payments/pledges
+     * summed together. An Institution Admin sees only their own slice of both - `$campaign->raised_amount`
+     * is the platform-wide total (every institution combined), which is the wrong number to show
+     * on an institution's own campaign card; this recomputes it scoped to just their own
+     * `campaign_institutions` row instead. `$campaign->campaignInstitutions` must be eager-loaded
+     * by the caller. NGN only, since summing across currencies isn't meaningful.
      *
      * @return array{goal_amount: string, raised_amount: string, currency: string}
      */
     public function nationalGivingDayTotals(Campaign $campaign): array
     {
-        $goalAmount = (string) $campaign->campaignInstitutions->sum('goal_amount');
-
         $rows = $this->campaignInstitutionRepository->allForCampaign($campaign->id)
             ->filter(fn (CampaignInstitution $row) => $row->currency === 'NGN');
+
+        $tenant = Institution::current();
+        if ($tenant !== null) {
+            $rows = $rows->filter(fn (CampaignInstitution $row) => $row->institution_id === $tenant->id);
+        }
+
+        $goalAmount = (string) $rows->sum('goal_amount');
 
         $raisedAmount = (string) $rows->sum(function (CampaignInstitution $row) use ($campaign) {
             return (float) $this->paymentRepository->sumSuccessfulForCampaignAndInstitution($campaign->id, $row->institution->tertiary_institution_id)
