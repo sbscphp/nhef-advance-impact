@@ -180,6 +180,25 @@ class CampaignService
     }
 
     /**
+     * Sums exactly the rows the admin campaign list itself shows (every status, current tenant),
+     * so the Overview total always matches that list's own sum - a standard campaign's own
+     * `raised_amount` column is already correctly institution-scoped, but an NGD campaign's isn't
+     * (it's the whole shared campaign's total across every participating institution), so that
+     * one goes through {@see self::nationalGivingDayTotals()} instead, same as the list does via
+     * the controller's `applyNationalGivingDayTotals()`.
+     */
+    private function sumRaisedAmountForOwnCampaigns(?string $type): string
+    {
+        $campaigns = $this->campaignRepository->allForCurrentTenant($type);
+
+        return (string) $campaigns->sum(function (Campaign $campaign) {
+            return $campaign->type === CampaignTypeEnum::NATIONAL_GIVING_DAY->value
+                ? (float) $this->nationalGivingDayTotals($campaign)['raised_amount']
+                : (float) $campaign->raised_amount;
+        });
+    }
+
+    /**
      * @param  array<string, mixed>  $payload
      */
     public function create(array $payload, Admin $actor, Request $request): Campaign
@@ -1281,10 +1300,18 @@ class CampaignService
         $end = $window['end']?->toDateString();
 
         $type = filled($filters['type'] ?? null) ? (string) $filters['type'] : null;
+        $tenant = Institution::current();
 
-        $totalRaised = $this->paymentRepository->sumSuccessfulForAdmin($start, $end, $type);
+        // An institution's own campaigns' raised_amount has no date dimension to filter by, so
+        // this only replaces the donor-scoped total for the unfiltered (all-time) case - the one
+        // every screenshot of this mismatch has actually been. A date-filtered request keeps the
+        // donor-scoped total below, same as NHEF/no-tenant always does.
+        $totalRaised = ($tenant !== null && $start === null && $end === null)
+            ? $this->sumRaisedAmountForOwnCampaigns($type)
+            : $this->paymentRepository->sumSuccessfulForAdmin($start, $end, $type);
+
         $totalDonors = count($this->paymentRepository->distinctSuccessfulDonorUserIdsForAdmin($start, $end, $type));
-        $otherInstitutionDonorRaised = $this->paymentRepository->sumSuccessfulOtherInstitutionDonorForCampaignOwner($start, $end, Institution::current()?->id, $type);
+        $otherInstitutionDonorRaised = $this->paymentRepository->sumSuccessfulOtherInstitutionDonorForCampaignOwner($start, $end, $tenant?->id, $type);
 
         return array_merge(ListingFilterRules::periodMeta($filters), [
             // Matches the unfiltered campaign list's own total (every status) - client feedback,
@@ -1301,10 +1328,10 @@ class CampaignService
             ...ViewerVisibility::money([
                 'total_raised' => $totalRaised,
                 'total_raised_formatted' => Money::format($totalRaised, 'NGN'),
-                // Donations to this institution's own campaigns from donors whose own institution
-                // differs - never counted in total_raised above (donor-institution-scoped), even
-                // though they DO count in each campaign's own raised_amount. Temporary diagnostic
-                // aid while the Overview/campaign-list alignment is pending.
+                // Only still relevant for a date-filtered request (total_raised above falls back
+                // to the donor-scoped total then, which excludes this) - the unfiltered case this
+                // was originally built to explain is now resolved by summing own-campaign totals
+                // directly above instead, so this reads 0 for every unfiltered request.
                 'other_institution_donor_raised' => $otherInstitutionDonorRaised,
                 'other_institution_donor_raised_formatted' => Money::format($otherInstitutionDonorRaised, 'NGN'),
             ]),
