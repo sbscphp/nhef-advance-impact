@@ -241,6 +241,21 @@ class AdminConstituentService
             }
         }
 
+        // Organisation fields (see invite()'s create-time equivalents).
+        foreach ([
+            'organisation_name', 'organisation_type', 'organisation_description', 'rc_number',
+            'date_of_incorporation', 'website', 'organisation_size', 'sector_of_operation',
+            'engagement_preference', 'address',
+        ] as $field) {
+            if (array_key_exists($field, $payload)) {
+                $updates[$field] = $payload[$field];
+            }
+        }
+
+        if (array_key_exists('country_of_operation_uuid', $payload)) {
+            $updates['country_of_operation_id'] = Country::findIdByUuid($payload['country_of_operation_uuid']);
+        }
+
         if (isset($updates['status'])) {
             $updates['is_active'] = $updates['status'] !== ConstituentStatusEnum::ACCESS_REVOKED->value;
             $updates['can_login'] = $updates['is_active'];

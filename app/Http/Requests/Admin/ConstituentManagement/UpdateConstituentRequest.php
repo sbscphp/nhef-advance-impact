@@ -24,6 +24,24 @@ class UpdateConstituentRequest extends ApiFormRequest
             'invite_message' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'constituent_type' => ['sometimes', Rule::in(ConstituentTypeEnum::values())],
             'status' => ['sometimes', Rule::in(ConstituentStatusEnum::values())],
+
+            // Organisation fields (see InviteConstituentRequest's create-time equivalents).
+            // Left unconditional here (not `prohibited_unless`/`required_if` on constituent_type
+            // like create) - this FormRequest has no way to know the EXISTING record's type when
+            // the edit form doesn't resend constituent_type, so these just validate format when
+            // present and are otherwise no-ops for a person constituent.
+            'organisation_name' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'organisation_type' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'organisation_description' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'rc_number' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'date_of_incorporation' => ['sometimes', 'nullable', 'date', 'before_or_equal:today'],
+            'website' => ['sometimes', 'nullable', 'url', 'max:255'],
+            'country_of_operation_uuid' => ['sometimes', 'nullable', 'uuid', Rule::exists('countries', 'uuid')->where('is_active', true)],
+            'organisation_size' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'sector_of_operation' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'engagement_preference' => ['sometimes', 'nullable', 'array'],
+            'engagement_preference.*' => ['string', 'max:255'],
+            'address' => ['sometimes', 'nullable', 'string', 'max:500'],
         ];
     }
 
