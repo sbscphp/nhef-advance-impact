@@ -59,6 +59,7 @@ use App\Repositories\Contracts\Donation\DonationRepositoryInterface;
 use App\Repositories\Contracts\Event\EventRepositoryInterface;
 use App\Repositories\Contracts\Event\EventTicketTypeRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeInstallmentRepositoryInterface;
+use App\Repositories\Contracts\Pledge\PledgePaymentRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeRepositoryInterface;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
 use App\Services\Communications\CallLogService;
@@ -170,6 +171,8 @@ class FmeDemoDataSeeder extends Seeder
 
     private PledgeInstallmentRepositoryInterface $installmentRepository;
 
+    private PledgePaymentRepositoryInterface $pledgePaymentRepository;
+
     private CampaignService $campaignService;
 
     private MentorshipService $mentorshipService;
@@ -198,6 +201,7 @@ class FmeDemoDataSeeder extends Seeder
         $this->paymentRepository = app(DonationPaymentRepositoryInterface::class);
         $this->pledgeRepository = app(PledgeRepositoryInterface::class);
         $this->installmentRepository = app(PledgeInstallmentRepositoryInterface::class);
+        $this->pledgePaymentRepository = app(PledgePaymentRepositoryInterface::class);
         $this->campaignService = app(CampaignService::class);
         $this->mentorshipService = app(MentorshipService::class);
         $this->request = Request::create('/', 'POST');
@@ -736,6 +740,27 @@ class FmeDemoDataSeeder extends Seeder
                 if ($sequence <= $paidInstallments) {
                     $this->installmentRepository->markPaid($installment);
                     $this->pledgeRepository->incrementAmountPaid($pledge, (string) $perInstallment);
+
+                    // A paid installment with no backing PledgePayment row: pledge_payments was
+                    // empty platform-wide before this - no payment history, no receipt, no
+                    // institution-payment-received notification, nothing for anything built on
+                    // top of it to show. Mirrors PledgeService::settleSuccessfulPayment()'s own
+                    // shape (paid_at before now(), unlike markPaid()'s own always-"now").
+                    $payment = $this->pledgePaymentRepository->create([
+                        'pledge_id' => $pledge->id,
+                        'pledge_installment_id' => $installment->id,
+                        'user_id' => $donor->id,
+                        'amount' => $perInstallment,
+                        'currency' => 'NGN',
+                        'method' => 'card',
+                        'gateway' => 'paystack',
+                        'gateway_reference' => 'DEMO_'.strtoupper(Str::random(20)),
+                        'status' => PaymentStatusEnum::PENDING->value,
+                        'created_at' => $dueDate,
+                        'updated_at' => $dueDate,
+                    ]);
+                    $this->pledgePaymentRepository->markSuccessful($payment, ['paid_at' => $dueDate]);
+                    $this->campaignRepository->incrementRaisedAmount($campaign, (string) $perInstallment);
                 }
             }
 
