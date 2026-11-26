@@ -1267,6 +1267,13 @@ class FmeDemoDataSeeder extends Seeder
         ], $admin, $this->request);
 
         $callLogService->create([
+            'contact_user_uuid' => $contacts[2]->uuid,
+            'log_type' => CommunicationLogTypeEnum::SMS->value,
+            'summary' => 'Sent a reminder about the upcoming giving day and asked if they had any questions.',
+            'phone_number' => $this->nigerianPhoneNumber(),
+        ], $admin, $this->request);
+
+        $callLogService->create([
             'contact_user_uuid' => $contacts[1]->uuid,
             'log_type' => CommunicationLogTypeEnum::VISIT->value,
             'summary' => 'Followed up after the alumni homecoming to gauge interest in future involvement.',

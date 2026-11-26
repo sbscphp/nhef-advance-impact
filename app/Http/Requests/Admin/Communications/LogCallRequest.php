@@ -27,7 +27,8 @@ class LogCallRequest extends ApiFormRequest
             'other_participants' => ['sometimes', 'nullable', 'string', 'max:255'],
 
             // Type-specific; each is only meaningful (and only accepted) for its own log_type.
-            'phone_number' => ['sometimes', 'nullable', 'string', 'max:30', 'prohibited_unless:log_type,phone'],
+            // phone_number is shared between phone and sms - both are reached at a number.
+            'phone_number' => ['sometimes', 'nullable', 'string', 'max:30', 'prohibited_unless:log_type,phone,sms'],
             'email_subject' => ['sometimes', 'nullable', 'string', 'max:255', 'prohibited_unless:log_type,email'],
             'email_address' => ['sometimes', 'nullable', 'email', 'max:255', 'prohibited_unless:log_type,email'],
             'location' => ['sometimes', 'nullable', 'string', 'max:255', 'prohibited_unless:log_type,visit'],
