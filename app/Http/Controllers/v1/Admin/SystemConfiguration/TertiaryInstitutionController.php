@@ -5,6 +5,7 @@ namespace App\Http\Controllers\v1\Admin\SystemConfiguration;
 use App\Helpers\GeneralHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SystemConfiguration\TertiaryInstitutionPendingListRequest;
+use App\Http\Requests\Admin\SystemConfiguration\UpdateTertiaryInstitutionRequest;
 use App\Http\Resources\Admin\SystemConfiguration\TertiaryInstitutionAdminResource;
 use App\Models\Admin;
 use App\Responser\JsonResponser;
@@ -32,6 +33,19 @@ class TertiaryInstitutionController extends Controller
             ));
         } catch (\Throwable $th) {
             return GeneralHelper::handleControllerThrowable($th, 'Admin\SystemConfiguration\TertiaryInstitutionController@pending');
+        }
+    }
+
+    /** Corrects name/type/state/city/abbreviation - e.g. a spelling fix on an unverified, donor-submitted row. */
+    public function update(UpdateTertiaryInstitutionRequest $request, string $uuid)
+    {
+        try {
+            $admin = $this->requireAdmin($request);
+            $institution = $this->institutionService->update($uuid, $request->validated(), $admin, $request);
+
+            return JsonResponser::send(false, 'Institution updated.', TertiaryInstitutionAdminResource::make($institution)->resolve());
+        } catch (\Throwable $th) {
+            return GeneralHelper::handleControllerThrowable($th, 'Admin\SystemConfiguration\TertiaryInstitutionController@update');
         }
     }
 

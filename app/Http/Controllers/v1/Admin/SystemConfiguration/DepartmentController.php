@@ -5,6 +5,7 @@ namespace App\Http\Controllers\v1\Admin\SystemConfiguration;
 use App\Helpers\GeneralHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SystemConfiguration\DepartmentPendingListRequest;
+use App\Http\Requests\Admin\SystemConfiguration\UpdateDepartmentRequest;
 use App\Http\Resources\Admin\SystemConfiguration\DepartmentAdminResource;
 use App\Models\Admin;
 use App\Responser\JsonResponser;
@@ -32,6 +33,19 @@ class DepartmentController extends Controller
             ));
         } catch (\Throwable $th) {
             return GeneralHelper::handleControllerThrowable($th, 'Admin\SystemConfiguration\DepartmentController@pending');
+        }
+    }
+
+    /** Corrects name/category - e.g. a spelling fix on an unverified, donor-submitted row. */
+    public function update(UpdateDepartmentRequest $request, string $uuid)
+    {
+        try {
+            $admin = $this->requireAdmin($request);
+            $department = $this->departmentService->update($uuid, $request->validated(), $admin, $request);
+
+            return JsonResponser::send(false, 'Department updated.', DepartmentAdminResource::make($department)->resolve());
+        } catch (\Throwable $th) {
+            return GeneralHelper::handleControllerThrowable($th, 'Admin\SystemConfiguration\DepartmentController@update');
         }
     }
 

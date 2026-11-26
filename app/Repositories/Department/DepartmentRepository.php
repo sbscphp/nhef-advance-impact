@@ -47,6 +47,18 @@ class DepartmentRepository implements DepartmentRepositoryInterface
         ]);
     }
 
+    public function update(string $uuid, array $data): Department
+    {
+        $department = $this->findByUuid($uuid);
+        if (! $department instanceof Department) {
+            throw new ApiException('Department not found.', 404);
+        }
+
+        $department->update($data);
+
+        return $department;
+    }
+
     public function approve(string $uuid): Department
     {
         $department = $this->findByUuid($uuid);

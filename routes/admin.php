@@ -153,6 +153,8 @@ Route::prefix('v1/admin')->group(function () {
         Route::prefix('tertiary-institutions')->group(function () {
             Route::get('/pending', [AdminTertiaryInstitutionController::class, 'pending'])
                 ->middleware(['permission:tertiary_institutions.read']);
+            Route::patch('/{uuid}', [AdminTertiaryInstitutionController::class, 'update'])
+                ->middleware(['permission:tertiary_institutions.update']);
             Route::patch('/{uuid}/approve', [AdminTertiaryInstitutionController::class, 'approve'])
                 ->middleware(['permission:tertiary_institutions.update']);
             Route::delete('/{uuid}/reject', [AdminTertiaryInstitutionController::class, 'reject'])
@@ -162,6 +164,8 @@ Route::prefix('v1/admin')->group(function () {
         Route::prefix('departments')->group(function () {
             Route::get('/pending', [AdminDepartmentController::class, 'pending'])
                 ->middleware(['permission:departments.read']);
+            Route::patch('/{uuid}', [AdminDepartmentController::class, 'update'])
+                ->middleware(['permission:departments.update']);
             Route::patch('/{uuid}/approve', [AdminDepartmentController::class, 'approve'])
                 ->middleware(['permission:departments.update']);
             Route::delete('/{uuid}/reject', [AdminDepartmentController::class, 'reject'])

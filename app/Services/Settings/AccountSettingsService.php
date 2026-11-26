@@ -185,8 +185,8 @@ class AccountSettingsService
         }
 
         $universityChange = null;
-        if (array_key_exists('university_uuid', $data)) {
-            $universityChange = $this->resolveUniversityUpdate($user, $updates, $data['university_uuid']);
+        if (array_key_exists('tertiary_institution_uuid', $data)) {
+            $universityChange = $this->resolveUniversityUpdate($user, $updates, $data['tertiary_institution_uuid']);
         }
 
         $departmentChange = null;

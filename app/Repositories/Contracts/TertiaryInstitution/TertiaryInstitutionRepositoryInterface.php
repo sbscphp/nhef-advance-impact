@@ -29,6 +29,14 @@ interface TertiaryInstitutionRepositoryInterface
      */
     public function findOrCreateByName(string $name): TertiaryInstitution;
 
+    /**
+     * Corrects name/type/state/city/abbreviation - e.g. a spelling fix on an unverified,
+     * donor-submitted row. Does not touch `is_verified`; see approve()/reject() for that.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(string $uuid, array $data): TertiaryInstitution;
+
     public function approve(string $uuid): TertiaryInstitution;
 
     /** Deletes the row outright - a rejected name was never a real institution. */

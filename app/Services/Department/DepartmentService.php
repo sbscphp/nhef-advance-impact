@@ -24,6 +24,31 @@ class DepartmentService
         return $this->departmentRepository->paginatePendingApproval($filters, $perPage);
     }
 
+    /**
+     * Corrects name/category - e.g. a spelling fix on an unverified, donor-submitted row.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(string $uuid, array $data, Admin $actor, Request $request): Department
+    {
+        $department = $this->departmentRepository->update($uuid, $data);
+
+        GeneralHelper::storeAuditLog(
+            UserTypeEnum::ADMIN,
+            AuditActionEnum::DEPARTMENT_UPDATED,
+            $request,
+            $actor->uuid,
+            ['department_uuid' => $department->uuid, 'name' => $department->name],
+            $actor->displayName().' updated a department: '.$department->name.'.',
+            Department::class,
+            $department->uuid,
+            ModuleEnums::department,
+            200,
+        );
+
+        return $department;
+    }
+
     public function approve(string $uuid, Admin $actor, Request $request): Department
     {
         $department = $this->departmentRepository->approve($uuid);

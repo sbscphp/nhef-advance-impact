@@ -29,6 +29,14 @@ interface DepartmentRepositoryInterface
      */
     public function findOrCreateByName(string $name): Department;
 
+    /**
+     * Corrects name/category - e.g. a spelling fix on an unverified, donor-submitted row.
+     * Does not touch `is_verified`; see approve()/reject() for that.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(string $uuid, array $data): Department;
+
     public function approve(string $uuid): Department;
 
     /** Deletes the row outright - a rejected name was never a real department. */

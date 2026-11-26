@@ -63,6 +63,18 @@ class TertiaryInstitutionRepository implements TertiaryInstitutionRepositoryInte
         ]);
     }
 
+    public function update(string $uuid, array $data): TertiaryInstitution
+    {
+        $institution = $this->findByUuid($uuid);
+        if (! $institution instanceof TertiaryInstitution) {
+            throw new ApiException('Institution not found.', 404);
+        }
+
+        $institution->update($data);
+
+        return $institution;
+    }
+
     public function approve(string $uuid): TertiaryInstitution
     {
         $institution = $this->findByUuid($uuid);
