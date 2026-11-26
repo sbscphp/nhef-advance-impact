@@ -30,6 +30,7 @@ use App\Http\Controllers\v1\Admin\Networking\AlumniSearchController;
 use App\Http\Controllers\v1\Admin\Networking\ChannelController as AdminNetworkingChannelController;
 use App\Http\Controllers\v1\Admin\Notification\NotificationController;
 use App\Http\Controllers\v1\Admin\Reporting\ReportController;
+use App\Http\Controllers\v1\Admin\Settings\InstitutionLogoController;
 use App\Http\Controllers\v1\Admin\Settings\SettingsController;
 use App\Http\Controllers\v1\Admin\Settings\WelcomeMessageController;
 use App\Http\Controllers\v1\Admin\SystemConfiguration\ConstituencyTypeController;
@@ -79,6 +80,13 @@ Route::prefix('v1/admin')->group(function () {
         Route::get('/welcome-message', [WelcomeMessageController::class, 'show'])
             ->middleware(['permission:dashboard.read']);
         Route::patch('/welcome-message', [WelcomeMessageController::class, 'update'])
+            ->middleware(['permission:dashboard.update']);
+
+        // Institution-level, not personal - kept separate from /profile on purpose, same split
+        // as the welcome message above. Writes to the shared tertiary_institutions row (see
+        // InstitutionLogoService); match(patch/post) since multipart needs POST, same as 2fa/
+        // password/notifications above.
+        Route::match(['patch', 'post'], '/institution-logo', [InstitutionLogoController::class, 'update'])
             ->middleware(['permission:dashboard.update']);
     });
 
