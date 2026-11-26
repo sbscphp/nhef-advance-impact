@@ -1,5 +1,6 @@
 <?php
 
+use Database\Seeders\DepartmentSeeder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,12 @@ return new class extends Migration
             $table->foreignId('department_id')->nullable()->after('department')
                 ->constrained('departments')->nullOnDelete();
         });
+
+        // Seeds the canonical 714-entry list before backfilling below, so a plain `php artisan
+        // migrate` works correctly end to end - without this, the match-or-create loop below would
+        // run against an empty `departments` table on any environment where the create-table
+        // migration and this one are both brand new (idempotent: updateOrCreate, safe to re-run).
+        (new DepartmentSeeder)->run();
 
         $rawValues = DB::table('users')->whereNotNull('department')->where('department', '!=', '')->distinct()->pluck('department');
 
