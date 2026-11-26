@@ -9,6 +9,7 @@ use App\Http\Resources\UserResource;
 use App\Models\Admin;
 use App\Models\User;
 use App\Notifications\GenericDatabaseNotification;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
 use App\Services\Notifications\NotificationDispatchService;
 use App\Support\PasswordRules;
@@ -26,6 +27,7 @@ class AccountSettingsService
         'lastname' => 'Last name',
         'middlename' => 'Middle name',
         'university' => 'University',
+        'department' => 'Department',
         'year_of_graduation' => 'Year of graduation',
         'profile_picture_url' => 'Profile picture',
     ];
@@ -33,6 +35,7 @@ class AccountSettingsService
     public function __construct(
         private readonly NotificationDispatchService $notificationDispatchService,
         private readonly TertiaryInstitutionRepositoryInterface $institutionRepository,
+        private readonly DepartmentRepositoryInterface $departmentRepository,
     ) {}
 
     /**
@@ -40,7 +43,7 @@ class AccountSettingsService
      */
     public function customerProfile(User $user): array
     {
-        $user->loadMissing(['roles', 'tertiaryInstitution']);
+        $user->loadMissing(['roles', 'tertiaryInstitution', 'department']);
 
         return UserResource::make($user)->resolve();
     }
@@ -182,17 +185,25 @@ class AccountSettingsService
         }
 
         $universityChange = null;
-        if (array_key_exists('university', $data)) {
-            $universityChange = $this->resolveUniversityUpdate($user, $updates, $data['university']);
+        if (array_key_exists('university_uuid', $data)) {
+            $universityChange = $this->resolveUniversityUpdate($user, $updates, $data['university_uuid']);
+        }
+
+        $departmentChange = null;
+        if (array_key_exists('department_uuid', $data)) {
+            $departmentChange = $this->resolveDepartmentUpdate($user, $updates, $data['department_uuid']);
         }
 
         if ($updates === []) {
             throw new ApiException('No profile fields to update.', 422);
         }
 
-        $changes = $this->resolveCustomerProfileChanges($user, Arr::except($updates, ['tertiary_institution_id']));
+        $changes = $this->resolveCustomerProfileChanges($user, Arr::except($updates, ['tertiary_institution_id', 'department_id']));
         if ($universityChange !== null) {
             $changes[] = $universityChange;
+        }
+        if ($departmentChange !== null) {
+            $changes[] = $departmentChange;
         }
 
         $user->forceFill($updates)->save();
@@ -382,20 +393,21 @@ class AccountSettingsService
     }
 
     /**
-     * Resolves the submitted university name against (or into) the tertiary_institutions
-     * reference list, sets `tertiary_institution_id` on $updates, and returns a display-ready
-     * change entry (by name, not ID) for the profile-updated notification - or null if unchanged.
+     * Resolves the submitted `university_uuid` against the tertiary_institutions reference list,
+     * sets `tertiary_institution_id` on $updates, and returns a display-ready change entry (by
+     * name, not ID) for the profile-updated notification - or null if unchanged. Strictly an
+     * existing uuid (validated by CustomerProfileUpdateRequest's `exists:tertiary_institutions`
+     * rule) - an institution missing from the dropdown is added via `POST /tertiary-institutions`
+     * first (see TertiaryInstitutionController@store), not by typing free text here.
      *
      * @param  array<string, mixed>  $updates
      * @return array{field: string, label: string, from: ?string, to: ?string}|null
      */
-    private function resolveUniversityUpdate(User $user, array &$updates, mixed $rawValue): ?array
+    private function resolveUniversityUpdate(User $user, array &$updates, mixed $uuid): ?array
     {
         $oldName = $user->tertiaryInstitution?->name;
 
-        $newInstitution = ($rawValue !== null && trim((string) $rawValue) !== '')
-            ? $this->institutionRepository->findOrCreateByName((string) $rawValue)
-            : null;
+        $newInstitution = $uuid !== null ? $this->institutionRepository->findByUuid((string) $uuid) : null;
 
         $updates['tertiary_institution_id'] = $newInstitution?->id;
         $newName = $newInstitution?->name;
@@ -407,6 +419,37 @@ class AccountSettingsService
         return [
             'field' => 'tertiary_institution_id',
             'label' => self::PROFILE_FIELD_LABELS['university'],
+            'from' => $oldName,
+            'to' => $newName,
+        ];
+    }
+
+    /**
+     * Resolves the submitted `department_uuid` against the departments reference list, sets
+     * `department_id` on $updates, and returns a display-ready change entry (by name, not ID)
+     * for the profile-updated notification - or null if unchanged. Mirrors
+     * resolveUniversityUpdate(): strictly an existing uuid, never free text - see
+     * DepartmentController@store for how a missing department gets added first.
+     *
+     * @param  array<string, mixed>  $updates
+     * @return array{field: string, label: string, from: ?string, to: ?string}|null
+     */
+    private function resolveDepartmentUpdate(User $user, array &$updates, mixed $uuid): ?array
+    {
+        $oldName = $user->department?->name;
+
+        $newDepartment = $uuid !== null ? $this->departmentRepository->findByUuid((string) $uuid) : null;
+
+        $updates['department_id'] = $newDepartment?->id;
+        $newName = $newDepartment?->name;
+
+        if ($oldName === $newName) {
+            return null;
+        }
+
+        return [
+            'field' => 'department_id',
+            'label' => self::PROFILE_FIELD_LABELS['department'],
             'from' => $oldName,
             'to' => $newName,
         ];

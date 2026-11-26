@@ -86,7 +86,7 @@ class CustomerRegisterRequest extends ApiFormRequest
 
         return [
             'matric_no' => ['nullable', 'string', 'max:50', 'prohibited_unless:constituent_type,alumni'],
-            'department' => [Rule::requiredIf($isAlumni), 'prohibited_unless:constituent_type,alumni', 'string', 'max:255'],
+            'department_uuid' => [Rule::requiredIf($isAlumni), 'prohibited_unless:constituent_type,alumni', 'uuid', Rule::exists('departments', 'uuid')],
             'year_of_graduation' => [Rule::requiredIf($isAlumni), 'prohibited_unless:constituent_type,alumni', 'integer', 'min:1960', 'max:'.now()->year],
             'degree_earned' => [Rule::requiredIf($isAlumni), 'prohibited_unless:constituent_type,alumni', Rule::in(DegreeEnum::values())],
         ];

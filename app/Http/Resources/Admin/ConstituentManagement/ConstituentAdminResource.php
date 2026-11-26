@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Admin\ConstituentManagement;
 
 use App\Enums\ConstituentTypeEnum;
+use App\Http\Resources\DepartmentResource;
 use App\Http\Resources\TertiaryInstitutionResource;
 use App\Models\User;
 use App\Support\Money;
@@ -27,7 +28,7 @@ class ConstituentAdminResource extends JsonResource
             'constituent_type_label' => ConstituentTypeEnum::tryFrom((string) $this->constituent_type)?->label(),
             'avatar_url' => $this->profile_picture_url,
             'university' => $this->whenLoaded('tertiaryInstitution', fn () => $this->tertiaryInstitution === null ? null : TertiaryInstitutionResource::make($this->tertiaryInstitution)),
-            'department' => $this->department,
+            'department' => $this->whenLoaded('department', fn () => $this->department === null ? null : DepartmentResource::make($this->department)),
             'year_of_graduation' => $this->year_of_graduation,
             // Present only when the service has attached them (paginateForAdmin/exportForAdmin);
             // avoids a false "0" on call sites that build this resource without that batch query.

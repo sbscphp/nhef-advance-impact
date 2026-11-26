@@ -46,7 +46,9 @@ Route::prefix('v1')->group(function () {
 
     // No auth: needed on the signup form (before an account exists), not just Settings.
     Route::get('tertiary-institutions', [TertiaryInstitutionController::class, 'index'])->middleware('throttle:60,1');
+    Route::post('tertiary-institutions', [TertiaryInstitutionController::class, 'store'])->middleware('throttle:reference-data-create');
     Route::get('departments', [DepartmentController::class, 'index'])->middleware('throttle:60,1');
+    Route::post('departments', [DepartmentController::class, 'store'])->middleware('throttle:reference-data-create');
 
     // No auth: needed on donation/event-registration forms, which guests can also submit.
     Route::get('custom-fields', [CustomFieldValueController::class, 'forModule'])->middleware('throttle:60,1');

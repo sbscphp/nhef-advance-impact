@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\CustomerRegistrationStepEnum;
+use App\Http\Resources\DepartmentResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,6 +27,7 @@ class UserResource extends JsonResource
             'phone_number' => $this->phone_number,
             'country_code' => $this->country_code,
             'university' => $this->whenLoaded('tertiaryInstitution', fn () => $this->tertiaryInstitution === null ? null : TertiaryInstitutionResource::make($this->tertiaryInstitution)),
+            'department' => $this->whenLoaded('department', fn () => $this->department === null ? null : DepartmentResource::make($this->department)),
             'year_of_graduation' => $this->year_of_graduation,
             '2fa' => $this->{'2fa'},
             'email_notifications_enabled' => (bool) $this->email_notifications_enabled,

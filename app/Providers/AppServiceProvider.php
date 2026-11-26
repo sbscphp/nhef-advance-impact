@@ -270,6 +270,13 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by((string) $request->ip());
         });
 
+        // Unauthenticated "add it on the spot" create for the institutions/departments reference
+        // lists (no account to key off at this point in the flow); tight since each call can
+        // insert a new row into shared data everyone else's dropdown reads from.
+        RateLimiter::for('reference-data-create', function (Request $request) {
+            return Limit::perMinute(10)->by((string) $request->ip());
+        });
+
         RateLimiter::for('customer-pledge-create', function (Request $request) {
             $userId = $request->user()?->id;
 

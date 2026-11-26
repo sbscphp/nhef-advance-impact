@@ -70,6 +70,11 @@ class User extends Authenticatable
         return $this->belongsTo(TertiaryInstitution::class);
     }
 
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
     public function countryOfResidence(): BelongsTo
     {
         return $this->belongsTo(Country::class, 'country_of_residence_id');

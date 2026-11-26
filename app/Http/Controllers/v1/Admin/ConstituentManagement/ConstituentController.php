@@ -135,7 +135,7 @@ class ConstituentController extends Controller
             $user->displayName(),
             $user->email,
             $user->tertiaryInstitution?->name ?? '',
-            $user->department ?? '',
+            $user->department?->name ?? '',
             $user->year_of_graduation !== null ? (string) $user->year_of_graduation : '',
             $user->status,
             $user->created_at?->toIso8601String() ?? '',

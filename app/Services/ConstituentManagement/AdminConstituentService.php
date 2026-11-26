@@ -215,7 +215,7 @@ class AdminConstituentService
     public function showForAdmin(string $uuid): User
     {
         $user = $this->findForAdmin($uuid);
-        $user->loadMissing(['tertiaryInstitution', 'constituencyTypes', 'countryOfResidence', 'countryOfOperation']);
+        $user->loadMissing(['tertiaryInstitution', 'department', 'constituencyTypes', 'countryOfResidence', 'countryOfOperation']);
         $this->attachDonationStats([$user]);
 
         return $user;

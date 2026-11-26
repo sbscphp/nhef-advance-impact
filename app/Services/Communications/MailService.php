@@ -507,7 +507,7 @@ class MailService
 
         return array_filter([
             'tertiary_institution_uuid' => $segment['tertiary_institution_uuid'] ?? null,
-            'department' => $segment['department'] ?? null,
+            'department_uuid' => $segment['department_uuid'] ?? null,
             'graduation_year_from' => $segment['graduation_year_from'] ?? null,
             'graduation_year_to' => $segment['graduation_year_to'] ?? null,
             'recipient_user_ids' => $has('recipient_user_ids') ? ($payload['recipient_user_ids'] ?? []) : ($existing['recipient_user_ids'] ?? []),

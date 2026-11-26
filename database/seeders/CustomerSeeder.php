@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ConstituentTypeEnum;
 use App\Enums\eRole;
 use App\Models\User;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -24,6 +25,7 @@ class CustomerSeeder extends Seeder
         $this->call(RolesAndPermissionsSeeder::class);
 
         $institutionRepository = app(TertiaryInstitutionRepositoryInterface::class);
+        $departmentRepository = app(DepartmentRepositoryInterface::class);
 
         $accounts = [
             [
@@ -51,6 +53,7 @@ class CustomerSeeder extends Seeder
         foreach ($accounts as $row) {
             $email = "nhef-customer-{$row['suffix']}@yopmail.com";
             $tertiaryInstitutionId = $institutionRepository->findOrCreateByName($row['university'])->id;
+            $departmentId = $departmentRepository->findOrCreateByName($row['department'])->id;
 
             $customer = User::firstOrCreate(
                 ['email' => $email],
@@ -65,7 +68,7 @@ class CustomerSeeder extends Seeder
                     'password' => Hash::make(self::PASSWORD),
                     'constituent_type' => ConstituentTypeEnum::ALUMNI->value,
                     'tertiary_institution_id' => $tertiaryInstitutionId,
-                    'department' => $row['department'],
+                    'department_id' => $departmentId,
                     'year_of_graduation' => $row['year_of_graduation'],
                     'degree_earned' => $row['degree_earned'],
                     'employment_status' => 'Employed',

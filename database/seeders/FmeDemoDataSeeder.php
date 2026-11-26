@@ -61,6 +61,7 @@ use App\Repositories\Contracts\Event\EventTicketTypeRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeInstallmentRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgePaymentRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeRepositoryInterface;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
 use App\Services\Communications\CallLogService;
 use App\Services\Communications\MailService;
@@ -438,7 +439,9 @@ class FmeDemoDataSeeder extends Seeder
                 // Required for all three constituent types in the real registration flow
                 // (CustomerRegisterRequest: "Required across all three 'Sign Up as' flavours").
                 'tertiary_institution_id' => $tertiaryInstitutionId,
-                'department' => $type !== ConstituentTypeEnum::ORGANIZATION ? $this->fakerName('randomElement', [['Computer Science', 'Economics', 'Law', 'Medicine', 'Mechanical Engineering', 'Mass Communication', 'Accounting', 'Political Science']]) : null,
+                'department_id' => $type !== ConstituentTypeEnum::ORGANIZATION
+                    ? app(DepartmentRepositoryInterface::class)->findOrCreateByName($this->fakerName('randomElement', [['Computer Science', 'Economics', 'Law', 'Medicine', 'Mechanical Engineering', 'Mass Communication', 'Accounting', 'Political Science']]))->id
+                    : null,
                 'year_of_graduation' => $type === ConstituentTypeEnum::ALUMNI ? rand(1995, 2023) : null,
                 'degree_earned' => $type === ConstituentTypeEnum::ALUMNI ? $this->fakerName('randomElement', [['B.Sc', 'B.A', 'B.Eng', 'LLB', 'MBBS', 'M.Sc']]) : null,
                 'employment_status' => $type !== ConstituentTypeEnum::ORGANIZATION ? $this->fakerName('randomElement', [['Employed', 'Self-employed', 'Unemployed', 'Retired']]) : null,
@@ -603,7 +606,7 @@ class FmeDemoDataSeeder extends Seeder
                 'password' => Hash::make(self::PASSWORD),
                 'constituent_type' => ConstituentTypeEnum::ALUMNI->value,
                 'tertiary_institution_id' => $institution->tertiary_institution_id,
-                'department' => 'Computer Science',
+                'department_id' => app(DepartmentRepositoryInterface::class)->findOrCreateByName('Computer Science')->id,
                 'year_of_graduation' => 2015,
                 'degree_earned' => 'B.Sc',
                 'employment_status' => 'Employed',

@@ -110,7 +110,7 @@ class UserRepository implements UserRepositoryInterface
     private function adminListQuery(array $filters): Builder
     {
         $query = User::query()
-            ->with('tertiaryInstitution')
+            ->with(['tertiaryInstitution', 'department'])
             ->when(
                 filled($filters['search'] ?? null),
                 fn ($query) => $query->where(function ($query) use ($filters) {
@@ -132,8 +132,8 @@ class UserRepository implements UserRepositoryInterface
                 fn ($query) => $query->whereHas('tertiaryInstitution', fn ($q) => $q->where('uuid', $filters['filters']['tertiary_institution_uuid']))
             )
             ->when(
-                filled($filters['filters']['department'] ?? null),
-                fn ($query) => $query->where('department', $filters['filters']['department'])
+                filled($filters['filters']['department_uuid'] ?? null),
+                fn ($query) => $query->whereHas('department', fn ($q) => $q->where('uuid', $filters['filters']['department_uuid']))
             )
             ->when(
                 filled($filters['filters']['graduation_year'] ?? null),
@@ -173,7 +173,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function paginateForSegment(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->segmentQuery($filters)->with('tertiaryInstitution')->paginate($perPage);
+        return $this->segmentQuery($filters)->with(['tertiaryInstitution', 'department'])->paginate($perPage);
     }
 
     public function resolveSegmentMembers(array $segment): Collection
@@ -206,6 +206,7 @@ class UserRepository implements UserRepositoryInterface
     public function paginateForInstitution(int $tertiaryInstitutionId, array $filters, int $perPage): LengthAwarePaginator
     {
         $query = User::query()
+            ->with('department')
             ->where('tertiary_institution_id', $tertiaryInstitutionId)
             ->when(
                 filled($filters['search'] ?? null),
@@ -244,8 +245,8 @@ class UserRepository implements UserRepositoryInterface
                 fn ($query) => $query->whereHas('tertiaryInstitution', fn ($q) => $q->where('uuid', $filters['tertiary_institution_uuid']))
             )
             ->when(
-                filled($filters['department'] ?? null),
-                fn ($query) => $query->where('department', $filters['department'])
+                filled($filters['department_uuid'] ?? null),
+                fn ($query) => $query->whereHas('department', fn ($q) => $q->where('uuid', $filters['department_uuid']))
             )
             ->when(
                 filled($filters['graduation_year_from'] ?? null),
@@ -263,7 +264,7 @@ class UserRepository implements UserRepositoryInterface
     private function hasSegmentCriteria(array $segment): bool
     {
         return filled($segment['tertiary_institution_uuid'] ?? null)
-            || filled($segment['department'] ?? null)
+            || filled($segment['department_uuid'] ?? null)
             || filled($segment['graduation_year_from'] ?? null)
             || filled($segment['graduation_year_to'] ?? null);
     }

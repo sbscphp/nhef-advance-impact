@@ -22,7 +22,8 @@ class CustomerProfileUpdateRequest extends ApiFormRequest
             'middlename' => ['sometimes', 'nullable', 'string', 'max:255'],
             'phone_number' => ['sometimes', 'nullable', 'string', 'max:20'],
             'country_code' => ['sometimes', 'nullable', 'string', 'max:10'],
-            'university' => ['sometimes', 'string', 'max:255'],
+            'university_uuid' => ['sometimes', 'nullable', 'uuid', 'exists:tertiary_institutions,uuid'],
+            'department_uuid' => ['sometimes', 'nullable', 'uuid', 'exists:departments,uuid'],
             'year_of_graduation' => ['sometimes', 'integer', 'min:1960', 'max:'.now()->year],
             'email' => ['prohibited'],
             // Accepts an uploaded image file, an existing http(s) URL, a base64/data-URI

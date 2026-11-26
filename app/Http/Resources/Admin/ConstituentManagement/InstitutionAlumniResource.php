@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Admin\ConstituentManagement;
 
+use App\Http\Resources\DepartmentResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -27,7 +28,7 @@ class InstitutionAlumniResource extends JsonResource
             'no_of_donations' => (int) ($this->donation_count ?? 0),
             'tier' => $this->tier,
             'tier_color' => $this->tier_color,
-            'department' => $this->department,
+            'department' => $this->whenLoaded('department', fn () => $this->department === null ? null : DepartmentResource::make($this->department)),
             'status' => $this->is_active ? 'active' : 'inactive',
             'last_active' => $this->last_active_at?->toIso8601String(),
         ];

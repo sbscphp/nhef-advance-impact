@@ -162,7 +162,7 @@ class NetworkingService
 
         $perPage = max(1, min((int) ($filters['per_page'] ?? 20), 100));
 
-        return $channel->members()->with('tertiaryInstitution')->paginate($perPage);
+        return $channel->members()->with(['tertiaryInstitution', 'department'])->paginate($perPage);
     }
 
     /**
@@ -544,7 +544,7 @@ class NetworkingService
         $channel = $this->findChannelOrFail($uuid);
         $perPage = max(1, min((int) ($filters['per_page'] ?? 20), 100));
 
-        return $channel->members()->with('tertiaryInstitution')->paginate($perPage);
+        return $channel->members()->with(['tertiaryInstitution', 'department'])->paginate($perPage);
     }
 
     /**
