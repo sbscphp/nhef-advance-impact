@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             CountrySeeder::class,
             TertiaryInstitutionSeeder::class,
+            DepartmentSeeder::class,
             InstitutionSeeder::class,
             AdminSeeder::class,
             CustomerSeeder::class,

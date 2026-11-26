@@ -33,7 +33,9 @@ use App\Http\Controllers\v1\Admin\Reporting\ReportController;
 use App\Http\Controllers\v1\Admin\Settings\SettingsController;
 use App\Http\Controllers\v1\Admin\Settings\WelcomeMessageController;
 use App\Http\Controllers\v1\Admin\SystemConfiguration\ConstituencyTypeController;
+use App\Http\Controllers\v1\Admin\SystemConfiguration\DepartmentController as AdminDepartmentController;
 use App\Http\Controllers\v1\Admin\SystemConfiguration\DonorTierController;
+use App\Http\Controllers\v1\Admin\SystemConfiguration\TertiaryInstitutionController as AdminTertiaryInstitutionController;
 use App\Http\Controllers\v1\Admin\UserManagement\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -144,6 +146,26 @@ Route::prefix('v1/admin')->group(function () {
                 ->middleware(['permission:campaigns.read']);
             Route::post('/', [InstitutionController::class, 'store'])
                 ->middleware(['permission:campaigns.create']);
+        });
+
+        // Moderation of the platform-wide tertiary-institution/department reference lists;
+        // NHEF-only (tertiary_institutions.*/departments.* are never granted to Institution Admin).
+        Route::prefix('tertiary-institutions')->group(function () {
+            Route::get('/pending', [AdminTertiaryInstitutionController::class, 'pending'])
+                ->middleware(['permission:tertiary_institutions.read']);
+            Route::patch('/{uuid}/approve', [AdminTertiaryInstitutionController::class, 'approve'])
+                ->middleware(['permission:tertiary_institutions.update']);
+            Route::delete('/{uuid}/reject', [AdminTertiaryInstitutionController::class, 'reject'])
+                ->middleware(['permission:tertiary_institutions.update']);
+        });
+
+        Route::prefix('departments')->group(function () {
+            Route::get('/pending', [AdminDepartmentController::class, 'pending'])
+                ->middleware(['permission:departments.read']);
+            Route::patch('/{uuid}/approve', [AdminDepartmentController::class, 'approve'])
+                ->middleware(['permission:departments.update']);
+            Route::delete('/{uuid}/reject', [AdminDepartmentController::class, 'reject'])
+                ->middleware(['permission:departments.update']);
         });
 
         Route::prefix('campaigns')->group(function () {

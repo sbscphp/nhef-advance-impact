@@ -39,6 +39,8 @@ final class PermissionModuleMapper
             'system_configuration',
             'constituency_type',
             'donor_tier',
+            'tertiary_institution',
+            'department',
             'visibility',
         ];
     }
@@ -65,6 +67,8 @@ final class PermissionModuleMapper
             'system_configuration' => 'system_configuration',
             'constituency_types' => 'constituency_type',
             'donor_tiers' => 'donor_tier',
+            'tertiary_institutions' => 'tertiary_institution',
+            'departments' => 'department',
             'visibility' => 'visibility',
             default => 'other',
         };
@@ -166,6 +170,8 @@ final class PermissionModuleMapper
             'custom_field' => 'Custom Field',
             'constituency_type' => 'Constituency Type Configuration',
             'donor_tier' => 'Donation Tier Configuration',
+            'tertiary_institution' => 'Tertiary Institutions',
+            'department' => 'Departments',
         ];
 
         $crudModules = array_filter(self::groupedApiPermissions(), fn (array $module): bool => $module['key'] !== 'visibility');

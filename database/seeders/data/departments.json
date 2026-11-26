@@ -1,0 +1,3386 @@
+[
+  {
+    "name": "Accountancy",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Accounting",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Accounting and Finance",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Actuarial Science",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Acturial Science",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Agricultural Marketing and Cooperative",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Aviation Business",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Banking and Finance",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Business Administration",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Business Adminstration",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Business Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Busniess Administration",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Busuness Administration",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Co-operative Economics and Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Cooperative Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Cooperative and Rural Development",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Enterpreneurship Finance",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entrepreneurial Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entrepreneurship",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entrepreneurship Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entrepreneurship Studies and Innovation",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entrepreneurship and Business Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entrepreneurship and Business Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entrepreneurship and Innovation",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entrepreneuship",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entreprenuership",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Entreprenuership Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Finance",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Finance and Investment",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Financial Management Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Government and Public Administration",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Human Resource Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Human Resources Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Information Management Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Information Resource Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Insurance",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Insurance and Actuarial Science",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Insurance and Risk Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Local Government Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Local Government and Development Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Logistics and Transport Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Management Information System",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Management Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Management Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Management and Entrepreneurial Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Management and Information Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Marine Economics and Finance",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Maritime Economics and Finance",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Maritime Management Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Maritime Transport and Logistics",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Marketing",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Marketing and Consumer Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Nautical Science",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Office Information Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Office and Information Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Policy and Administrative Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Policy and Strategic Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Port Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Procurement & Supply Chain Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Procurement Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Project Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Project Management Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Public Administartion",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Public Administration",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Public Administration and Local Government",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Public Administration and Policy Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Public Administrattion",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Public Policy and Administration",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Securities and Investment",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Security and Investment Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Supply Chain Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Taxation",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Transport Logistics Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Transport Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Transport Management Technology",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Transport Planning and Logistics Studies",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Transport and Logistics Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Transport and Marine Management",
+    "category": "ADMINISTRATION AND MANAGEMENT"
+  },
+  {
+    "name": "Agribusiness",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agribusiness Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agribusiness and Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agricultural Economics",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agricultural Extension",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agricultural Extension and Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agricultural Extension and Rural Development",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agriculture",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agriculture Crop and Horticultural Sciences",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Agriculture Soil Resource Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Animal Production",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Animal Science",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Aquaculture and Fisheries Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Consumer and Home Economics",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Crop Protection",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Crop Science",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Ecotourism and Wildlife Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Family and Consumer Science",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Fisheries",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Fisheries & Aquaculture",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Fisheries and Aquacukture",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Fisheries and Aquaculture",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Fisheries and Aquaculture Technology",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Fisheries and Wildlife Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Food Science",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Forest Resource Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Forest and Wild Life",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Forestry",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Forestry and Environmental Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Forestry and Environmental Technology",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Forestry and Wildlife",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Forestry and Wildlife Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Forestry and Wood Technology",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Home Economics Food Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Home Science",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Home Science Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Home Science and Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Horticulture and Landscape Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Hospitality Management and Tourism",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Hospitality and Tourism Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Hotel Management & Tourism",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Hotel Management and Tourism",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Hotel and Catering Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Hotel and Tourism Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Soil Science",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Soil Science and Resource Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Tourism & Hospitality Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Tourism Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Wildlife",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Wildlife Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Wildlife and Ecotourism Management",
+    "category": "AGRICULTURE"
+  },
+  {
+    "name": "Architecture",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Audiology",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Biomedical Technology",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Community Health",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Dental Technology",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Doctor of Physiotherapy",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Envirnmental Health Science",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Environmental Health",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Environmental Health Science",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Health Information Management",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Healthcare and Hospital Management",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Human Nutrition & Dietetics",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Human Nutrition and Dietetics",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Medical Biochemistry",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Medical Laboratory Science",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Medical Radiography",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Medical Rehabilitation",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Medical Rehabilitation (Physiotherapy)",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Nursing",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Nursing Science",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Nutrition and Dietectics",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Nutrition and Dietetics",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Optometry",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Pharmacology",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Pharmacology and Therapeutics",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Physiotherapy",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Prosthesis and Orthotics",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Prosthetics and Orthotics",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Public Health",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Public Health Science",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Radiography",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Radiography and Medical Imaging Science",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Radiography and Radiation Science",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Radiography and Radiation Sciences",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "Radiology and Radiation Science",
+    "category": "ALLIED HEALTH SCIENCES"
+  },
+  {
+    "name": "African Traditional Religion",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Arabic",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Arabic Laguage",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Arabic Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Arabic Language and Literature",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Arabic Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Arabic and Islamic Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Archaeology",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Archeology",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Chinese Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Christain Religious Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Christain Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Christian Religious Knowledge",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Christian Religious Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Christian Theology",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Classics",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Communication Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Communication and Language Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Comparative Religious Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Creative Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Drama",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Dramatic Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Education Creative Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Efik Ibibio",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English Language and Literary Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English Language and Literature",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English Linguistics (Seperated)",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English Literature",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English and International Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English and Literary Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English and Literature",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "English and Literature Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "European Language (French)",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Foreign Language and Literature (German)",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "French",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "French Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "French Linguistics (Seperated)",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "French and International Relations",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "French and International Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "German",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Hasua Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Hausa",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Hausa Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and Archaeology",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and Archeology",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and Diplomacy",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and Diplomatic Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and Diplomatics Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and International Relation",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and International Relations",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and International Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History and Strategic Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "History, Strategic and International Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Igbo",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Igbo Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Industrial Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Islamic Religious Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Islamic Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Language and Linguistics",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistic",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics (Arabic)",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics (English)",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics Arabic",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics English",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics French",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics Fulfude",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics Hausa",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics Igbo",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics Kanuri",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics Nigerian Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics and Communication Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics and Edo Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics and Igbo Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics and Urhobo",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguistics and Yoruba",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Linguitics English Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Literature in English",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Military History",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Music",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Performing Art",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Performing Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Philosophy",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Portuguese",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Religion Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Religion and African Culture",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Religion and Philosophy",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Religious Management and Cultural Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Religious Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Religious and Cultural Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Russian",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Shari'a",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Shari'ah",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Shariah",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Theater Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Theatre Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Theatre and Film Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Theatre and Media Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Theatre and Media Studies",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Theatre and Performing Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Theology",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Urhobo",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Visual and Creative Arts",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Yoruba",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Yoruba Language",
+    "category": "ARTS AND HUMANITIES"
+  },
+  {
+    "name": "Anatomy",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Environmenal Health Science",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Human Anatomy",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Human Phusiology",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Human Physiology",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Pharmacoogy",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Phusiology",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Physiology",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Physiotherapeutic Technology",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Physiotheraphy",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Public and Community Health",
+    "category": "BASIC MEDICAL SCIENCES"
+  },
+  {
+    "name": "Advertising",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Broadcast Journalism",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Broadcasting",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Development and Communication Studies",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Film Production",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Film Production (Film and Multimedia)",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Film Studies and Production",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Film and Multimedia Studies",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Information Science and Media Studies",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Information and Media Studies",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Journalism and Media Studies",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Mass Commuinication",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Mass Communication and Media Technology",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Media and Communication Studies",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Public Relations",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Strategic Communications",
+    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
+  },
+  {
+    "name": "Automobile Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Computer Sci. with Mathematics",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Computer Science",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Computer Science and Informatics",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Computer Science and Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Computer Science with Economics",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Computer Sciences",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Cyber Security",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Cyber Security Science",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Data Science",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Data Science and Analytics",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Education History and Diplomatic Studies",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Electrical Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Electronics and Communication",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Electronics and Computer System",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Information Science",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Information System",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Information Systems",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Information Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Information and Communication Technolgy",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Information and Communication Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Information and Media Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Information and Systems Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Metalwork Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Software Engineering",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Software Engineering Digital Entrepreneurship",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Telecommunication Science",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Telecommunication Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Woodwork Technology",
+    "category": "COMPUTING"
+  },
+  {
+    "name": "Accounting Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Administration and Planning",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Adult Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Adult Education Economics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Adult Education and Community Development",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Adult and Community Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Adult and Continuing Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Agricultural Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Agricultural Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Agricultural Science Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Agriculture Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Agriculture Science Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Arabic Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Automobile Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Biology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Building Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Building Woodwork Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Business Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Business Education Secretarial Administration",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Business Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Business Studies Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Chemistry Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Childhood Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Christian Religious Education (Theology)",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Computer Science Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Construction Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Counseling Psychology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Counseling and Science Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Creative Arts Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Curriculum Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Early Childhood",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Early Childhood Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Early Childhood and Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Early Childhood and Primary Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Early Childood Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Economics Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educaltional Administration and Planning",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education (Arts)",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education (Science)",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education (Social Science)",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Accounting",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Administration and planning",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Agricultural Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Agriculture",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Arabic",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Arabic Language",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Arabic Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Automobile Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Biology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Building Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Chemistry",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Christain Religious Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Christian Religious Knowledge",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Christian Religious Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Communication and Language Arts",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Computer Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Computer and Information Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Economics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Economics and Statistics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Edo Language",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Efiki Ibibio",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Electrical Electronic Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Electrical Electronics Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education English",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education English Language",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education English and Literary Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education English and Literature",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Fine Arts",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Fine and Applied Arts",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Foundation",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education French",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education French Language",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Geography",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Government",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Hausa",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Health Management",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education History",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Home Economics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Igbo",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Islamic Religious Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Islamic Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Management",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Management and Planning",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Mathematic",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Mathematics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Mechanical Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Metalwork Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Music",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Physic",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Physics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Political Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Psychology and Curriculum Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Religion Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Religious Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Statistics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Theatre Arts",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Transport Planning",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Woodwork Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Education Yoruba",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Administration",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Administration and Foundation",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Administration and Planning",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Administration and Supervision",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Foundation",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Management",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Management and Policy",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Psychology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educational Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Educations Economics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Electrical Electronic Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Electrical Electronics Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Electrical Electronics Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Electrical and Electronics Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Elementary Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "English Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "English Language Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "English Literature in English Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Entrepreneurship Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Environmental Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "French Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Geography Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Guidance and Counseling",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Guidance and Counselling",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Hausa Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Health Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "History Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Home Economics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Home Economics Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Human Kinetic",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Human Kinetics",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Human Kinetics Physical Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Human Kinetics and Health Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Ilibrary and Information Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Industrial Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Industrial and Technical Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Integrated Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Integrated Sciences",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Islamic Studies Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Language Art",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Language and Communication Arts",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Library Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Library and Informatio Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Library and Information Management",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Library and Information Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Library and Information Sciences",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Library and Information Technology",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Library and Informational Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Marketing Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Mathematics Computer Science Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Mathematics Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Mechanical Metal Work Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Mechanical Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Metal Work Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Metalwork Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Music Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Nursery and Primary Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Petroleum and Chemical Science",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Physical Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Physical Education (Human Kinetics)",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Physical and Health Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Physics Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Political Science Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Pre-Primary and Primary Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Primary Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Primary Education Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Religious Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Secretarial Administration",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Secretarial Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Social Studies",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Social Studies and Civic Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Special Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Special Needs Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Sport Science and Health Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Statistics Computer Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Teacher Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Technical Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Technical Education Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Theatre Arts Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Transport Planning",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Vocational Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Vocational and Technical Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Wood Work",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Wood Work Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Woodwork Technology Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Yoruba Education",
+    "category": "EDUCATION"
+  },
+  {
+    "name": "Aeronautic and Astronautic Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Aeronautic and Astronautical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Aeronautical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Aeronautics and Astronautics Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Aerospace",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Aerospace Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Agricultural Bio-Resource Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Agricultural Bio-Resources Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Agricultural Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Agricultural and Bio-Resources Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Agricultural and Biosystem Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Agricultural and Biosystems Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Agricultural and Environmental Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Automobile Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Automotive Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Biomedical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Chemical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Chemical and Petrochemical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Chemical and Polymer Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Civil Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Civil and Construction Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Civil and Environmental Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Civil and Water Resources Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Computer Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Computer Science Enginnering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Computer and Communication Enginering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electrical Computer Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electrical Electronic Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electrical Electronics Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electrical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electrical and Electronic Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electrical and Electronics Engineeing",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electrical and Electronics Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electronic and Electrical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electronics Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electronics and Computer Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Electronics and Electronics and Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Environmental Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Food Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Food Science & Technology",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Food Science Technology",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Food Science and Technology",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Food Science andTechnology",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Food Technology",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Industrial Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Industrial and Production Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Information and Communication Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Irrigation Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Marine Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Material Science",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Material and Metallurgical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Material and Production Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Materials and Metallurgical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mechanical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mechanical Engineering.",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mechanical and Metallurgical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mechanical and Production Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mechantronics Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mechatronic Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mechatronics Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mechatronics and System Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Metallurgical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Metallurgical and Material Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Mining Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Natural Gas Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Petrochemical Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Petroleum Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Petroleum Engineering and Gas Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Petroleum and Energy Resources Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Petroleum and Gas Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Petroluem Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Polymer and Textile Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Production Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Railway Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Structural Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Systems Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Telecommunication Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Telecommunications Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Water Resources Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Wood Product Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Wood Production Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Woods Products Engineering",
+    "category": "ENGINEERING AND TECHNOLOGY"
+  },
+  {
+    "name": "Architechture",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Architure",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Building",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Building Technology",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Ecology and Environmental Studies",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Environmental Management",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Environmental Management Resources",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Environmental Management Technology",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Environmental Resource Management",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Environmental Science",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Environmental Technology",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Environmental and Resource Management",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Estate Management",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Estate Management and Evaluation",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Estate Management and Toxicology",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Fine Arts",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Fine Arts and Design",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Fine Arts and Industrial Design",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Fine and Applied Arts",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Fine and Industrial Arts",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Geo-Information and Surveying",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Glass Technology",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Industrial Design",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Land Surveying",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Meteorology and Environmental Management",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Quantity Survey",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Quantity Surveying",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Survey and Geo-Informatics",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Surveying and Geo-Informatics",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Surveying and Geo-Informatiics",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Surveying and Geoinformatic",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Surveying and Geoinformatics",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Surveying and Photogrammetry",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Textile Science and Technology",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Urban and Regional Planning",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Visual Arts",
+    "category": "ENVIRONMENTAL SCIENCES"
+  },
+  {
+    "name": "Common Law",
+    "category": "LAW"
+  },
+  {
+    "name": "Common and Islamic Law",
+    "category": "LAW"
+  },
+  {
+    "name": "Islamic Law",
+    "category": "LAW"
+  },
+  {
+    "name": "Law",
+    "category": "LAW"
+  },
+  {
+    "name": "Law (Common Law and Islamic Law)",
+    "category": "LAW"
+  },
+  {
+    "name": "Law (Common Law)",
+    "category": "LAW"
+  },
+  {
+    "name": "Law (Common and Islamic Law)",
+    "category": "LAW"
+  },
+  {
+    "name": "Dental Surgery",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Dentistry",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Doctor of Pharmacy",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "MBBS Medicine and Surgery",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Medicine",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Medicine (MBBS)",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Medicine and Surgery",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Pharm D",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Pharm. D",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Pharm. D.",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Pharmacy",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Pharmacy (B. Pharm)",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Pharmacy (Pharm D)",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Pharmacy (Pharm. D)",
+    "category": "MEDICINE AND DENTISTRY"
+  },
+  {
+    "name": "Animal Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Animal and Environmental Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Animal and Environmental Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Biochemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Biology and Biotechnology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Geo-Physics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Geology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Geophysics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Mathematics with Statistics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Microbiology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Microbiology and Brewing",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Physics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Statistics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Applied Zoology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Bio-Technology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Biochemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Biochemistry and Molecular Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Biological Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Biological Sciences",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Biostatistics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Biotechnology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Biotechnology and Food Technology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Botany",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Botany and Ecological Studies",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Cell Biology and Genetics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Computer Science Economics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Computer Science Electronics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Computer Science Information Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Computer Science Statistics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Computer with Economics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Digital Entrepreneurship",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Earth Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Ecology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Electronics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Electronics and Physics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Energy and Petroleum Studies",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Engineering Physics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Environmental Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Environmental Biology and Fisheries",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Environmental Management and Toxicology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Food Science and Nutrition",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Forensic Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Genetics and Biotechnology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Geology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Geology and Gemology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Geology and Mineral Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Geology and Mining",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Geology and Petroleum Studies",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Geophysics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Human Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Industrial Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Industrial Mathematics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Industrial Mathematics and Applied Statistics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Industrial Mathematics and Computer Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Industrial Physics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Industrial and Environmental Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Information and Communication Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Information and Communications Technology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Marine Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Marine Biology Fisheries",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Marine Geology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Marine Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Marine Science and Technology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Mathematics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Mathematics (Pure and Applied)",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Mathematics Computer Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Mathematics Economics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Mathematics Statistics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Mathematics and Computer Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Mathematics and Statistics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Mathematics with Economics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Medicinal Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Microbiology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Microbiology Parasitology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Microbiology and Industrial Biotechnology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Microbiolology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Microbioogy",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Military Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Molecular Biology and Biotechnology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Natural and Environmental Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Parasitology and Entomology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Peace Studies and Conflict Resolutions",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Petroleum Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Physics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Physics (Industrial)",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Physics with Electronics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Plant Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Plant Biology and Biotechnology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Plant Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Plant Science amd Biotechnology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Plant Science and Biotechnology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Plant and Environmental Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Polymer Textile Science and Technology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Pure Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Pure and Applied Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Pure and Applied Bioogy",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Pure and Applied Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Pure and Applied Physics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Pure and Industrial Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Pure and Industrial Physics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Science Laboratory Technology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Scirnce Laboratory Technology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Statistics",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Statistics and Data Science",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Technology Chemistry",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Zoology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Zoology and Environmental Biology",
+    "category": "SCIENCES"
+  },
+  {
+    "name": "Anthropology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Communication and Media Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Criminilogy and Security Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Criminology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Criminology & Security Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Criminology and Penology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Criminology and Security Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Criminology and Secuty Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Defence and Security Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Demographic and Social Statistics",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Demography and Social Statistics",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Development Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Economic",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Economics",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Economics and Development Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Economics and Developmental Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Economics and Operational Research",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Environmental Management and Pollution",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Geography",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Geography and Environmental Management",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Geography and Meteorology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Geography and Planning",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Geography and Regional Planning",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Hospitality and Tourism",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Hospitality and Tourism Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Intelligence and Security Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Internation Relations",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International Relation",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International Relations",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International Relations & Diplomacy",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International Relations Diplomatic Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International Relations and Diplomacy",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International Relations and Strategic Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International Studies and Diplomacy",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International and Comparative Politics",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "International relatios",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Mass Communication",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Mass Communications",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Masss Communication",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Meteorology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Meteorology & Climate Science",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Meteorology and Climate Change",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Meterology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Mirobiology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Operations Research",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Peace Studies and Conflict Resolution",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Peace and Conflict",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Peace and Conflict Resolution",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Peace and Conflict Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Peace and Development Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Peace, Strategic and Conflict Resolution",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science International Relations",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science and Conflict Resolution",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science and Defence Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science and Diplomacy",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science and International Relation",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science and International Relations",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science and International Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Science and Public Administration",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political Scienec",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Political and Administrative Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Politics and Law",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Poltical Science",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Psychlology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Psychology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Security and Intellegence Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Social Justice",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Social Work",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Social Works",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Sociology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Sociology and Anthropology",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Socioogy",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Tourism Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Tourism and Events Management",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Tourism and Hospitality Management",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Tourism and Hospitality Studies",
+    "category": "SOCIAL SCIENCES"
+  },
+  {
+    "name": "Veterinary Medicine",
+    "category": "VETERINARY MEDICINE"
+  }
+]

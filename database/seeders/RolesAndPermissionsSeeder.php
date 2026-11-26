@@ -145,6 +145,13 @@ class RolesAndPermissionsSeeder extends Seeder
             // Super Admin only (2026-10-21, see the grant above) - Admin keeps the rest of
             // alumni.* excluded via $nhefExcluded.
             PermissionEnum::ALUMNI_READ,
+            // Approving/rejecting a donor-submitted institution or department name into the
+            // platform-wide reference list is Super Admin only (2026-11-26), not shared with
+            // NHEF's plain "Admin" role - never institution-scoped either way (see $nhefExcluded).
+            PermissionEnum::TERTIARY_INSTITUTIONS_READ,
+            PermissionEnum::TERTIARY_INSTITUTIONS_UPDATE,
+            PermissionEnum::DEPARTMENTS_READ,
+            PermissionEnum::DEPARTMENTS_UPDATE,
         ]));
 
         // One-time corrections: `grant()`/givePermissionTo() only adds, never strips, so
@@ -189,6 +196,19 @@ class RolesAndPermissionsSeeder extends Seeder
                 PermissionEnum::DONATIONS_READ->value,
                 PermissionEnum::DONATIONS_UPDATE->value,
                 PermissionEnum::DONATIONS_DELETE->value,
+            ]);
+
+        // Institution/department reference-list moderation only (see the Admin grant above) -
+        // Super Admin only, stripped from Admin in case a prior seeder run already granted it.
+        Role::query()
+            ->where('name', RoleEnum::ADMIN->value)
+            ->where('guard_name', self::GUARD)
+            ->first()
+            ?->revokePermissionTo([
+                PermissionEnum::TERTIARY_INSTITUTIONS_READ->value,
+                PermissionEnum::TERTIARY_INSTITUTIONS_UPDATE->value,
+                PermissionEnum::DEPARTMENTS_READ->value,
+                PermissionEnum::DEPARTMENTS_UPDATE->value,
             ]);
 
         // Fail closed: only tenant-scoped modules, never delete. Left off: custom fields.

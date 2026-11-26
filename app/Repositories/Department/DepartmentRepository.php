@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Repositories\Department;
+
+use App\Exceptions\ApiException;
+use App\Models\Department;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+class DepartmentRepository implements DepartmentRepositoryInterface
+{
+    public function findByUuid(string $uuid): ?Department
+    {
+        return Department::query()->where('uuid', $uuid)->first();
+    }
+
+    public function paginate(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return Department::query()
+            ->where('is_verified', true)
+            ->when(filled($filters['search'] ?? null), fn ($builder) => $builder->where('name', 'like', '%'.$filters['search'].'%'))
+            ->orderBy('name')
+            ->paginate($perPage);
+    }
+
+    public function paginatePendingApproval(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return Department::query()
+            ->where('is_verified', false)
+            ->when(filled($filters['search'] ?? null), fn ($builder) => $builder->where('name', 'like', '%'.$filters['search'].'%'))
+            ->orderBy('created_at')
+            ->paginate($perPage);
+    }
+
+    public function findOrCreateByName(string $name): Department
+    {
+        $name = trim($name);
+
+        $existing = Department::query()->whereRaw('LOWER(name) = ?', [strtolower($name)])->first();
+        if ($existing instanceof Department) {
+            return $existing;
+        }
+
+        return Department::create([
+            'name' => $name,
+            'is_verified' => false,
+        ]);
+    }
+
+    public function approve(string $uuid): Department
+    {
+        $department = $this->findByUuid($uuid);
+        if (! $department instanceof Department) {
+            throw new ApiException('Department not found.', 404);
+        }
+
+        $department->forceFill(['is_verified' => true])->save();
+
+        return $department;
+    }
+
+    public function reject(string $uuid): void
+    {
+        $department = $this->findByUuid($uuid);
+        if (! $department instanceof Department) {
+            throw new ApiException('Department not found.', 404);
+        }
+
+        $department->delete();
+    }
+}

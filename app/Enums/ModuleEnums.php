@@ -51,6 +51,12 @@ enum ModuleEnums: string
     /** Donation Tier Configuration; institution-scoped, moved off system_configuration (2026-10-22). */
     case donor_tier = 'donor_tier';
 
+    /** Moderation queue for the platform-wide tertiary-institution reference list. NHEF-only. */
+    case tertiary_institution = 'tertiary_institution';
+
+    /** Moderation queue for the platform-wide department reference list. NHEF-only. */
+    case department = 'department';
+
     public function label(): string
     {
         return match ($this) {
@@ -74,6 +80,8 @@ enum ModuleEnums: string
             self::system_configuration => 'System configuration',
             self::constituency_type => 'Constituency type',
             self::donor_tier => 'Donation tier configuration',
+            self::tertiary_institution => 'Tertiary institutions',
+            self::department => 'Departments',
         };
     }
 
