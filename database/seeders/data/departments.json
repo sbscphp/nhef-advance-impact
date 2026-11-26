@@ -16,10 +16,6 @@
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
-    "name": "Acturial Science",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
     "name": "Agricultural Marketing and Cooperative",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
@@ -36,19 +32,7 @@
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
-    "name": "Business Adminstration",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
     "name": "Business Management",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
-    "name": "Busniess Administration",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
-    "name": "Busuness Administration",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
@@ -64,7 +48,7 @@
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
-    "name": "Enterpreneurship Finance",
+    "name": "Entrepreneurship Finance",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
@@ -96,18 +80,6 @@
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
-    "name": "Entrepreneuship",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
-    "name": "Entreprenuership",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
-    "name": "Entreprenuership Studies",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
     "name": "Finance",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
@@ -125,10 +97,6 @@
   },
   {
     "name": "Human Resource Management",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
-    "name": "Human Resources Management",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
@@ -216,10 +184,6 @@
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
-    "name": "Office Information Management",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
     "name": "Office and Information Management",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
@@ -252,10 +216,6 @@
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
-    "name": "Public Administartion",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
     "name": "Public Administration",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
@@ -265,10 +225,6 @@
   },
   {
     "name": "Public Administration and Policy Studies",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
-    "name": "Public Administrattion",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
@@ -289,10 +245,6 @@
   },
   {
     "name": "Taxation",
-    "category": "ADMINISTRATION AND MANAGEMENT"
-  },
-  {
-    "name": "Transport Logistics Management",
     "category": "ADMINISTRATION AND MANAGEMENT"
   },
   {
@@ -317,10 +269,6 @@
   },
   {
     "name": "Agribusiness",
-    "category": "AGRICULTURE"
-  },
-  {
-    "name": "Agribusiness Management",
     "category": "AGRICULTURE"
   },
   {
@@ -392,14 +340,6 @@
     "category": "AGRICULTURE"
   },
   {
-    "name": "Fisheries & Aquaculture",
-    "category": "AGRICULTURE"
-  },
-  {
-    "name": "Fisheries and Aquacukture",
-    "category": "AGRICULTURE"
-  },
-  {
     "name": "Fisheries and Aquaculture",
     "category": "AGRICULTURE"
   },
@@ -417,10 +357,6 @@
   },
   {
     "name": "Forest Resource Management",
-    "category": "AGRICULTURE"
-  },
-  {
-    "name": "Forest and Wild Life",
     "category": "AGRICULTURE"
   },
   {
@@ -456,10 +392,6 @@
     "category": "AGRICULTURE"
   },
   {
-    "name": "Home Science Management",
-    "category": "AGRICULTURE"
-  },
-  {
     "name": "Home Science and Management",
     "category": "AGRICULTURE"
   },
@@ -473,10 +405,6 @@
   },
   {
     "name": "Hospitality and Tourism Management",
-    "category": "AGRICULTURE"
-  },
-  {
-    "name": "Hotel Management & Tourism",
     "category": "AGRICULTURE"
   },
   {
@@ -497,10 +425,6 @@
   },
   {
     "name": "Soil Science and Resource Management",
-    "category": "AGRICULTURE"
-  },
-  {
-    "name": "Tourism & Hospitality Management",
     "category": "AGRICULTURE"
   },
   {
@@ -544,10 +468,6 @@
     "category": "ALLIED HEALTH SCIENCES"
   },
   {
-    "name": "Envirnmental Health Science",
-    "category": "ALLIED HEALTH SCIENCES"
-  },
-  {
     "name": "Environmental Health",
     "category": "ALLIED HEALTH SCIENCES"
   },
@@ -561,10 +481,6 @@
   },
   {
     "name": "Healthcare and Hospital Management",
-    "category": "ALLIED HEALTH SCIENCES"
-  },
-  {
-    "name": "Human Nutrition & Dietetics",
     "category": "ALLIED HEALTH SCIENCES"
   },
   {
@@ -600,10 +516,6 @@
     "category": "ALLIED HEALTH SCIENCES"
   },
   {
-    "name": "Nutrition and Dietectics",
-    "category": "ALLIED HEALTH SCIENCES"
-  },
-  {
     "name": "Nutrition and Dietetics",
     "category": "ALLIED HEALTH SCIENCES"
   },
@@ -621,10 +533,6 @@
   },
   {
     "name": "Physiotherapy",
-    "category": "ALLIED HEALTH SCIENCES"
-  },
-  {
-    "name": "Prosthesis and Orthotics",
     "category": "ALLIED HEALTH SCIENCES"
   },
   {
@@ -652,10 +560,6 @@
     "category": "ALLIED HEALTH SCIENCES"
   },
   {
-    "name": "Radiography and Radiation Sciences",
-    "category": "ALLIED HEALTH SCIENCES"
-  },
-  {
     "name": "Radiology and Radiation Science",
     "category": "ALLIED HEALTH SCIENCES"
   },
@@ -665,10 +569,6 @@
   },
   {
     "name": "Arabic",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "Arabic Laguage",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -692,19 +592,11 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "Archeology",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
     "name": "Chinese Studies",
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "Christain Religious Studies",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "Christain Studies",
+    "name": "Christian Studies",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -772,11 +664,7 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "English Linguistics (Seperated)",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "English Literature",
+    "name": "English Linguistics (Separated)",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -796,10 +684,6 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "English and Literature Studies",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
     "name": "European Language (French)",
     "category": "ARTS AND HUMANITIES"
   },
@@ -816,7 +700,7 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "French Linguistics (Seperated)",
+    "name": "French Linguistics (Separated)",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -829,10 +713,6 @@
   },
   {
     "name": "German",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "Hasua Language",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -852,23 +732,11 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "History and Archeology",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
     "name": "History and Diplomacy",
     "category": "ARTS AND HUMANITIES"
   },
   {
     "name": "History and Diplomatic Studies",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "History and Diplomatics Studies",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "History and International Relation",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -912,10 +780,6 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "Linguistic",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
     "name": "Linguistics",
     "category": "ARTS AND HUMANITIES"
   },
@@ -928,19 +792,11 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "Linguistics Arabic",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "Linguistics English",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
     "name": "Linguistics French",
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "Linguistics Fulfude",
+    "name": "Linguistics Fulfulde",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -980,7 +836,7 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "Linguitics English Language",
+    "name": "Linguistics English Language",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -993,10 +849,6 @@
   },
   {
     "name": "Music",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "Performing Art",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -1040,19 +892,7 @@
     "category": "ARTS AND HUMANITIES"
   },
   {
-    "name": "Shari'a",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
     "name": "Shari'ah",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "Shariah",
-    "category": "ARTS AND HUMANITIES"
-  },
-  {
-    "name": "Theater Arts",
     "category": "ARTS AND HUMANITIES"
   },
   {
@@ -1100,27 +940,11 @@
     "category": "BASIC MEDICAL SCIENCES"
   },
   {
-    "name": "Environmenal Health Science",
-    "category": "BASIC MEDICAL SCIENCES"
-  },
-  {
     "name": "Human Anatomy",
     "category": "BASIC MEDICAL SCIENCES"
   },
   {
-    "name": "Human Phusiology",
-    "category": "BASIC MEDICAL SCIENCES"
-  },
-  {
     "name": "Human Physiology",
-    "category": "BASIC MEDICAL SCIENCES"
-  },
-  {
-    "name": "Pharmacoogy",
-    "category": "BASIC MEDICAL SCIENCES"
-  },
-  {
-    "name": "Phusiology",
     "category": "BASIC MEDICAL SCIENCES"
   },
   {
@@ -1129,10 +953,6 @@
   },
   {
     "name": "Physiotherapeutic Technology",
-    "category": "BASIC MEDICAL SCIENCES"
-  },
-  {
-    "name": "Physiotheraphy",
     "category": "BASIC MEDICAL SCIENCES"
   },
   {
@@ -1184,10 +1004,6 @@
     "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
   },
   {
-    "name": "Mass Commuinication",
-    "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
-  },
-  {
     "name": "Mass Communication and Media Technology",
     "category": "COMMUNICATION ARTS AND MEDIA STUDIES"
   },
@@ -1228,10 +1044,6 @@
     "category": "COMPUTING"
   },
   {
-    "name": "Computer Sciences",
-    "category": "COMPUTING"
-  },
-  {
     "name": "Cyber Security",
     "category": "COMPUTING"
   },
@@ -1268,19 +1080,11 @@
     "category": "COMPUTING"
   },
   {
-    "name": "Information System",
-    "category": "COMPUTING"
-  },
-  {
     "name": "Information Systems",
     "category": "COMPUTING"
   },
   {
     "name": "Information Technology",
-    "category": "COMPUTING"
-  },
-  {
-    "name": "Information and Communication Technolgy",
     "category": "COMPUTING"
   },
   {
@@ -1357,14 +1161,6 @@
   },
   {
     "name": "Agricultural Science Education",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Agriculture Education",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Agriculture Science Education",
     "category": "EDUCATION"
   },
   {
@@ -1448,23 +1244,11 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Early Childhood and Education",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Early Childhood and Primary Education",
     "category": "EDUCATION"
   },
   {
-    "name": "Early Childood Education",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Economics Education",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Educaltional Administration and Planning",
     "category": "EDUCATION"
   },
   {
@@ -1524,10 +1308,6 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Education Christain Religious Studies",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Education Christian Religious Knowledge",
     "category": "EDUCATION"
   },
@@ -1560,11 +1340,7 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Education Efiki Ibibio",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Education Electrical Electronic Technology",
+    "name": "Education Efik Ibibio",
     "category": "EDUCATION"
   },
   {
@@ -1652,10 +1428,6 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Education Mathematic",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Education Mathematics",
     "category": "EDUCATION"
   },
@@ -1669,10 +1441,6 @@
   },
   {
     "name": "Education Music",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Education Physic",
     "category": "EDUCATION"
   },
   {
@@ -1756,14 +1524,6 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Educations Economics",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Electrical Electronic Technology Education",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Electrical Electronics Education",
     "category": "EDUCATION"
   },
@@ -1808,10 +1568,6 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Guidance and Counseling",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Guidance and Counselling",
     "category": "EDUCATION"
   },
@@ -1836,10 +1592,6 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Human Kinetic",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Human Kinetics",
     "category": "EDUCATION"
   },
@@ -1852,10 +1604,6 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Ilibrary and Information Science",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Industrial Technology Education",
     "category": "EDUCATION"
   },
@@ -1865,10 +1613,6 @@
   },
   {
     "name": "Integrated Science",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Integrated Sciences",
     "category": "EDUCATION"
   },
   {
@@ -1888,10 +1632,6 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Library and Informatio Science",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Library and Information Management",
     "category": "EDUCATION"
   },
@@ -1900,15 +1640,7 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Library and Information Sciences",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Library and Information Technology",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Library and Informational Science",
     "category": "EDUCATION"
   },
   {
@@ -1929,10 +1661,6 @@
   },
   {
     "name": "Mechanical Technology Education",
-    "category": "EDUCATION"
-  },
-  {
-    "name": "Metal Work Technology Education",
     "category": "EDUCATION"
   },
   {
@@ -2056,20 +1784,12 @@
     "category": "EDUCATION"
   },
   {
-    "name": "Wood Work Technology Education",
-    "category": "EDUCATION"
-  },
-  {
     "name": "Woodwork Technology Education",
     "category": "EDUCATION"
   },
   {
     "name": "Yoruba Education",
     "category": "EDUCATION"
-  },
-  {
-    "name": "Aeronautic and Astronautic Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
     "name": "Aeronautic and Astronautical Engineering",
@@ -2092,23 +1812,11 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Agricultural Bio-Resource Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Agricultural Bio-Resources Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Agricultural Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
     "name": "Agricultural and Bio-Resources Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Agricultural and Biosystem Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
@@ -2164,11 +1872,11 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Computer Science Enginnering",
+    "name": "Computer Science Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Computer and Communication Enginering",
+    "name": "Computer and Communication Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
@@ -2176,31 +1884,11 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Electrical Electronic Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Electrical Electronics Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Electrical Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Electrical and Electronic Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Electrical and Electronics Engineeing",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Electrical and Electronics Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Electronic and Electrical Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
@@ -2212,10 +1900,6 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Electronics and Electronics and Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Environmental Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
@@ -2224,19 +1908,7 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Food Science & Technology",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Food Science Technology",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Food Science and Technology",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Food Science andTechnology",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
@@ -2268,10 +1940,6 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Material and Metallurgical Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Material and Production Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
@@ -2284,23 +1952,11 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Mechanical Engineering.",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Mechanical and Metallurgical Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
     "name": "Mechanical and Production Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Mechantronics Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Mechatronic Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
@@ -2348,10 +2004,6 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Petroluem Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Polymer and Textile Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
@@ -2372,10 +2024,6 @@
     "category": "ENGINEERING AND TECHNOLOGY"
   },
   {
-    "name": "Telecommunication Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
     "name": "Telecommunications Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
   },
@@ -2390,18 +2038,6 @@
   {
     "name": "Wood Production Engineering",
     "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Woods Products Engineering",
-    "category": "ENGINEERING AND TECHNOLOGY"
-  },
-  {
-    "name": "Architechture",
-    "category": "ENVIRONMENTAL SCIENCES"
-  },
-  {
-    "name": "Architure",
-    "category": "ENVIRONMENTAL SCIENCES"
   },
   {
     "name": "Building",
@@ -2512,18 +2148,6 @@
     "category": "ENVIRONMENTAL SCIENCES"
   },
   {
-    "name": "Surveying and Geo-Informatiics",
-    "category": "ENVIRONMENTAL SCIENCES"
-  },
-  {
-    "name": "Surveying and Geoinformatic",
-    "category": "ENVIRONMENTAL SCIENCES"
-  },
-  {
-    "name": "Surveying and Geoinformatics",
-    "category": "ENVIRONMENTAL SCIENCES"
-  },
-  {
     "name": "Surveying and Photogrammetry",
     "category": "ENVIRONMENTAL SCIENCES"
   },
@@ -2544,10 +2168,6 @@
     "category": "LAW"
   },
   {
-    "name": "Common and Islamic Law",
-    "category": "LAW"
-  },
-  {
     "name": "Islamic Law",
     "category": "LAW"
   },
@@ -2564,10 +2184,6 @@
     "category": "LAW"
   },
   {
-    "name": "Law (Common and Islamic Law)",
-    "category": "LAW"
-  },
-  {
     "name": "Dental Surgery",
     "category": "MEDICINE AND DENTISTRY"
   },
@@ -2577,10 +2193,6 @@
   },
   {
     "name": "Doctor of Pharmacy",
-    "category": "MEDICINE AND DENTISTRY"
-  },
-  {
-    "name": "MBBS Medicine and Surgery",
     "category": "MEDICINE AND DENTISTRY"
   },
   {
@@ -2596,14 +2208,6 @@
     "category": "MEDICINE AND DENTISTRY"
   },
   {
-    "name": "Pharm D",
-    "category": "MEDICINE AND DENTISTRY"
-  },
-  {
-    "name": "Pharm. D",
-    "category": "MEDICINE AND DENTISTRY"
-  },
-  {
     "name": "Pharm. D.",
     "category": "MEDICINE AND DENTISTRY"
   },
@@ -2613,10 +2217,6 @@
   },
   {
     "name": "Pharmacy (B. Pharm)",
-    "category": "MEDICINE AND DENTISTRY"
-  },
-  {
-    "name": "Pharmacy (Pharm D)",
     "category": "MEDICINE AND DENTISTRY"
   },
   {
@@ -2652,10 +2252,6 @@
     "category": "SCIENCES"
   },
   {
-    "name": "Applied Geo-Physics",
-    "category": "SCIENCES"
-  },
-  {
     "name": "Applied Geology",
     "category": "SCIENCES"
   },
@@ -2688,19 +2284,11 @@
     "category": "SCIENCES"
   },
   {
-    "name": "Bio-Technology",
-    "category": "SCIENCES"
-  },
-  {
     "name": "Biochemistry",
     "category": "SCIENCES"
   },
   {
     "name": "Biochemistry and Molecular Biology",
-    "category": "SCIENCES"
-  },
-  {
-    "name": "Biological Science",
     "category": "SCIENCES"
   },
   {
@@ -2737,10 +2325,6 @@
   },
   {
     "name": "Chemistry",
-    "category": "SCIENCES"
-  },
-  {
-    "name": "Computer Science Economics",
     "category": "SCIENCES"
   },
   {
@@ -2868,10 +2452,6 @@
     "category": "SCIENCES"
   },
   {
-    "name": "Information and Communications Technology",
-    "category": "SCIENCES"
-  },
-  {
     "name": "Marine Biology",
     "category": "SCIENCES"
   },
@@ -2897,18 +2477,6 @@
   },
   {
     "name": "Mathematics (Pure and Applied)",
-    "category": "SCIENCES"
-  },
-  {
-    "name": "Mathematics Computer Science",
-    "category": "SCIENCES"
-  },
-  {
-    "name": "Mathematics Economics",
-    "category": "SCIENCES"
-  },
-  {
-    "name": "Mathematics Statistics",
     "category": "SCIENCES"
   },
   {
@@ -2940,14 +2508,6 @@
     "category": "SCIENCES"
   },
   {
-    "name": "Microbiolology",
-    "category": "SCIENCES"
-  },
-  {
-    "name": "Microbioogy",
-    "category": "SCIENCES"
-  },
-  {
     "name": "Military Science",
     "category": "SCIENCES"
   },
@@ -2961,10 +2521,6 @@
   },
   {
     "name": "Parasitology and Entomology",
-    "category": "SCIENCES"
-  },
-  {
-    "name": "Peace Studies and Conflict Resolutions",
     "category": "SCIENCES"
   },
   {
@@ -2996,10 +2552,6 @@
     "category": "SCIENCES"
   },
   {
-    "name": "Plant Science amd Biotechnology",
-    "category": "SCIENCES"
-  },
-  {
     "name": "Plant Science and Biotechnology",
     "category": "SCIENCES"
   },
@@ -3020,10 +2572,6 @@
     "category": "SCIENCES"
   },
   {
-    "name": "Pure and Applied Bioogy",
-    "category": "SCIENCES"
-  },
-  {
     "name": "Pure and Applied Chemistry",
     "category": "SCIENCES"
   },
@@ -3041,10 +2589,6 @@
   },
   {
     "name": "Science Laboratory Technology",
-    "category": "SCIENCES"
-  },
-  {
-    "name": "Scirnce Laboratory Technology",
     "category": "SCIENCES"
   },
   {
@@ -3076,15 +2620,7 @@
     "category": "SOCIAL SCIENCES"
   },
   {
-    "name": "Criminilogy and Security Studies",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
     "name": "Criminology",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Criminology & Security Studies",
     "category": "SOCIAL SCIENCES"
   },
   {
@@ -3093,10 +2629,6 @@
   },
   {
     "name": "Criminology and Security Studies",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Criminology and Secuty Studies",
     "category": "SOCIAL SCIENCES"
   },
   {
@@ -3113,10 +2645,6 @@
   },
   {
     "name": "Development Studies",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Economic",
     "category": "SOCIAL SCIENCES"
   },
   {
@@ -3172,14 +2700,6 @@
     "category": "SOCIAL SCIENCES"
   },
   {
-    "name": "Internation Relations",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "International Relation",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
     "name": "International Relations",
     "category": "SOCIAL SCIENCES"
   },
@@ -3212,19 +2732,7 @@
     "category": "SOCIAL SCIENCES"
   },
   {
-    "name": "International relatios",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
     "name": "Mass Communication",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Mass Communications",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Masss Communication",
     "category": "SOCIAL SCIENCES"
   },
   {
@@ -3237,14 +2745,6 @@
   },
   {
     "name": "Meteorology and Climate Change",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Meterology",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Mirobiology",
     "category": "SOCIAL SCIENCES"
   },
   {
@@ -3280,10 +2780,6 @@
     "category": "SOCIAL SCIENCES"
   },
   {
-    "name": "Political Science International Relations",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
     "name": "Political Science and Conflict Resolution",
     "category": "SOCIAL SCIENCES"
   },
@@ -3293,10 +2789,6 @@
   },
   {
     "name": "Political Science and Diplomacy",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Political Science and International Relation",
     "category": "SOCIAL SCIENCES"
   },
   {
@@ -3312,10 +2804,6 @@
     "category": "SOCIAL SCIENCES"
   },
   {
-    "name": "Political Scienec",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
     "name": "Political and Administrative Studies",
     "category": "SOCIAL SCIENCES"
   },
@@ -3324,19 +2812,11 @@
     "category": "SOCIAL SCIENCES"
   },
   {
-    "name": "Poltical Science",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Psychlology",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
     "name": "Psychology",
     "category": "SOCIAL SCIENCES"
   },
   {
-    "name": "Security and Intellegence Studies",
+    "name": "Security and Intelligence Studies",
     "category": "SOCIAL SCIENCES"
   },
   {
@@ -3348,19 +2828,11 @@
     "category": "SOCIAL SCIENCES"
   },
   {
-    "name": "Social Works",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
     "name": "Sociology",
     "category": "SOCIAL SCIENCES"
   },
   {
     "name": "Sociology and Anthropology",
-    "category": "SOCIAL SCIENCES"
-  },
-  {
-    "name": "Socioogy",
     "category": "SOCIAL SCIENCES"
   },
   {
