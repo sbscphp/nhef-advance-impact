@@ -75,7 +75,14 @@ class AccountSettingsService
             'roles' => $admin->roles->pluck('name')->values(),
             'permissions' => $admin->getAllPermissions()->pluck('name')->values(),
             'visibility' => ViewerVisibility::flagsFor($admin),
-            'institution' => $admin->institution === null ? null : ['uuid' => $admin->institution->uuid, 'name' => $admin->institution->name],
+            'institution' => $admin->institution === null ? null : [
+                'uuid' => $admin->institution->uuid,
+                'name' => $admin->institution->name,
+                // No logo of its own - resolves through the linked tertiary institution's
+                // favicon-derived logo (see TertiaryInstitutionSeeder::faviconUrlFor()); null for
+                // the ~480 of 625 seeded institutions with no website on file.
+                'logo_url' => $admin->institution->logoUrl(),
+            ],
             'last_login_at' => $admin->last_login_at,
             'last_active_at' => $admin->last_active_at,
             'onboarded_at' => $admin->onboarded_at,
