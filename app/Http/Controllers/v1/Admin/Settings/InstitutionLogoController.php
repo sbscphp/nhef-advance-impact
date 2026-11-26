@@ -18,7 +18,7 @@ class InstitutionLogoController extends Controller
     {
         try {
             $admin = $this->requireAdmin($request);
-            $result = $this->institutionLogoService->update($request->validated('logo'), $admin, $request);
+            $result = $this->institutionLogoService->update($request->validated(), $admin, $request);
 
             return JsonResponser::send(false, 'Institution logo updated.', $result);
         } catch (\Throwable $th) {

@@ -26,9 +26,10 @@ class InstitutionLogoService
     public function __construct(private readonly TertiaryInstitutionRepositoryInterface $institutionRepository) {}
 
     /**
+     * @param  array<string, mixed>  $payload
      * @return array{logo_url: ?string}
      */
-    public function update(?string $logo, Admin $actor, Request $request): array
+    public function update(array $payload, Admin $actor, Request $request): array
     {
         $institution = $actor->institution;
         if ($institution === null) {
@@ -40,7 +41,7 @@ class InstitutionLogoService
             throw new ApiException('Your institution is not linked to a tertiary institution record.', 422);
         }
 
-        $logoFilePath = FileUploadHelper::smartSingleFileUpload($logo, 'institutions/logos');
+        $logoFilePath = FileUploadHelper::smartSingleFileUpload($payload['logo'] ?? null, 'institutions/logos');
         $updated = $this->institutionRepository->update($tertiaryInstitution->uuid, ['logo_file_path' => $logoFilePath]);
 
         GeneralHelper::storeAuditLog(
