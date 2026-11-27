@@ -6,6 +6,7 @@ use App\Enums\AuditActionEnum;
 use App\Enums\ModuleEnums;
 use App\Enums\UserTypeEnum;
 use App\Helpers\GeneralHelper;
+use App\Mail\AdvanceBoulevardContactMessageConfirmationMail;
 use App\Mail\AdvanceBoulevardContactMessageReceivedMail;
 use App\Models\AdvanceBoulevardContactMessage;
 use App\Repositories\Contracts\AdvanceBoulevard\ContactMessageRepositoryInterface;
@@ -49,6 +50,7 @@ class ContactMessageService
         );
 
         $this->notifyRecipient($message);
+        $this->sendConfirmation($message);
 
         return $message;
     }
@@ -63,6 +65,18 @@ class ContactMessageService
             Mail::to((string) config('mail.advance_boulevard_contact_recipient'))->send(new AdvanceBoulevardContactMessageReceivedMail($message));
         } catch (\Throwable $th) {
             Log::warning('Advance Boulevard contact message notification email failed.', [
+                'contact_message_uuid' => $message->uuid,
+                'error' => $th->getMessage(),
+            ]);
+        }
+    }
+
+    private function sendConfirmation(AdvanceBoulevardContactMessage $message): void
+    {
+        try {
+            Mail::to($message->email)->send(new AdvanceBoulevardContactMessageConfirmationMail($message));
+        } catch (\Throwable $th) {
+            Log::warning('Advance Boulevard contact message confirmation email failed.', [
                 'contact_message_uuid' => $message->uuid,
                 'error' => $th->getMessage(),
             ]);
