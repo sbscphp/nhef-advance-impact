@@ -115,4 +115,19 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Advance Boulevard Contact Us Recipient
+    |--------------------------------------------------------------------------
+    |
+    | Where Advance Boulevard's own public website's "Contact Us" form submission gets emailed -
+    | this site isn't part of the multi-tenant Institution system, so there's no institution admin
+    | to notify instead. Falls back to the default from-address if unset, so a submission is never
+    | silently unreceived. Advance Impact's own, separate marketing website would get its own key
+    | here if/when it needs a "Contact Us" form too.
+    |
+    */
+
+    'advance_boulevard_contact_recipient' => env('ADVANCE_BOULEVARD_CONTACT_RECIPIENT_EMAIL', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+
 ];

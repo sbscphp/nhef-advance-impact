@@ -48,6 +48,7 @@ use App\Repositories\Contracts\CustomField\CustomFieldDefinitionRepositoryInterf
 use App\Repositories\Contracts\CustomField\CustomFieldValueRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationPaymentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationRepositoryInterface;
+use App\Repositories\Contracts\AdvanceBoulevard\ContactMessageRepositoryInterface;
 use App\Repositories\Contracts\DonorTier\DonorTierRepositoryInterface;
 use App\Repositories\Contracts\Event\EventRegistrationItemRepositoryInterface;
 use App\Repositories\Contracts\Event\EventRegistrationPaymentRepositoryInterface;
@@ -100,6 +101,7 @@ use App\Repositories\CustomField\CustomFieldDefinitionRepository;
 use App\Repositories\CustomField\CustomFieldValueRepository;
 use App\Repositories\Donation\DonationPaymentRepository;
 use App\Repositories\Donation\DonationRepository;
+use App\Repositories\AdvanceBoulevard\ContactMessageRepository;
 use App\Repositories\DonorTier\DonorTierRepository;
 use App\Repositories\Event\EventRegistrationItemRepository;
 use App\Repositories\Event\EventRegistrationPaymentRepository;
@@ -179,6 +181,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DonationPaymentRepositoryInterface::class, DonationPaymentRepository::class);
         $this->app->bind(PaymentMethodRepositoryInterface::class, PaymentMethodRepository::class);
         $this->app->bind(DonorTierRepositoryInterface::class, DonorTierRepository::class);
+        $this->app->bind(ContactMessageRepositoryInterface::class, ContactMessageRepository::class);
         $this->app->bind(CustomFieldDefinitionRepositoryInterface::class, CustomFieldDefinitionRepository::class);
         $this->app->bind(CustomFieldValueRepositoryInterface::class, CustomFieldValueRepository::class);
         $this->app->bind(GeneratedReportRepositoryInterface::class, GeneratedReportRepository::class);
@@ -310,6 +313,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('customer-register', function (Request $request) {
             return Limit::perMinute(10)->by((string) $request->ip());
+        });
+
+        // Advance Boulevard's standalone public website "Contact Us" form; tight since it's
+        // unauthenticated and a common spam target.
+        RateLimiter::for('advance-boulevard-contact-create', function (Request $request) {
+            return Limit::perMinute(5)->by((string) $request->ip());
         });
 
         RateLimiter::for('customer-pledge-create', function (Request $request) {

@@ -61,6 +61,9 @@ enum ModuleEnums: string
     /** Donation Tier Configuration; institution-scoped, moved off system_configuration (2026-10-22). */
     case donor_tier = 'donor_tier';
 
+    /** Advance Boulevard's own public marketing website "Contact Us" form - not part of the Institution/Workspace tenant system. */
+    case advance_boulevard = 'advance_boulevard';
+
     public function label(): string
     {
         return match ($this) {
@@ -88,6 +91,7 @@ enum ModuleEnums: string
             self::proposal => 'Proposal',
             self::constituency_type => 'Constituency type',
             self::donor_tier => 'Donation tier configuration',
+            self::advance_boulevard => 'Advance Boulevard',
         };
     }
 
