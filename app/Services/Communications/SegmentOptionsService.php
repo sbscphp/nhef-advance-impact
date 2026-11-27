@@ -78,6 +78,37 @@ class SegmentOptionsService
             'months' => collect(range(1, 12))
                 ->map(fn (int $month): array => ['value' => $month, 'label' => Carbon::create()->month($month)->format('F')])
                 ->values(),
+
+            // Every filter key `segment`/the picker's query params actually accept (see
+            // UserRepository::segmentQuery()), so the FE has one authoritative list instead of
+            // reading it off documentation. `options_key` points at another key in this same
+            // response holding that field's dropdown values; `options_endpoint` means the values
+            // come from a separate, searchable endpoint instead (too large to preload here).
+            'segments' => $this->segmentDefinitions(),
+        ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function segmentDefinitions(): array
+    {
+        return [
+            ['key' => 'all', 'label' => 'Send to everyone', 'type' => 'boolean', 'note' => 'Bypasses every other filter below.'],
+            ['key' => 'tertiary_institution_uuid', 'label' => 'Institution', 'type' => 'search_select', 'options_endpoint' => 'GET /tertiary-institutions?search='],
+            ['key' => 'department_uuid', 'label' => 'Department', 'type' => 'search_select', 'options_endpoint' => 'GET /departments?search='],
+            ['key' => 'faculty', 'label' => 'Faculty', 'type' => 'select', 'options_key' => 'faculties'],
+            ['key' => 'graduation_year_from', 'label' => 'Graduation year (from)', 'type' => 'year', 'pairs_with' => 'graduation_year_to'],
+            ['key' => 'graduation_year_to', 'label' => 'Graduation year (to)', 'type' => 'year', 'pairs_with' => 'graduation_year_from'],
+            ['key' => 'constituent_type', 'label' => 'Constituent type', 'type' => 'multi_select', 'options_key' => 'constituent_types'],
+            ['key' => 'sector_of_operation', 'label' => 'Organisation sector', 'type' => 'select_or_text', 'options_key' => 'sector_of_operation_options', 'note' => 'Dropdown is a hint of common values on file, not exhaustive - any value is still accepted.'],
+            ['key' => 'donor_tier_uuid', 'label' => 'Donor tier', 'type' => 'select', 'options_key' => 'donor_tiers'],
+            ['key' => 'is_mentor', 'label' => 'Is a mentor', 'type' => 'boolean'],
+            ['key' => 'is_mentee', 'label' => 'Is a mentee', 'type' => 'boolean'],
+            ['key' => 'event_uuid', 'label' => 'Registered for a specific event', 'type' => 'search_select', 'options_endpoint' => 'GET /admin/events?search=', 'note' => 'Takes priority over any_event_registration if both are sent.'],
+            ['key' => 'any_event_registration', 'label' => 'Registered for any event', 'type' => 'boolean'],
+            ['key' => 'birthday_month_from', 'label' => 'Birthday month (from)', 'type' => 'select', 'options_key' => 'months', 'pairs_with' => 'birthday_month_to', 'note' => 'Month only, ignores year and day. Currently only ever set for Non-Alumni accounts - Alumni/Organisation have no date_of_birth on file.'],
+            ['key' => 'birthday_month_to', 'label' => 'Birthday month (to)', 'type' => 'select', 'options_key' => 'months', 'pairs_with' => 'birthday_month_from'],
         ];
     }
 }
