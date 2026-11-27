@@ -506,10 +506,21 @@ class MailService
         $has = fn (string $key) => $request instanceof Request ? $request->has($key) : array_key_exists($key, $payload);
 
         return array_filter([
+            'all' => $segment['all'] ?? null,
             'tertiary_institution_uuid' => $segment['tertiary_institution_uuid'] ?? null,
             'department_uuid' => $segment['department_uuid'] ?? null,
             'graduation_year_from' => $segment['graduation_year_from'] ?? null,
             'graduation_year_to' => $segment['graduation_year_to'] ?? null,
+            'faculty' => $segment['faculty'] ?? null,
+            'constituent_type' => $segment['constituent_type'] ?? null,
+            'sector_of_operation' => $segment['sector_of_operation'] ?? null,
+            'donor_tier_uuid' => $segment['donor_tier_uuid'] ?? null,
+            'is_mentor' => $segment['is_mentor'] ?? null,
+            'is_mentee' => $segment['is_mentee'] ?? null,
+            'event_uuid' => $segment['event_uuid'] ?? null,
+            'any_event_registration' => $segment['any_event_registration'] ?? null,
+            'birthday_month_from' => $segment['birthday_month_from'] ?? null,
+            'birthday_month_to' => $segment['birthday_month_to'] ?? null,
             'recipient_user_ids' => $has('recipient_user_ids') ? ($payload['recipient_user_ids'] ?? []) : ($existing['recipient_user_ids'] ?? []),
             'recipient_emails' => $has('recipient_emails') ? ($payload['recipient_emails'] ?? []) : ($existing['recipient_emails'] ?? []),
         ], fn ($value) => $value !== null && $value !== []);

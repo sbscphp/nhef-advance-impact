@@ -3,15 +3,18 @@
 namespace App\Http\Requests\Admin\Communications;
 
 use App\Http\Requests\ApiFormRequest;
+use App\Http\Requests\Concerns\SegmentFilterRules;
 
 class CreateMailRequest extends ApiFormRequest
 {
+    use SegmentFilterRules;
+
     /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
-        return [
+        return array_merge([
             'title' => ['required', 'string', 'max:255'],
             'banner' => ['sometimes', 'nullable'],
             'body' => ['required', 'string'],
@@ -28,6 +31,6 @@ class CreateMailRequest extends ApiFormRequest
             // equally valid).
             'recipient_emails' => ['sometimes', 'array'],
             'recipient_emails.*' => ['email'],
-        ];
+        ], self::segmentFilterRules('segment.'));
     }
 }

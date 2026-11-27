@@ -6,6 +6,7 @@ use App\Http\Controllers\v1\Admin\Auth\PasswordController as AdminPasswordContro
 use App\Http\Controllers\v1\Admin\Communications\CallLogController;
 use App\Http\Controllers\v1\Admin\Communications\ConstituentPickerController;
 use App\Http\Controllers\v1\Admin\Communications\MailController;
+use App\Http\Controllers\v1\Admin\Communications\SegmentOptionsController;
 use App\Http\Controllers\v1\Admin\Communications\TaskController as CommunicationTaskController;
 use App\Http\Controllers\v1\Admin\ConstituentManagement\ConstituentController;
 use App\Http\Controllers\v1\Admin\ConstituentManagement\InstitutionController as ConstituentInstitutionController;
@@ -535,6 +536,10 @@ Route::prefix('v1/admin')->group(function () {
         });
 
         Route::prefix('communications')->group(function () {
+            // Everything the "Send To" segmentation form needs for its dropdowns, in one call.
+            Route::get('/segment-options', [SegmentOptionsController::class, 'index'])
+                ->middleware(['permission:communications.read']);
+
             // Must be registered before /mails/{uuid}; otherwise these would be swallowed as a
             // wildcard mail uuid by the route below (same caution as events/overview).
             Route::get('/mails/dashboard', [MailController::class, 'dashboard'])

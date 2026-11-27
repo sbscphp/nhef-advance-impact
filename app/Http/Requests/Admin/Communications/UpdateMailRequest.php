@@ -3,15 +3,18 @@
 namespace App\Http\Requests\Admin\Communications;
 
 use App\Http\Requests\ApiFormRequest;
+use App\Http\Requests\Concerns\SegmentFilterRules;
 
 class UpdateMailRequest extends ApiFormRequest
 {
+    use SegmentFilterRules;
+
     /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
-        return [
+        return array_merge([
             'title' => ['sometimes', 'string', 'max:255'],
             'banner' => ['sometimes', 'nullable'],
             'body' => ['sometimes', 'string'],
@@ -27,6 +30,6 @@ class UpdateMailRequest extends ApiFormRequest
             'recipient_emails.*' => ['email'],
             // Clears a previously-saved banner; takes precedence over `banner` if both are sent.
             'remove_banner' => ['sometimes', 'boolean'],
-        ];
+        ], self::segmentFilterRules('segment.'));
     }
 }
