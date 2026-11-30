@@ -175,17 +175,18 @@ class RecognitionService
         $campaigns = $this->campaignRepository->findManyByIds($campaignIds)->keyBy('id');
         $donorsCounts = $this->paymentRepository->nonAnonymousDonorsCountByCampaigns($campaignIds);
 
-        $lifetimeTotal = $this->paymentRepository->sumSuccessfulForUser($user->id, null, null);
-        $tier = $this->tierFor($this->donorTierRepository->activeOrderedByThreshold($this->institutionIdFor($user)), $lifetimeTotal);
+        // Per-campaign tier: this table ranks the donor within each campaign, so the tier is
+        // resolved from what they gave to that campaign, not their lifetime total.
+        $tiers = $this->donorTierRepository->activeOrderedByThreshold($this->institutionIdFor($user));
 
-        $entries = $rows->map(function ($row) use ($user, $campaigns, $donorsCounts, $tier) {
+        $entries = $rows->map(function ($row) use ($user, $campaigns, $donorsCounts, $tiers) {
             /** @var ?Campaign $campaign */
             $campaign = $campaigns->get((int) $row->campaign_id);
 
             return (object) [
                 'campaign_uuid' => $campaign?->uuid,
                 'campaign_name' => $campaign?->title,
-                'tier' => $tier?->name,
+                'tier' => $this->tierFor($tiers, (string) $row->total)?->name,
                 'total' => (string) $row->total,
                 'position' => $this->paymentRepository->positionForUserInCampaign($user->id, (int) $row->campaign_id),
                 'donors_count' => $donorsCounts[(int) $row->campaign_id] ?? 0,
