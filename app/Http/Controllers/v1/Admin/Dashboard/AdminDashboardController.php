@@ -70,6 +70,16 @@ class AdminDashboardController extends Controller
         }
     }
 
+    /** Institution-only: "Engagement Score" donut (High / Medium / Low / Inactive). */
+    public function engagementScore()
+    {
+        try {
+            return JsonResponser::send(false, 'Engagement score retrieved.', $this->dashboardService->engagementScore());
+        } catch (\Throwable $th) {
+            return GeneralHelper::handleControllerThrowable($th, 'Admin\Dashboard\AdminDashboardController@engagementScore');
+        }
+    }
+
     /** Shared: identical "Live Activity" widget on both dashboards, already scope-safe via the underlying audit query. */
     public function liveActivity(DashboardSectionRequest $request)
     {

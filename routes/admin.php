@@ -402,7 +402,7 @@ Route::prefix('v1/admin')->group(function () {
 
         // Every route below is shared by both scopes (DashboardService branches internally on
         // AdminScopeEnum::current(), or relies on tenant scoping for campaign-tracking), except
-        // donation-intelligence (Institution-only).
+        // donation-intelligence and engagement-score (Institution-only).
         Route::prefix('dashboard')->group(function () {
             Route::get('/national-snapshot', [AdminDashboardController::class, 'nationalSnapshot'])
                 ->middleware(['permission:dashboard.read']);
@@ -413,6 +413,8 @@ Route::prefix('v1/admin')->group(function () {
             Route::get('/institution-ranking', [AdminDashboardController::class, 'institutionRanking'])
                 ->middleware(['permission:dashboard.read']);
             Route::get('/donation-intelligence', [AdminDashboardController::class, 'donationIntelligence'])
+                ->middleware(['permission:dashboard.read']);
+            Route::get('/engagement-score', [AdminDashboardController::class, 'engagementScore'])
                 ->middleware(['permission:dashboard.read']);
             Route::get('/live-activity', [AdminDashboardController::class, 'liveActivity'])
                 ->middleware(['permission:dashboard.read', 'permission:audit_trail.read']);

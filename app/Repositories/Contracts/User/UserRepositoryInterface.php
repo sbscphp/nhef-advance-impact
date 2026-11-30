@@ -122,6 +122,15 @@ interface UserRepositoryInterface
     public function countActiveSince(CarbonInterface $since): int;
 
     /**
+     * Constituents bucketed by engagement: signals are a successful donation and a completed event
+     * registration since $windowStart, plus platform activity since $recentlyActiveSince.
+     * High = 2+ signals, Medium = 1, Low = none but active since $windowStart, Inactive = the rest.
+     *
+     * @return array{high: int, medium: int, low: int, inactive: int}
+     */
+    public function countByEngagementBucket(CarbonInterface $windowStart, CarbonInterface $recentlyActiveSince): array;
+
+    /**
      * Daily count of new accounts by constituent_type within the window; feeds the dashboard's
      * Alumni Intelligence "New Alumni Onboarded" trend chart.
      *

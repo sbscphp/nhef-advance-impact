@@ -12,6 +12,7 @@ use App\Models\Scopes\TenantScope;
 use App\Models\User;
 use App\Repositories\Contracts\DonorTier\DonorTierRepositoryInterface;
 use App\Repositories\Contracts\User\UserRepositoryInterface;
+use App\Services\ConstituentManagement\AdminConstituentService;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -330,7 +331,7 @@ class UserRepository implements UserRepositoryInterface
     /**
      * Buckets donors by lifetime successful-donation total against the tier's own ladder (same
      * ladder, same "highest tier whose minimum the total meets" rule as
-     * {@see \App\Services\ConstituentManagement\AdminConstituentService::tierForAmount()}), scoped
+     * {@see AdminConstituentService::tierForAmount()}), scoped
      * to the tier's own institution via its linked tertiary institution.
      */
     private function applyDonorTierFilter(Builder $query, string $donorTierUuid): Builder
@@ -458,6 +459,51 @@ class UserRepository implements UserRepositoryInterface
     public function countActiveSince(CarbonInterface $since): int
     {
         return (int) User::query()->where('last_active_at', '>=', $since)->count();
+    }
+
+    public function countByEngagementBucket(CarbonInterface $windowStart, CarbonInterface $recentlyActiveSince): array
+    {
+        // Raw subqueries on purpose: a constituent's giving/attendance counts wherever it happened,
+        // so the payment/registration tenant scopes must not narrow it. The outer User query keeps
+        // its own tenant scope, which is what limits the result to the admin's institution.
+        $donated = DB::table('donation_payments')
+            ->selectRaw('1')
+            ->whereColumn('donation_payments.user_id', 'users.id')
+            ->where('donation_payments.status', PaymentStatusEnum::SUCCESSFUL->value)
+            ->where('donation_payments.paid_at', '>=', $windowStart);
+
+        $attended = DB::table('event_registrations')
+            ->selectRaw('1')
+            ->whereColumn('event_registrations.user_id', 'users.id')
+            ->where('event_registrations.status', EventRegistrationStatusEnum::COMPLETED->value)
+            ->where('event_registrations.completed_at', '>=', $windowStart);
+
+        $signals = User::query()
+            ->select('users.last_active_at')
+            ->selectRaw('exists('.$donated->toSql().') as donated', $donated->getBindings())
+            ->selectRaw('exists('.$attended->toSql().') as attended', $attended->getBindings());
+
+        $row = DB::query()
+            ->fromSub($signals, 's')
+            ->selectRaw('
+                sum(donated + attended + coalesce(last_active_at >= ?, 0) >= 2) as high,
+                sum(donated + attended + coalesce(last_active_at >= ?, 0) = 1) as medium,
+                sum(donated + attended + coalesce(last_active_at >= ?, 0) = 0 and coalesce(last_active_at >= ?, 0) = 1) as low,
+                sum(donated + attended + coalesce(last_active_at >= ?, 0) = 0 and coalesce(last_active_at >= ?, 0) = 0) as inactive
+            ', [
+                $recentlyActiveSince,
+                $recentlyActiveSince,
+                $recentlyActiveSince, $windowStart,
+                $recentlyActiveSince, $windowStart,
+            ])
+            ->first();
+
+        return [
+            'high' => (int) ($row->high ?? 0),
+            'medium' => (int) ($row->medium ?? 0),
+            'low' => (int) ($row->low ?? 0),
+            'inactive' => (int) ($row->inactive ?? 0),
+        ];
     }
 
     public function dailyOnboardedByConstituentType(CarbonInterface $start, CarbonInterface $end): \Illuminate\Support\Collection

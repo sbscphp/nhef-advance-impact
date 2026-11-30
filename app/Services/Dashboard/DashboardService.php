@@ -311,6 +311,39 @@ class DashboardService
     }
 
     /**
+     * Institution-only "Engagement Score" donut. Bucket rules live in
+     * {@see UserRepositoryInterface::countByEngagementBucket()};
+     * the definitions below are returned so the FE legend never drifts from the query.
+     *
+     * @return array<string, mixed>
+     */
+    public function engagementScore(): array
+    {
+        $this->assertInstitutionScope('This dashboard card is only available to institution admins.');
+
+        $counts = $this->userRepository->countByEngagementBucket(now()->subMonths(12), now()->subDays(30));
+        $total = array_sum($counts);
+
+        $definitions = [
+            'high' => ['label' => 'High', 'definition' => 'At least two of: donated in the last 12 months, attended an event in the last 12 months, active on the platform in the last 30 days.'],
+            'medium' => ['label' => 'Medium', 'definition' => 'Exactly one of: donated in the last 12 months, attended an event in the last 12 months, active on the platform in the last 30 days.'],
+            'low' => ['label' => 'Low', 'definition' => 'No donation or event in the last 12 months and not active in the last 30 days, but active on the platform at some point in the last 12 months.'],
+            'inactive' => ['label' => 'Inactive', 'definition' => 'No donation, event attendance or platform activity in the last 12 months.'],
+        ];
+
+        return [
+            'total' => $total,
+            'buckets' => array_map(fn (string $key): array => [
+                'key' => $key,
+                'label' => $definitions[$key]['label'],
+                'count' => $counts[$key],
+                'percent' => $total > 0 ? round(($counts[$key] / $total) * 100, 1) : 0,
+                'definition' => $definitions[$key]['definition'],
+            ], array_keys($definitions)),
+        ];
+    }
+
+    /**
      * "Capital inflow by donor segment": Corporate (organization), Individual (non_alumni) and
      * Alumni, per day.
      *
