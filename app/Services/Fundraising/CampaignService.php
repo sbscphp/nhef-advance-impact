@@ -74,7 +74,25 @@ class CampaignService
         $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
         $viewerInstitutionId = $viewer !== null ? $this->institutionIdFor($viewer) : null;
 
-        return $this->campaignRepository->paginateActive($filters, $perPage, $viewer !== null, $viewerInstitutionId);
+        $paginator = $this->campaignRepository->paginateActive($filters, $perPage, $viewer !== null, $viewerInstitutionId);
+        $this->attachInstitutionNames($paginator->getCollection());
+
+        return $paginator;
+    }
+
+    /**
+     * Participating institutions (uuid/name) for the public campaign list and detail, one query per page.
+     *
+     * @param  iterable<Campaign>  $campaigns
+     */
+    public function attachInstitutionNames(iterable $campaigns): void
+    {
+        $campaigns = collect($campaigns);
+        $names = $this->campaignInstitutionRepository->namesByCampaigns($campaigns->pluck('id')->all());
+
+        foreach ($campaigns as $campaign) {
+            $campaign->setAttribute('institutions', $names[$campaign->id] ?? []);
+        }
     }
 
     /**
