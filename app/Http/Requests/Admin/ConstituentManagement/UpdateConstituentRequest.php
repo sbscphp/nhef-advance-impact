@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\ConstituentManagement;
 
 use App\Enums\ConstituentStatusEnum;
 use App\Enums\ConstituentTypeEnum;
+use App\Enums\EmploymentStatusEnum;
 use App\Http\Requests\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
@@ -42,6 +43,15 @@ class UpdateConstituentRequest extends ApiFormRequest
             'engagement_preference' => ['sometimes', 'nullable', 'array'],
             'engagement_preference.*' => ['string', 'max:255'],
             'address' => ['sometimes', 'nullable', 'string', 'max:500'],
+
+            // Non-Alumni fields, same names and formats as CustomerRegisterRequest.
+            'gender' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'date_of_birth' => ['sometimes', 'nullable', 'date', 'before:today'],
+            'country_of_residence_uuid' => ['sometimes', 'nullable', 'uuid', Rule::exists('countries', 'uuid')->where('is_active', true)],
+            'employment_status' => ['sometimes', 'nullable', Rule::in(EmploymentStatusEnum::values())],
+            'sector_of_employment' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'area_of_interest' => ['sometimes', 'nullable', 'array'],
+            'area_of_interest.*' => ['string', 'max:255'],
         ];
     }
 

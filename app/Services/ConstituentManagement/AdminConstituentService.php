@@ -256,6 +256,15 @@ class AdminConstituentService
             $updates['country_of_operation_id'] = Country::findIdByUuid($payload['country_of_operation_uuid']);
         }
 
+        foreach (['gender', 'date_of_birth', 'employment_status', 'sector_of_employment', 'area_of_interest'] as $field) {
+            if (array_key_exists($field, $payload)) {
+                $updates[$field] = $payload[$field];
+            }
+        }
+        if (array_key_exists('country_of_residence_uuid', $payload)) {
+            $updates['country_of_residence_id'] = Country::findIdByUuid($payload['country_of_residence_uuid']);
+        }
+
         if (isset($updates['status'])) {
             $updates['is_active'] = $updates['status'] !== ConstituentStatusEnum::ACCESS_REVOKED->value;
             $updates['can_login'] = $updates['is_active'];
