@@ -2,6 +2,7 @@
 
 namespace App\Repositories\TertiaryInstitution;
 
+use App\Enums\InstitutionStatusEnum;
 use App\Exceptions\ApiException;
 use App\Models\TertiaryInstitution;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
@@ -29,6 +30,24 @@ class TertiaryInstitutionRepository implements TertiaryInstitutionRepositoryInte
                 (bool) ($filters['available_only'] ?? false),
                 fn ($builder) => $builder->whereNotIn('id', fn ($sub) => $sub->select('tertiary_institution_id')->from('institutions')->whereNotNull('tertiary_institution_id'))
             )
+            ->orderBy('name')
+            ->paginate($perPage);
+    }
+
+    public function paginateOnboarded(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return TertiaryInstitution::query()
+            ->whereIn('id', fn ($sub) => $sub->select('tertiary_institution_id')
+                ->from('institutions')
+                ->where('status', InstitutionStatusEnum::ACTIVE->value)
+                ->whereNotNull('tertiary_institution_id'))
+            ->when(filled($filters['search'] ?? null), function ($builder) use ($filters) {
+                $search = $filters['search'];
+                $builder->where(function ($inner) use ($search) {
+                    $inner->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('abbreviation', 'like', '%'.$search.'%');
+                });
+            })
             ->orderBy('name')
             ->paginate($perPage);
     }

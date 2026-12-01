@@ -20,7 +20,7 @@ class TertiaryInstitutionController extends Controller
         try {
             $filters = $request->validated();
             $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
-            $paginator = $this->institutionRepository->paginate($filters, $perPage);
+            $paginator = $this->institutionRepository->paginateOnboarded($filters, $perPage);
 
             return JsonResponser::send(false, 'Institutions retrieved.', $this->paginatedPayload($paginator));
         } catch (\Throwable $th) {

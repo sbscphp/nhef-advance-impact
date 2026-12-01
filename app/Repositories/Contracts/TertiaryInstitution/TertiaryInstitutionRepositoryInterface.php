@@ -17,6 +17,13 @@ interface TertiaryInstitutionRepositoryInterface
     public function paginate(array $filters, int $perPage): LengthAwarePaginator;
 
     /**
+     * Only universities onboarded as an active institution, for the public signup/profile dropdown.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function paginateOnboarded(array $filters, int $perPage): LengthAwarePaginator;
+
+    /**
      * The unverified queue an admin reviews (see approve()/reject()).
      *
      * @param  array<string, mixed>  $filters
