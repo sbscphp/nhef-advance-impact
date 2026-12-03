@@ -6,6 +6,7 @@ use App\Exceptions\ApiException;
 use App\Models\Department;
 use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 class DepartmentRepository implements DepartmentRepositoryInterface
 {
@@ -31,6 +32,8 @@ class DepartmentRepository implements DepartmentRepositoryInterface
             ->distinct()
             ->orderBy('category')
             ->pluck('category')
+            // Stored in capitals; "and" stays lowercase.
+            ->map(fn (string $category): string => str_replace(' And ', ' and ', Str::title($category)))
             ->all();
     }
 
