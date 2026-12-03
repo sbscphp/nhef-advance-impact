@@ -17,6 +17,13 @@ interface DepartmentRepositoryInterface
     public function paginate(array $filters, int $perPage): LengthAwarePaginator;
 
     /**
+     * Distinct faculty names (Department.category) across verified departments, A to Z.
+     *
+     * @return list<string>
+     */
+    public function faculties(): array;
+
+    /**
      * The unverified queue an admin reviews (see approve()/reject()).
      *
      * @param  array<string, mixed>  $filters

@@ -23,6 +23,17 @@ class DepartmentRepository implements DepartmentRepositoryInterface
             ->paginate($perPage);
     }
 
+    public function faculties(): array
+    {
+        return Department::query()
+            ->where('is_verified', true)
+            ->whereNotNull('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
+            ->all();
+    }
+
     public function paginatePendingApproval(array $filters, int $perPage): LengthAwarePaginator
     {
         return Department::query()

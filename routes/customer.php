@@ -48,6 +48,7 @@ Route::prefix('v1')->group(function () {
     Route::get('tertiary-institutions', [TertiaryInstitutionController::class, 'index'])->middleware('throttle:60,1');
     Route::post('tertiary-institutions', [TertiaryInstitutionController::class, 'store'])->middleware('throttle:reference-data-create');
     Route::get('departments', [DepartmentController::class, 'index'])->middleware('throttle:60,1');
+    Route::get('faculties', [DepartmentController::class, 'faculties'])->middleware('throttle:60,1');
     Route::post('departments', [DepartmentController::class, 'store'])->middleware('throttle:reference-data-create');
 
     // No auth: needed on donation/event-registration forms, which guests can also submit.

@@ -28,6 +28,16 @@ class DepartmentController extends Controller
         }
     }
 
+    /** A faculty is Department.category: plain text with no uuid of its own. */
+    public function faculties()
+    {
+        try {
+            return JsonResponser::send(false, 'Faculties retrieved.', $this->departmentRepository->faculties());
+        } catch (\Throwable $th) {
+            return GeneralHelper::handleControllerThrowable($th, 'Customer\DepartmentController@faculties');
+        }
+    }
+
     /**
      * "Add it on the spot" for a department missing from the dropdown: returns an existing
      * case-insensitive name match if one exists, otherwise creates a new unverified row. Either
