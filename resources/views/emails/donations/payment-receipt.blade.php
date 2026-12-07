@@ -10,6 +10,7 @@
 @section('content')
     @include('emails.components.details-table', [
         'rows' => array_filter([
+            ['label' => 'Donor Name', 'value' => $recipientName],
             ['label' => 'Campaign', 'value' => $campaignTitle],
             ['label' => 'Amount', 'value' => $amountFormatted],
             filled($paymentMethodLabel ?? null) ? ['label' => 'Payment Method', 'value' => $paymentMethodLabel] : null,

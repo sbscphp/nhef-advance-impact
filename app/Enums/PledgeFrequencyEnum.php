@@ -15,6 +15,16 @@ enum PledgeFrequencyEnum: string
         return array_column(self::cases(), 'value');
     }
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::ONE_TIME => 'One-time',
+            self::MONTHLY => 'Monthly',
+            self::QUARTERLY => 'Quarterly',
+            self::ANNUALLY => 'Annually',
+        };
+    }
+
     public function isRecurring(): bool
     {
         return $this !== self::ONE_TIME;

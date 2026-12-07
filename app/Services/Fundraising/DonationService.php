@@ -822,6 +822,7 @@ class DonationService
         }
 
         $detailsRows = array_filter([
+            ['label' => 'Donor Name', 'value' => $donation->donorName()],
             ['label' => 'Campaign', 'value' => $campaign->title],
             ['label' => 'Amount', 'value' => Money::format($payment->amount, $payment->currency)],
             $payment->method !== null ? ['label' => 'Payment Method', 'value' => PaymentMethodEnum::from($payment->method)->label()] : null,
