@@ -355,4 +355,21 @@ class UserRepository implements UserRepositoryInterface
                 'total' => (int) $row->total,
             ]);
     }
+
+    public function searchConstituentOptions(?string $search, int $limit): Collection
+    {
+        return User::query()
+            ->with(['countryOfResidence', 'countryOfOperation'])
+            ->when(filled($search), function (Builder $query) use ($search): void {
+                $term = '%'.trim((string) $search).'%';
+                $query->where(function (Builder $inner) use ($term): void {
+                    $inner->where('organisation_name', 'like', $term)
+                        ->orWhere('email', 'like', $term)
+                        ->orWhereRaw("CONCAT_WS(' ', firstname, lastname) LIKE ?", [$term]);
+                });
+            })
+            ->orderByRaw("COALESCE(NULLIF(organisation_name, ''), CONCAT_WS(' ', firstname, lastname))")
+            ->limit($limit)
+            ->get();
+    }
 }

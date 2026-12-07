@@ -128,4 +128,11 @@ interface UserRepositoryInterface
      * @return \Illuminate\Support\Collection<int, object{date: string, constituent_type: string, total: int}>
      */
     public function dailyOnboardedByConstituentType(CarbonInterface $start, CarbonInterface $end): \Illuminate\Support\Collection;
+
+    /**
+     * Constituents of every type matching a name, organisation or email search, for lookup dropdowns.
+     *
+     * @return Collection<int, User>
+     */
+    public function searchConstituentOptions(?string $search, int $limit): Collection;
 }

@@ -49,7 +49,7 @@ enum ModuleEnums: string
     /** Advance-Impact-only: projects, milestones, deliverables, budgets, and impact reports. */
     case project_management = 'project_management';
 
-    /** Advance-Impact-only: research initiatives, objectives, milestones, and deliverables. */
+    /** Advance-Impact-only: funder, funding opportunity and partner research. */
     case research_management = 'research_management';
 
     /** Advance-Impact-only: not built yet, reserved as a System Access Allowable toggle. */

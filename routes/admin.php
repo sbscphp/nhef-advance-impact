@@ -30,8 +30,11 @@ use App\Http\Controllers\v1\Admin\Networking\AlumniSearchController;
 use App\Http\Controllers\v1\Admin\Networking\ChannelController as AdminNetworkingChannelController;
 use App\Http\Controllers\v1\Admin\Notification\NotificationController;
 use App\Http\Controllers\v1\Admin\Projects\ProjectController;
-use App\Http\Controllers\v1\Admin\Research\ResearchController;
 use App\Http\Controllers\v1\Admin\Reporting\ReportController;
+use App\Http\Controllers\v1\Admin\Research\ResearchActivityController;
+use App\Http\Controllers\v1\Admin\Research\ResearchAssessmentController;
+use App\Http\Controllers\v1\Admin\Research\ResearchController;
+use App\Http\Controllers\v1\Admin\Research\ResearchRunController;
 use App\Http\Controllers\v1\Admin\Settings\SettingsController;
 use App\Http\Controllers\v1\Admin\Settings\WelcomeMessageController;
 use App\Http\Controllers\v1\Admin\SystemConfiguration\ConstituencyTypeController;
@@ -536,12 +539,15 @@ Route::prefix('v1/admin')->group(function () {
         });
 
         Route::prefix('research')->group(function () {
-            // Must come before /{uuid}; otherwise "overview"/"metadata" would be swallowed
-            // as a wildcard research uuid by the route below (same caution as projects/overview).
+            // Must come before /{uuid}; otherwise these would be swallowed as a wildcard research uuid.
             Route::get('/overview', [ResearchController::class, 'overview'])
                 ->middleware(['permission:research.read']);
             Route::get('/metadata', [ResearchController::class, 'metadata'])
                 ->middleware(['permission:research.read']);
+            Route::get('/constituent-options', [ResearchController::class, 'constituentOptions'])
+                ->middleware(['permission:research.read']);
+            Route::post('/manual', [ResearchController::class, 'storeManual'])
+                ->middleware(['permission:research.create']);
             Route::get('/', [ResearchController::class, 'index'])
                 ->middleware(['permission:research.read']);
             Route::post('/', [ResearchController::class, 'store'])
@@ -550,41 +556,47 @@ Route::prefix('v1/admin')->group(function () {
                 ->middleware(['permission:research.read']);
             Route::patch('/{uuid}', [ResearchController::class, 'update'])
                 ->middleware(['permission:research.update']);
-            Route::patch('/{uuid}/complete', [ResearchController::class, 'complete'])
+            Route::get('/{uuid}/decisions', [ResearchController::class, 'decisions'])
+                ->middleware(['permission:research.read']);
+            Route::post('/{uuid}/decisions', [ResearchController::class, 'recordDecision'])
                 ->middleware(['permission:research.update']);
 
-            Route::get('/{uuid}/objectives', [ResearchController::class, 'objectives'])
-                ->middleware(['permission:research.read']);
-            Route::post('/{uuid}/objectives', [ResearchController::class, 'storeObjective'])
+            Route::post('/{uuid}/runs', [ResearchRunController::class, 'store'])
                 ->middleware(['permission:research.update']);
-            Route::patch('/{uuid}/objectives/{objectiveUuid}', [ResearchController::class, 'updateObjective'])
+            Route::get('/{uuid}/runs/{runUuid}', [ResearchRunController::class, 'show'])
+                ->middleware(['permission:research.read']);
+            Route::get('/{uuid}/runs/{runUuid}/results/{resultUuid}', [ResearchRunController::class, 'showResult'])
+                ->middleware(['permission:research.read']);
+            Route::post('/{uuid}/runs/{runUuid}/review', [ResearchRunController::class, 'review'])
+                ->middleware(['permission:research.update']);
+            Route::get('/{uuid}/runs/{runUuid}/findings', [ResearchRunController::class, 'findings'])
+                ->middleware(['permission:research.read']);
+            Route::get('/{uuid}/findings', [ResearchRunController::class, 'keptFindings'])
+                ->middleware(['permission:research.read']);
+            Route::post('/{uuid}/findings', [ResearchRunController::class, 'saveFindings'])
                 ->middleware(['permission:research.update']);
 
-            Route::get('/{uuid}/milestones', [ResearchController::class, 'milestones'])
+            Route::get('/{uuid}/assessments', [ResearchAssessmentController::class, 'index'])
                 ->middleware(['permission:research.read']);
-            Route::post('/{uuid}/milestones', [ResearchController::class, 'storeMilestone'])
+            Route::post('/{uuid}/assessments', [ResearchAssessmentController::class, 'store'])
                 ->middleware(['permission:research.update']);
-            Route::get('/{uuid}/milestones/{milestoneUuid}', [ResearchController::class, 'showMilestone'])
+            Route::get('/{uuid}/assessments/{assessmentUuid}', [ResearchAssessmentController::class, 'show'])
                 ->middleware(['permission:research.read']);
-            Route::patch('/{uuid}/milestones/{milestoneUuid}', [ResearchController::class, 'updateMilestone'])
-                ->middleware(['permission:research.update']);
-            Route::patch('/{uuid}/milestones/{milestoneUuid}/complete', [ResearchController::class, 'completeMilestone'])
-                ->middleware(['permission:research.update']);
-            Route::delete('/{uuid}/milestones/{milestoneUuid}', [ResearchController::class, 'destroyMilestone'])
+            Route::patch('/{uuid}/assessments/{assessmentUuid}', [ResearchAssessmentController::class, 'update'])
                 ->middleware(['permission:research.update']);
 
-            Route::get('/{uuid}/deliverables', [ResearchController::class, 'deliverables'])
+            Route::get('/{uuid}/sources', [ResearchActivityController::class, 'sources'])
                 ->middleware(['permission:research.read']);
-            Route::post('/{uuid}/deliverables', [ResearchController::class, 'storeDeliverable'])
+            Route::post('/{uuid}/sources', [ResearchActivityController::class, 'storeSource'])
                 ->middleware(['permission:research.update']);
-            Route::get('/{uuid}/deliverables/{deliverableUuid}', [ResearchController::class, 'showDeliverable'])
+            Route::get('/{uuid}/notes', [ResearchActivityController::class, 'notes'])
                 ->middleware(['permission:research.read']);
-            Route::patch('/{uuid}/deliverables/{deliverableUuid}', [ResearchController::class, 'updateDeliverable'])
+            Route::post('/{uuid}/notes', [ResearchActivityController::class, 'storeNote'])
                 ->middleware(['permission:research.update']);
-            Route::patch('/{uuid}/deliverables/{deliverableUuid}/complete', [ResearchController::class, 'completeDeliverable'])
+            Route::patch('/{uuid}/notes/{noteUuid}/complete', [ResearchActivityController::class, 'completeFollowUp'])
                 ->middleware(['permission:research.update']);
-            Route::delete('/{uuid}/deliverables/{deliverableUuid}', [ResearchController::class, 'destroyDeliverable'])
-                ->middleware(['permission:research.update']);
+            Route::get('/{uuid}/activities', [ResearchActivityController::class, 'activities'])
+                ->middleware(['permission:research.read']);
         });
 
         Route::prefix('mentorship')->group(function () {

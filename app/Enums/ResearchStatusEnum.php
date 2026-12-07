@@ -4,14 +4,20 @@ namespace App\Enums;
 
 enum ResearchStatusEnum: string
 {
-    case OPEN = 'open';
-    case COMPLETED = 'completed';
+    case NEW = 'new';
+    case IN_REVIEW = 'in_review';
+    case QUALIFIED = 'qualified';
+    case ON_HOLD = 'on_hold';
+    case ARCHIVED = 'archived';
 
     public function label(): string
     {
         return match ($this) {
-            self::OPEN => 'Open',
-            self::COMPLETED => 'Completed',
+            self::NEW => 'New',
+            self::IN_REVIEW => 'In Review',
+            self::QUALIFIED => 'Qualified',
+            self::ON_HOLD => 'On Hold',
+            self::ARCHIVED => 'Archived',
         };
     }
 

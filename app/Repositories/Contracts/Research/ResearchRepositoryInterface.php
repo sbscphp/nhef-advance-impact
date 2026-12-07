@@ -3,7 +3,6 @@
 namespace App\Repositories\Contracts\Research;
 
 use App\Models\Research;
-use Carbon\CarbonInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ResearchRepositoryInterface
@@ -26,7 +25,7 @@ interface ResearchRepositoryInterface
     public function update(Research $research, array $data): Research;
 
     /**
-     * @return array{all: int, open: int, completed: int}
+     * @return array{active: int, qualified: int, overdue_follow_ups: int, deadlines_in_30_days: int}
      */
-    public function countByStatus(?CarbonInterface $start = null, ?CarbonInterface $end = null): array;
+    public function overviewCounts(): array;
 }

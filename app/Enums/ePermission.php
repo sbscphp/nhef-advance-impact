@@ -125,7 +125,7 @@ enum ePermission: string
     case PROJECTS_UPDATE = 'projects.update';
     case PROJECTS_DELETE = 'projects.delete';
 
-    // Advance-Impact-only: research initiatives, objectives, milestones, deliverables.
+    // Advance-Impact-only: funder, funding opportunity and partner research.
     case RESEARCH_CREATE = 'research.create';
     case RESEARCH_READ = 'research.read';
     case RESEARCH_UPDATE = 'research.update';

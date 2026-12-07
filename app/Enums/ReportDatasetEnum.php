@@ -29,9 +29,6 @@ enum ReportDatasetEnum: string
     case PROJECT_RISK = 'project_risk';
     case PROJECT_BROADCAST = 'project_broadcast';
     case RESEARCH = 'research';
-    case RESEARCH_OBJECTIVE = 'research_objective';
-    case RESEARCH_MILESTONE = 'research_milestone';
-    case RESEARCH_DELIVERABLE = 'research_deliverable';
     case INSTITUTION = 'institution';
     case AUDIT_TRAIL = 'audit_trail';
 
@@ -60,9 +57,6 @@ enum ReportDatasetEnum: string
             self::PROJECT_RISK => 'Project Risk',
             self::PROJECT_BROADCAST => 'Project Broadcast',
             self::RESEARCH => 'Research',
-            self::RESEARCH_OBJECTIVE => 'Research Objective',
-            self::RESEARCH_MILESTONE => 'Research Milestone',
-            self::RESEARCH_DELIVERABLE => 'Research Deliverable',
             self::INSTITUTION => 'Institutions',
             self::AUDIT_TRAIL => 'Audit Trail',
         };
@@ -90,10 +84,7 @@ enum ReportDatasetEnum: string
             self::PROJECT_IMPACT_REPORT => 'Impact reports submitted for tracked projects.',
             self::PROJECT_RISK => 'Risks raised against tracked projects.',
             self::PROJECT_BROADCAST => 'Broadcasts sent to project teams.',
-            self::RESEARCH => 'Research initiatives tracked under Research Management.',
-            self::RESEARCH_OBJECTIVE => 'Objectives raised against tracked research initiatives.',
-            self::RESEARCH_MILESTONE => 'Milestones raised against tracked research initiatives.',
-            self::RESEARCH_DELIVERABLE => 'Deliverables raised against tracked research initiatives.',
+            self::RESEARCH => 'Funder, funding opportunity and partner research records.',
             self::INSTITUTION => 'Partner universities and their aggregated metrics.',
             self::AUDIT_TRAIL => 'System and user activity across every module, same as the live Audit Trail list.',
         };
@@ -114,7 +105,7 @@ enum ReportDatasetEnum: string
             self::CAMPAIGN, self::MENTORSHIP, self::MENTOR, self::MENTEE, self::NETWORKING,
             self::PROJECT, self::PROJECT_MILESTONE, self::PROJECT_DELIVERABLE, self::PROJECT_BUDGET_LINE,
             self::PROJECT_EXPENDITURE, self::PROJECT_IMPACT_REPORT, self::PROJECT_RISK, self::PROJECT_BROADCAST,
-            self::RESEARCH, self::RESEARCH_OBJECTIVE, self::RESEARCH_MILESTONE, self::RESEARCH_DELIVERABLE,
+            self::RESEARCH,
             self::INSTITUTION, self::AUDIT_TRAIL => null,
         };
     }
@@ -141,8 +132,7 @@ enum ReportDatasetEnum: string
             self::PROJECT, self::PROJECT_MILESTONE, self::PROJECT_DELIVERABLE, self::PROJECT_BUDGET_LINE,
             self::PROJECT_EXPENDITURE, self::PROJECT_IMPACT_REPORT, self::PROJECT_RISK,
             self::PROJECT_BROADCAST => ModuleEnums::project_management->value,
-            self::RESEARCH, self::RESEARCH_OBJECTIVE, self::RESEARCH_MILESTONE,
-            self::RESEARCH_DELIVERABLE => ModuleEnums::research_management->value,
+            self::RESEARCH => ModuleEnums::research_management->value,
         };
     }
 

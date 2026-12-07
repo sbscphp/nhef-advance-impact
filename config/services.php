@@ -90,4 +90,22 @@ return [
         'checkout_mode' => env('STRIPE_CHECKOUT_MODE', 'embedded'),
     ],
 
+    'research' => [
+        // Which ResearchSearchProviderInterface implementation runs research searches: tavily | exa.
+        'search_provider' => env('RESEARCH_SEARCH_PROVIDER', 'tavily'),
+        'max_results' => (int) env('RESEARCH_MAX_RESULTS', 10),
+        'daily_run_limit_per_admin' => (int) env('RESEARCH_DAILY_RUN_LIMIT_PER_ADMIN', 30),
+        'timeout_seconds' => (int) env('RESEARCH_SEARCH_TIMEOUT_SECONDS', 60),
+        'max_content_characters' => (int) env('RESEARCH_MAX_CONTENT_CHARACTERS', 20000),
+        'tavily' => [
+            'base_url' => env('TAVILY_BASE_URL', 'https://api.tavily.com'),
+            'api_key' => env('TAVILY_API_KEY'),
+            'search_depth' => env('TAVILY_SEARCH_DEPTH', 'basic'),
+        ],
+        'exa' => [
+            'base_url' => env('EXA_BASE_URL', 'https://api.exa.ai'),
+            'api_key' => env('EXA_API_KEY'),
+        ],
+    ],
+
 ];

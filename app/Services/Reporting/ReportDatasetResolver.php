@@ -26,9 +26,6 @@ use App\Services\Reporting\Datasets\ProjectReportDataset;
 use App\Services\Reporting\Datasets\ProjectRiskReportDataset;
 use App\Services\Reporting\Datasets\ProspectReportDataset;
 use App\Services\Reporting\Datasets\ReportDatasetInterface;
-use App\Services\Reporting\Datasets\ResearchDeliverableReportDataset;
-use App\Services\Reporting\Datasets\ResearchMilestoneReportDataset;
-use App\Services\Reporting\Datasets\ResearchObjectiveReportDataset;
 use App\Services\Reporting\Datasets\ResearchReportDataset;
 
 /**
@@ -58,9 +55,6 @@ class ReportDatasetResolver
         private readonly ProjectRiskReportDataset $projectRiskDataset,
         private readonly ProjectBroadcastReportDataset $projectBroadcastDataset,
         private readonly ResearchReportDataset $researchDataset,
-        private readonly ResearchObjectiveReportDataset $researchObjectiveDataset,
-        private readonly ResearchMilestoneReportDataset $researchMilestoneDataset,
-        private readonly ResearchDeliverableReportDataset $researchDeliverableDataset,
         private readonly InstitutionReportDataset $institutionDataset,
         private readonly AuditTrailReportDataset $auditTrailDataset,
     ) {}
@@ -94,9 +88,6 @@ class ReportDatasetResolver
             ReportDatasetEnum::PROJECT_RISK => $this->projectRiskDataset,
             ReportDatasetEnum::PROJECT_BROADCAST => $this->projectBroadcastDataset,
             ReportDatasetEnum::RESEARCH => $this->researchDataset,
-            ReportDatasetEnum::RESEARCH_OBJECTIVE => $this->researchObjectiveDataset,
-            ReportDatasetEnum::RESEARCH_MILESTONE => $this->researchMilestoneDataset,
-            ReportDatasetEnum::RESEARCH_DELIVERABLE => $this->researchDeliverableDataset,
             ReportDatasetEnum::INSTITUTION => $this->institutionDataset,
             ReportDatasetEnum::AUDIT_TRAIL => $this->auditTrailDataset,
             null => throw new ApiException("Unsupported report dataset: {$dataset}", 422),

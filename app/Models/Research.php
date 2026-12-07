@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
-use App\Enums\ResearchStatusEnum;
+use App\Enums\ResearchEntryTypeEnum;
+use App\Models\Concerns\OwnedByInstitution;
 use App\Traits\HasUuid;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Research extends Model
 {
-    use HasUuid;
+    use HasUuid, OwnedByInstitution;
 
     protected $table = 'researches';
 
@@ -20,25 +21,25 @@ class Research extends Model
     protected function casts(): array
     {
         return [
-            'starts_at' => 'date',
-            'due_at' => 'date',
-            'completed_at' => 'datetime',
+            'focus_areas' => 'array',
+            'funding_amount' => 'decimal:2',
+            'deadline_at' => 'date',
         ];
     }
 
-    public function objectives(): HasMany
+    public function constituent(): BelongsTo
     {
-        return $this->hasMany(ResearchObjective::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function milestones(): HasMany
+    public function owner(): BelongsTo
     {
-        return $this->hasMany(ResearchMilestone::class);
+        return $this->belongsTo(Admin::class, 'owner_admin_id');
     }
 
-    public function deliverables(): HasMany
+    public function country(): BelongsTo
     {
-        return $this->hasMany(ResearchDeliverable::class);
+        return $this->belongsTo(Country::class);
     }
 
     public function creator(): BelongsTo
@@ -46,13 +47,55 @@ class Research extends Model
         return $this->belongsTo(Admin::class, 'created_by', 'uuid');
     }
 
-    public function scopeWhereStatus(Builder $query, string $status): Builder
+    public function runs(): HasMany
     {
-        return $query->where('status', $status);
+        return $this->hasMany(ResearchRun::class);
     }
 
-    public function isCompleted(): bool
+    public function latestRun(): HasOne
     {
-        return $this->status === ResearchStatusEnum::COMPLETED->value;
+        return $this->hasOne(ResearchRun::class)->latestOfMany();
+    }
+
+    public function sources(): HasMany
+    {
+        return $this->hasMany(ResearchSource::class);
+    }
+
+    public function findings(): HasMany
+    {
+        return $this->hasMany(ResearchFinding::class);
+    }
+
+    public function assessments(): HasMany
+    {
+        return $this->hasMany(ResearchAssessment::class);
+    }
+
+    public function decisions(): HasMany
+    {
+        return $this->hasMany(ResearchDecision::class);
+    }
+
+    public function latestDecision(): HasOne
+    {
+        return $this->hasOne(ResearchDecision::class)->latestOfMany();
+    }
+
+    public function notes(): HasMany
+    {
+        return $this->hasMany(ResearchNote::class);
+    }
+
+    public function openFollowUps(): HasMany
+    {
+        return $this->hasMany(ResearchNote::class)
+            ->where('entry_type', ResearchEntryTypeEnum::FOLLOW_UP->value)
+            ->whereNull('completed_at');
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(ResearchActivity::class);
     }
 }
