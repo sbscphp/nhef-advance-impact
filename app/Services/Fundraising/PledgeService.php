@@ -158,7 +158,7 @@ class PledgeService
             );
 
             $this->notifyPledgeCreated($pledge, $campaign, $frequency, $schedule);
-            $this->notifyInstitutionOfPledge($pledge, $campaign);
+            $this->notifyInstitutionOfPledge($pledge, $campaign, $frequency, $schedule);
 
             return [
                 'pledge' => $this->pledgeRepository->loadFresh($pledge, ['user', 'campaign', 'installments', 'payments']),
@@ -562,25 +562,12 @@ class PledgeService
      */
     private function notifyPledgeCreated(Pledge $pledge, Campaign $campaign, PledgeFrequencyEnum $frequency, array $schedule): void
     {
-        $totalFormatted = Money::format($pledge->total_amount, $pledge->currency);
         $title = 'Pledge received';
         $subject = 'Pledge received - '.$campaign->title;
-        $message = 'Thank you, '.$pledge->donorName().'! We have received your pledge of '.$totalFormatted.' towards "'.$campaign->title.'". You will get a receipt each time a payment is made.';
-
-        $detailsRows = array_values(array_filter([
-            ['label' => 'Donor Name', 'value' => $pledge->donorName()],
-            ['label' => 'Campaign', 'value' => $campaign->title],
-            ['label' => 'Pledge Amount', 'value' => $totalFormatted],
-            ['label' => 'Frequency', 'value' => $frequency->label()],
-            $frequency->isRecurring()
-                ? ['label' => 'Installments', 'value' => count($schedule).' x '.Money::format($schedule[0]['amount'], $pledge->currency)]
-                : null,
-            $frequency->isRecurring()
-                ? ['label' => 'Start Date', 'value' => $pledge->start_date?->toFormattedDateString()]
-                : ['label' => 'Expected Payment Date', 'value' => Carbon::parse($schedule[0]['due_date'])->toFormattedDateString()],
-            $frequency->isRecurring() ? ['label' => 'End Date', 'value' => $pledge->end_date?->toFormattedDateString()] : null,
-            ['label' => 'Pledge Date', 'value' => ($pledge->created_at ?? now())->toFormattedDateString()],
-        ]));
+        $message = 'Thank you, '.$pledge->donorName().'! We have received your pledge of '
+            .Money::format($pledge->total_amount, $pledge->currency).' towards "'.$campaign->title.'". '
+            .'This confirms your pledge and is not a payment receipt; you will get a receipt each time a payment is made.';
+        $detailsRows = $this->pledgeDetailsRows($pledge, $campaign, $frequency, $schedule);
 
         try {
             if ($pledge->isGuest()) {
@@ -614,7 +601,10 @@ class PledgeService
         }
     }
 
-    private function notifyInstitutionOfPledge(Pledge $pledge, Campaign $campaign): void
+    /**
+     * @param  list<array{sequence: int, amount: string, due_date: string}>  $schedule
+     */
+    private function notifyInstitutionOfPledge(Pledge $pledge, Campaign $campaign, PledgeFrequencyEnum $frequency, array $schedule): void
     {
         $institutionId = $this->resolvePledgeInstitutionId($pledge, $campaign);
 
@@ -623,17 +613,18 @@ class PledgeService
         }
 
         $adminUuids = $this->adminRepository->uuidsForInstitutionsWithRole([$institutionId], eRole::INSTITUTION_ADMIN->value);
-        $frequency = PledgeFrequencyEnum::from($pledge->frequency);
 
         try {
             $this->notificationDispatchService->notifyAdminsByUuids($adminUuids, new GenericDatabaseNotification(
                 module: ModuleEnums::fundraising->value,
                 event: 'pledge_received',
                 title: 'New pledge received',
-                message: $pledge->donorName().' pledged '.Money::format($pledge->total_amount, $pledge->currency).' ('.strtolower($frequency->label()).') towards "'.$campaign->title.'".',
+                message: $pledge->donorName().' pledged '.Money::format($pledge->total_amount, $pledge->currency)
+                    .' ('.strtolower($frequency->label()).') towards "'.$campaign->title.'". No payment has been made yet.',
                 meta: ['pledge_uuid' => $pledge->uuid, 'campaign_uuid' => $campaign->uuid],
                 sendMail: true,
                 mailSubject: 'New pledge received - '.$campaign->title,
+                detailsRows: $this->pledgeDetailsRows($pledge, $campaign, $frequency, $schedule),
             ));
         } catch (\Throwable $th) {
             Log::warning('Institution pledge-received notification failed.', [
@@ -642,6 +633,37 @@ class PledgeService
                 'error' => $th->getMessage(),
             ]);
         }
+    }
+
+    /**
+     * @param  list<array{sequence: int, amount: string, due_date: string}>  $schedule
+     * @return list<array{label: string, value: string}>
+     */
+    private function pledgeDetailsRows(Pledge $pledge, Campaign $campaign, PledgeFrequencyEnum $frequency, array $schedule): array
+    {
+        $currency = $pledge->currency;
+        $first = $schedule[0];
+        $firstDue = Carbon::parse($first['due_date'])->toFormattedDateString();
+        $paymentCount = count($schedule);
+
+        return array_values(array_filter([
+            ['label' => 'Donor Name', 'value' => $pledge->donorName()],
+            ['label' => 'Donor Email', 'value' => $pledge->donorEmail()],
+            ['label' => 'Campaign', 'value' => $campaign->title],
+            ['label' => 'Pledge Amount', 'value' => Money::format($pledge->total_amount, $currency)],
+            ['label' => 'Frequency', 'value' => $frequency->label()],
+            $frequency->isRecurring()
+                ? ['label' => 'Payment Plan', 'value' => $paymentCount.' '.strtolower($frequency->label()).' payment'.($paymentCount === 1 ? '' : 's').' of '.Money::format($first['amount'], $currency)]
+                : null,
+            $frequency->isRecurring() ? ['label' => 'Start Date', 'value' => $pledge->start_date?->toFormattedDateString()] : null,
+            $frequency->isRecurring() ? ['label' => 'End Date', 'value' => $pledge->end_date?->toFormattedDateString()] : null,
+            $frequency->isRecurring()
+                ? ['label' => 'First Payment Due', 'value' => $firstDue.' ('.Money::format($first['amount'], $currency).')']
+                : ['label' => 'Expected Payment Date', 'value' => $firstDue],
+            ['label' => 'Status', 'value' => 'Awaiting first payment'],
+            ['label' => 'Recognition', 'value' => $pledge->is_anonymous ? 'Anonymous' : 'Name shown'],
+            ['label' => 'Pledge Date', 'value' => ($pledge->created_at ?? now())->toFormattedDateString()],
+        ], fn ($row) => $row !== null && filled($row['value'])));
     }
 
     private function resolvePledgeInstitutionId(Pledge $pledge, Campaign $campaign): ?int
