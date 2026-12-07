@@ -2,6 +2,7 @@
 
 namespace App\Services\Reporting\Datasets;
 
+use App\Enums\NetworkingChannelTypeEnum;
 use App\Models\NetworkingChannel;
 use App\Services\Reporting\Datasets\Concerns\BuildsSimpleAggregateQuery;
 use Carbon\CarbonInterface;
@@ -20,14 +21,17 @@ class NetworkingReportDataset implements ReportDatasetInterface
     public function nativeFields(): array
     {
         return [
-            'Channel' => [
-                ['key' => 'name', 'label' => 'Name', 'type' => 'string'],
+            'Community' => [
+                ['key' => 'community_id', 'label' => 'Community ID', 'type' => 'string'],
+                ['key' => 'name', 'label' => 'Community Name', 'type' => 'string'],
+                ['key' => 'members_count', 'label' => 'Total Members', 'type' => 'number'],
+                ['key' => 'institution_name', 'label' => 'Constituents', 'type' => 'string'],
                 ['key' => 'type', 'label' => 'Type', 'type' => 'string'],
-                ['key' => 'institution_name', 'label' => 'Institution', 'type' => 'string'],
+                ['key' => 'description', 'label' => 'Description', 'type' => 'string'],
+                ['key' => 'messages_count', 'label' => 'Messages', 'type' => 'number'],
+                ['key' => 'is_locked', 'label' => 'Locked', 'type' => 'boolean'],
                 ['key' => 'is_archived', 'label' => 'Archived', 'type' => 'boolean'],
                 ['key' => 'created_by', 'label' => 'Created By', 'type' => 'string'],
-                ['key' => 'members_count', 'label' => 'Members', 'type' => 'number'],
-                ['key' => 'messages_count', 'label' => 'Messages', 'type' => 'number'],
             ],
             'Dates' => [
                 ['key' => 'created_at', 'label' => 'Created At', 'type' => 'date'],
@@ -38,6 +42,7 @@ class NetworkingReportDataset implements ReportDatasetInterface
     public function query(?CarbonInterface $start, ?CarbonInterface $end, ?string $search): Builder
     {
         return NetworkingChannel::query()
+            ->whereIn('type', NetworkingChannelTypeEnum::browsableValues())
             ->with(['createdByAdmin', 'institution'])
             ->withCount(['members', 'messages'])
             ->when($start !== null, fn ($query) => $query->where('created_at', '>=', $start))
@@ -51,13 +56,16 @@ class NetworkingReportDataset implements ReportDatasetInterface
     public function mapRow(Model $record, array $nativeFieldKeys): array
     {
         $all = [
+            'community_id' => 'NHEF-CM-'.strtoupper(substr((string) $record->uuid, 0, 6)),
             'name' => $record->name,
-            'type' => $record->type,
+            'members_count' => $record->members_count,
             'institution_name' => $record->institution?->name,
+            'type' => ucfirst((string) $record->type),
+            'description' => $record->description,
+            'messages_count' => $record->messages_count,
+            'is_locked' => (bool) $record->is_locked,
             'is_archived' => (bool) $record->is_archived,
             'created_by' => $record->createdByAdmin?->displayName(),
-            'members_count' => $record->members_count,
-            'messages_count' => $record->messages_count,
             'created_at' => $record->created_at?->toIso8601String(),
         ];
 
@@ -66,7 +74,7 @@ class NetworkingReportDataset implements ReportDatasetInterface
 
     public function fieldableMorphClass(): string
     {
-        return (new NetworkingChannel())->getMorphClass();
+        return (new NetworkingChannel)->getMorphClass();
     }
 
     public function fieldableId(Model $record): int
@@ -79,6 +87,7 @@ class NetworkingReportDataset implements ReportDatasetInterface
         return [
             ['key' => 'type', 'label' => 'Type', 'type' => 'string'],
             ['key' => 'is_archived', 'label' => 'Archived', 'type' => 'boolean'],
+            ['key' => 'is_locked', 'label' => 'Locked', 'type' => 'boolean'],
         ];
     }
 
@@ -87,11 +96,13 @@ class NetworkingReportDataset implements ReportDatasetInterface
         return $this->resolveGroupableColumn([
             'type' => 'type',
             'is_archived' => 'is_archived',
+            'is_locked' => 'is_locked',
         ], $key);
     }
 
     public function aggregateQuery(?CarbonInterface $start, ?CarbonInterface $end): Builder
     {
-        return $this->simpleAggregateQuery(NetworkingChannel::class, 'created_at', $start, $end);
+        return $this->simpleAggregateQuery(NetworkingChannel::class, 'created_at', $start, $end)
+            ->whereIn('type', NetworkingChannelTypeEnum::browsableValues());
     }
 }
