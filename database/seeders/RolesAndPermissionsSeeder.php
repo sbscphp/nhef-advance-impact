@@ -257,6 +257,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionEnum::NETWORKING_CREATE,
             PermissionEnum::NETWORKING_READ,
             PermissionEnum::NETWORKING_UPDATE,
+            PermissionEnum::NETWORKING_DELETE,
             PermissionEnum::CRM_CREATE,
             PermissionEnum::CRM_READ,
             PermissionEnum::CRM_UPDATE,

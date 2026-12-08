@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Networking;
 
+use App\Enums\NetworkingChannelTypeEnum;
 use App\Models\NetworkingMessage;
 use App\Models\NetworkingMessageReaction;
 use App\Repositories\Contracts\Networking\NetworkingMessageReactionRepositoryInterface;
@@ -33,5 +34,15 @@ class NetworkingMessageReactionRepository implements NetworkingMessageReactionRe
             ->where('user_id', $userId)
             ->where('emoji', $emoji)
             ->delete();
+    }
+
+    public function countReceivedInBrowsableChannels(int $userId): int
+    {
+        return NetworkingMessageReaction::query()
+            ->where('user_id', '!=', $userId)
+            ->whereHas('message', fn ($query) => $query
+                ->where('sender_id', $userId)
+                ->whereHas('channel', fn ($q) => $q->whereIn('type', NetworkingChannelTypeEnum::browsableValues())))
+            ->count();
     }
 }

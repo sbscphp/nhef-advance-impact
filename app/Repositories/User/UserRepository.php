@@ -193,6 +193,16 @@ class UserRepository implements UserRepositoryInterface
         return $this->segmentQuery($segment)->select(['id', 'email'])->get();
     }
 
+    public function audienceIds(array $userIds, ?int $tertiaryInstitutionId, ?string $constituentType): array
+    {
+        return User::query()
+            ->whereIn('users.id', $userIds)
+            ->when($tertiaryInstitutionId !== null, fn ($query) => $query->where('users.tertiary_institution_id', $tertiaryInstitutionId))
+            ->when($constituentType !== null, fn ($query) => $query->where('users.constituent_type', $constituentType))
+            ->pluck('users.id')
+            ->all();
+    }
+
     public function findManyByUuids(array $uuids): Collection
     {
         if ($uuids === []) {

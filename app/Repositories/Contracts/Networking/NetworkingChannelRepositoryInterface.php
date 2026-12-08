@@ -36,7 +36,7 @@ interface NetworkingChannelRepositoryInterface
      *
      * @param  array<string, mixed>  $filters
      */
-    public function paginateBrowsable(array $filters, int $perPage): LengthAwarePaginator;
+    public function paginateBrowsable(array $filters, int $perPage, ?int $viewerInstitutionId, string $viewerConstituentType): LengthAwarePaginator;
 
     public function isMember(int $channelId, int $userId): bool;
 
@@ -73,4 +73,7 @@ interface NetworkingChannelRepositoryInterface
     public function update(NetworkingChannel $channel, array $data): NetworkingChannel;
 
     public function delete(NetworkingChannel $channel): void;
+
+    /** Communities and forums the user is an active member of (direct messages excluded). */
+    public function countJoinedByUser(int $userId): int;
 }

@@ -5,6 +5,7 @@ namespace App\Repositories\Mentorship;
 use App\Enums\MentorshipMatchStatusEnum;
 use App\Models\MentorshipMatch;
 use App\Repositories\Contracts\Mentorship\MentorshipMatchRepositoryInterface;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class MentorshipMatchRepository implements MentorshipMatchRepositoryInterface
 {
@@ -53,5 +54,27 @@ class MentorshipMatchRepository implements MentorshipMatchRepositoryInterface
         $match->forceFill($data)->save();
 
         return $match;
+    }
+
+    public function paginateMenteesOfUser(int $userId, int $perPage): LengthAwarePaginator
+    {
+        return MentorshipMatch::query()
+            ->with(['menteeProfile.user', 'menteeProfile.user.mentorProfile'])
+            ->whereHas('mentorProfile', fn ($query) => $query->where('user_id', $userId))
+            ->whereHas('menteeProfile.user')
+            ->whereIn('status', [MentorshipMatchStatusEnum::ACTIVE->value, MentorshipMatchStatusEnum::COMPLETED->value])
+            ->orderByDesc('matched_at')
+            ->paginate($perPage);
+    }
+
+    public function paginateMentorsOfUser(int $userId, int $perPage): LengthAwarePaginator
+    {
+        return MentorshipMatch::query()
+            ->with('mentorProfile.user')
+            ->whereHas('menteeProfile', fn ($query) => $query->where('user_id', $userId))
+            ->whereHas('mentorProfile.user')
+            ->whereIn('status', [MentorshipMatchStatusEnum::ACTIVE->value, MentorshipMatchStatusEnum::COMPLETED->value])
+            ->orderByDesc('matched_at')
+            ->paginate($perPage);
     }
 }

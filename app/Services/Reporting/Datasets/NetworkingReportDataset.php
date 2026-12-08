@@ -2,6 +2,7 @@
 
 namespace App\Services\Reporting\Datasets;
 
+use App\Enums\ConstituentTypeEnum;
 use App\Enums\NetworkingChannelTypeEnum;
 use App\Models\NetworkingChannel;
 use App\Services\Reporting\Datasets\Concerns\BuildsSimpleAggregateQuery;
@@ -25,7 +26,7 @@ class NetworkingReportDataset implements ReportDatasetInterface
                 ['key' => 'community_id', 'label' => 'Community ID', 'type' => 'string'],
                 ['key' => 'name', 'label' => 'Community Name', 'type' => 'string'],
                 ['key' => 'members_count', 'label' => 'Total Members', 'type' => 'number'],
-                ['key' => 'institution_name', 'label' => 'Constituents', 'type' => 'string'],
+                ['key' => 'constituent', 'label' => 'Constituents', 'type' => 'string'],
                 ['key' => 'type', 'label' => 'Type', 'type' => 'string'],
                 ['key' => 'description', 'label' => 'Description', 'type' => 'string'],
                 ['key' => 'messages_count', 'label' => 'Messages', 'type' => 'number'],
@@ -43,7 +44,7 @@ class NetworkingReportDataset implements ReportDatasetInterface
     {
         return NetworkingChannel::query()
             ->whereIn('type', NetworkingChannelTypeEnum::browsableValues())
-            ->with(['createdByAdmin', 'institution'])
+            ->with('createdByAdmin')
             ->withCount(['members', 'messages'])
             ->when($start !== null, fn ($query) => $query->where('created_at', '>=', $start))
             ->when($end !== null, fn ($query) => $query->where('created_at', '<=', $end))
@@ -59,7 +60,7 @@ class NetworkingReportDataset implements ReportDatasetInterface
             'community_id' => 'NHEF-CM-'.strtoupper(substr((string) $record->uuid, 0, 6)),
             'name' => $record->name,
             'members_count' => $record->members_count,
-            'institution_name' => $record->institution?->name,
+            'constituent' => $record->constituent_type === null ? 'All Constituents' : ConstituentTypeEnum::from($record->constituent_type)->label(),
             'type' => ucfirst((string) $record->type),
             'description' => $record->description,
             'messages_count' => $record->messages_count,

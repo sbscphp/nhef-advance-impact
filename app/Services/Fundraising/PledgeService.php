@@ -661,7 +661,7 @@ class PledgeService
                 ? ['label' => 'First Payment Due', 'value' => $firstDue.' ('.Money::format($first['amount'], $currency).')']
                 : ['label' => 'Expected Payment Date', 'value' => $firstDue],
             ['label' => 'Status', 'value' => 'Awaiting first payment'],
-            ['label' => 'Recognition', 'value' => $pledge->is_anonymous ? 'Anonymous' : 'Name shown'],
+            ['label' => 'Anonymous Pledge', 'value' => $pledge->is_anonymous ? 'Yes' : 'No'],
             ['label' => 'Pledge Date', 'value' => ($pledge->created_at ?? now())->toFormattedDateString()],
         ], fn ($row) => $row !== null && filled($row['value'])));
     }

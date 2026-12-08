@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Networking;
 
+use App\Enums\ConstituentTypeEnum;
 use App\Enums\NetworkingChannelTypeEnum;
 use App\Http\Requests\ApiFormRequest;
 use App\Http\Requests\Concerns\ListingFilterRules;
@@ -23,6 +24,7 @@ class ChannelListRequest extends ApiFormRequest
             ListingFilterRules::rules(['name', 'created_at', 'members_count']),
             [
                 'type' => ['sometimes', Rule::in(NetworkingChannelTypeEnum::browsableValues())],
+                'constituent_type' => ['sometimes', 'nullable', Rule::in(['all', ...ConstituentTypeEnum::values()])],
             ]
         );
     }

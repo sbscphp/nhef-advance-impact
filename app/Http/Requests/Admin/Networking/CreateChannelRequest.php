@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Networking;
 
+use App\Enums\ConstituentTypeEnum;
 use App\Enums\NetworkingChannelTypeEnum;
 use App\Http\Requests\ApiFormRequest;
 use Illuminate\Http\UploadedFile;
@@ -26,9 +27,21 @@ class CreateChannelRequest extends ApiFormRequest
             // Accepts an uploaded image file, an existing http(s) URL, or a base64/data-URI
             // string (see FileUploadHelper and NetworkingService::createChannelForAdmin()).
             'avatar' => ['sometimes', 'nullable', $this->avatarRule()],
-            'member_uuids' => ['sometimes', 'array'],
-            'member_uuids.*' => ['uuid', 'exists:users,uuid'],
+            // The "Constituent" field: who can see and join the community.
+            'constituent_type' => [
+                'required_if:type,'.NetworkingChannelTypeEnum::COMMUNITY->value,
+                'nullable',
+                Rule::in(['all', ...ConstituentTypeEnum::values()]),
+            ],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['constituent_type' => 'constituent'];
     }
 
     private function avatarRule(): \Closure

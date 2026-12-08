@@ -62,11 +62,14 @@ class NetworkingChannelRepository implements NetworkingChannelRepositoryInterfac
             ->paginate($perPage);
     }
 
-    public function paginateBrowsable(array $filters, int $perPage): LengthAwarePaginator
+    public function paginateBrowsable(array $filters, int $perPage, ?int $viewerInstitutionId, string $viewerConstituentType): LengthAwarePaginator
     {
         $query = NetworkingChannel::query()
             ->whereIn('type', NetworkingChannelTypeEnum::browsableValues())
             ->where('is_archived', false)
+            ->where(fn ($q) => $q->whereNull('institution_id')
+                ->when($viewerInstitutionId !== null, fn ($q) => $q->orWhere('institution_id', $viewerInstitutionId)))
+            ->where(fn ($q) => $q->whereNull('constituent_type')->orWhere('constituent_type', $viewerConstituentType))
             ->withCount('members');
 
         if (isset($filters['type']) && in_array($filters['type'], NetworkingChannelTypeEnum::browsableValues(), true)) {
@@ -159,6 +162,12 @@ class NetworkingChannelRepository implements NetworkingChannelRepositoryInterfac
             ->withCount('members')
             ->with('createdByAdmin');
 
+        if (($filters['constituent_type'] ?? null) === 'all') {
+            $query->whereNull('constituent_type');
+        } elseif (! empty($filters['constituent_type'])) {
+            $query->where('constituent_type', $filters['constituent_type']);
+        }
+
         if (isset($filters['type']) && in_array($filters['type'], NetworkingChannelTypeEnum::browsableValues(), true)) {
             $query->where('type', $filters['type']);
         }
@@ -195,5 +204,13 @@ class NetworkingChannelRepository implements NetworkingChannelRepositoryInterfac
     public function delete(NetworkingChannel $channel): void
     {
         $channel->delete();
+    }
+
+    public function countJoinedByUser(int $userId): int
+    {
+        return NetworkingChannel::query()
+            ->whereIn('type', NetworkingChannelTypeEnum::browsableValues())
+            ->whereHas('members', fn ($query) => $query->where('users.id', $userId))
+            ->count();
     }
 }

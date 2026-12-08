@@ -56,7 +56,7 @@ enum ReportDatasetEnum: string
             self::MENTORSHIP => 'Mentor/mentee matches and their review outcomes.',
             self::MENTOR => 'Mentor directory: profiles, capacity, and their current mentees.',
             self::MENTEE => 'Mentee directory: profiles and their matched mentor.',
-            self::NETWORKING => 'Networking communities and forums: members, the institution whose constituents they serve, and activity. Direct messages are excluded.',
+            self::NETWORKING => 'Networking communities and forums: members, the constituents they are for, and activity. Direct messages are excluded.',
             self::ADMIN_USER => 'Admin/staff accounts and their access.',
             self::INSTITUTION => 'Partner universities and their aggregated metrics.',
             self::AUDIT_TRAIL => 'System and user activity across every module, same as the live Audit Trail list.',

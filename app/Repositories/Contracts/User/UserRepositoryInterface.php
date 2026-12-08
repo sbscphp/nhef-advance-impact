@@ -81,6 +81,15 @@ interface UserRepositoryInterface
     public function findManyByUuids(array $uuids): Collection;
 
     /**
+     * The subset of $userIds visible to the caller that fall in a networking channel's audience:
+     * optionally one tertiary institution and/or one constituent type.
+     *
+     * @param  list<int>  $userIds
+     * @return list<int>
+     */
+    public function audienceIds(array $userIds, ?int $tertiaryInstitutionId, ?string $constituentType): array;
+
+    /**
      * @param  list<string>  $emails
      * @return Collection<int, User>
      */

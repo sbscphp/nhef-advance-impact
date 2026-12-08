@@ -29,6 +29,7 @@ use App\Http\Controllers\v1\Admin\Mentorship\MenteeController as AdminMentorship
 use App\Http\Controllers\v1\Admin\Mentorship\MentorController as AdminMentorshipMentorController;
 use App\Http\Controllers\v1\Admin\Networking\AlumniSearchController;
 use App\Http\Controllers\v1\Admin\Networking\ChannelController as AdminNetworkingChannelController;
+use App\Http\Controllers\v1\Admin\Networking\MemberController as AdminNetworkingMemberController;
 use App\Http\Controllers\v1\Admin\Notification\NotificationController;
 use App\Http\Controllers\v1\Admin\Reporting\ReportController;
 use App\Http\Controllers\v1\Admin\Settings\InstitutionLogoController;
@@ -654,6 +655,14 @@ Route::prefix('v1/admin')->group(function () {
 
         Route::prefix('networking')->group(function () {
             Route::get('/alumni/search', [AlumniSearchController::class, 'index'])
+                ->middleware(['permission:networking.read']);
+            Route::get('/constituents', [AdminNetworkingChannelController::class, 'constituents'])
+                ->middleware(['permission:networking.read']);
+            Route::get('/members/{uuid}', [AdminNetworkingMemberController::class, 'show'])
+                ->middleware(['permission:networking.read']);
+            Route::get('/members/{uuid}/mentees', [AdminNetworkingMemberController::class, 'mentees'])
+                ->middleware(['permission:networking.read']);
+            Route::get('/members/{uuid}/mentors', [AdminNetworkingMemberController::class, 'mentors'])
                 ->middleware(['permission:networking.read']);
 
             // Must be registered before /channels/{uuid}; otherwise "browse" would be swallowed

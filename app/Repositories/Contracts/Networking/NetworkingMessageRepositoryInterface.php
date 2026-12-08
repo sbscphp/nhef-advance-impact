@@ -18,4 +18,7 @@ interface NetworkingMessageRepositoryInterface
      * @param  array<string, mixed>  $filters
      */
     public function paginateForChannel(int $channelId, array $filters, int $perPage): LengthAwarePaginator;
+
+    /** Messages the user posted in communities and forums (direct messages excluded). */
+    public function countSentInBrowsableChannels(int $userId): int;
 }
