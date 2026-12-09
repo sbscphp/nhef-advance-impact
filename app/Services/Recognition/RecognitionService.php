@@ -24,6 +24,8 @@ use Illuminate\Support\Collection;
  */
 class RecognitionService
 {
+    private const MAX_EXPORT_ROWS = 5000;
+
     public function __construct(
         private readonly DonorTierRepositoryInterface $donorTierRepository,
         private readonly InstitutionRepositoryInterface $institutionRepository,
@@ -37,6 +39,36 @@ class RecognitionService
     public function leaderboard(array $filters): LengthAwarePaginator
     {
         $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
+        [$query, $trueRanks] = $this->leaderboardQuery($filters);
+
+        $paginator = $query->paginate($perPage);
+        $paginator->setCollection($this->leaderboardEntries(collect($paginator->items()), $trueRanks));
+
+        return $paginator;
+    }
+
+    /**
+     * Every row of the leaderboard (same search and sort), capped for file exports.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{0: Collection<int, object>, 1: bool}
+     */
+    public function exportLeaderboard(array $filters): array
+    {
+        [$query, $trueRanks] = $this->leaderboardQuery($filters);
+
+        $rows = $query->limit(self::MAX_EXPORT_ROWS + 1)->get();
+        $truncated = $rows->count() > self::MAX_EXPORT_ROWS;
+
+        return [$this->leaderboardEntries($rows->take(self::MAX_EXPORT_ROWS), $trueRanks), $truncated];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{0: Builder<DonationPayment>, 1: array<int, int>}
+     */
+    private function leaderboardQuery(array $filters): array
+    {
         $search = filled($filters['search'] ?? null) ? (string) $filters['search'] : null;
 
         // `rank` always means true position by total given across every donor, never this row's
@@ -56,17 +88,25 @@ class RecognitionService
                 ->orderBy('users.lastname', $dir),
         ], 'total', 'desc');
 
-        $paginator = $query->paginate($perPage);
+        return [$query, $trueRanks];
+    }
 
+    /**
+     * @param  Collection<int, mixed>  $rows
+     * @param  array<int, int>  $trueRanks
+     * @return Collection<int, object>
+     */
+    private function leaderboardEntries(Collection $rows, array $trueRanks): Collection
+    {
         $users = User::query()
             ->with('tertiaryInstitution')
-            ->whereIn('id', collect($paginator->items())->pluck('user_id'))
+            ->whereIn('id', $rows->pluck('user_id'))
             ->get()
             ->keyBy('id');
 
         $tiersByInstitution = $this->tiersForUsers($users);
 
-        $entries = collect($paginator->items())->values()->map(function ($row) use ($users, $tiersByInstitution, $trueRanks) {
+        return $rows->values()->map(function ($row) use ($users, $tiersByInstitution, $trueRanks) {
             $user = $users->get($row->user_id);
             $tier = $user !== null ? $this->tierFor($this->tiersForUser($user, $tiersByInstitution), (string) $row->total) : null;
 
@@ -81,10 +121,6 @@ class RecognitionService
                 'total' => (string) $row->total,
             ];
         });
-
-        $paginator->setCollection($entries);
-
-        return $paginator;
     }
 
     /**
