@@ -3,7 +3,7 @@
 @php
     $subject = 'New Advance Boulevard Training Booking';
     $headline = 'New Training Booking - Advance Boulevard';
-    $lead = 'Someone booked a training on the Advance Boulevard website. Reply to this email to contact them.';
+    $lead = 'Someone booked a training on the Advance Boulevard website. Their details are below.';
 @endphp
 
 @section('content')
@@ -17,4 +17,7 @@
     <p style="margin:0 0 4px 0;"><strong>Address:</strong> {{ $booking->address }}</p>
     <p style="margin:0 0 4px 0;"><strong>Company Name:</strong> {{ $booking->company_name }}</p>
     <p style="margin:0;"><strong>Position:</strong> {{ $booking->position }}</p>
+    @if(filled($booking->id_document_url))
+        <p style="margin:4px 0 0 0;"><strong>ID:</strong> <a href="{{ $booking->id_document_url }}">View uploaded ID</a></p>
+    @endif
 @endsection

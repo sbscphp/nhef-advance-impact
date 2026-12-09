@@ -6,6 +6,7 @@ use App\Enums\AdvanceBoulevardTrainingOptionEnum;
 use App\Enums\AuditActionEnum;
 use App\Enums\ModuleEnums;
 use App\Enums\UserTypeEnum;
+use App\Helpers\FileUploadHelper;
 use App\Helpers\GeneralHelper;
 use App\Mail\AdvanceBoulevardTrainingBookingConfirmationMail;
 use App\Mail\AdvanceBoulevardTrainingBookingReceivedMail;
@@ -46,6 +47,7 @@ class TrainingBookingService
             'company_name' => $payload['company_name'],
             'position' => $payload['position'],
             'training_option' => $payload['training_option'],
+            'id_document_url' => FileUploadHelper::smartSingleFileUpload($payload['id_document'] ?? null, 'advance-boulevard/training-bookings'),
         ]);
 
         GeneralHelper::storeAuditLog(

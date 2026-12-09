@@ -23,6 +23,7 @@ class TrainingBookingRequest extends ApiFormRequest
             'company_name' => ['required', 'string', 'max:255'],
             'position' => ['required', 'string', 'max:255'],
             'training_option' => ['required', Rule::in(AdvanceBoulevardTrainingOptionEnum::values())],
+            'id_document' => ['nullable', 'file', 'mimes:jpeg,jpg,png', 'max:10240'],
         ];
     }
 
@@ -34,6 +35,7 @@ class TrainingBookingRequest extends ApiFormRequest
         return [
             'training_option' => 'training option',
             'company_name' => 'company name',
+            'id_document' => 'ID',
         ];
     }
 }

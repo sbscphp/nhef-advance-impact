@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('company_name');
             $table->string('position');
             $table->string('training_option');
+            $table->string('id_document_url')->nullable();
             $table->timestamps();
 
             $table->index('created_at');

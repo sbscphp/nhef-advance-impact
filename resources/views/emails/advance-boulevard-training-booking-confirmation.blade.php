@@ -18,4 +18,7 @@
     <p style="margin:0 0 4px 0;"><strong>Address:</strong> {{ $booking->address }}</p>
     <p style="margin:0 0 4px 0;"><strong>Company Name:</strong> {{ $booking->company_name }}</p>
     <p style="margin:0;"><strong>Position:</strong> {{ $booking->position }}</p>
+    @if(filled($booking->id_document_url))
+        <p style="margin:4px 0 0 0;"><strong>ID:</strong> Uploaded</p>
+    @endif
 @endsection
