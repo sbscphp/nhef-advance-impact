@@ -69,6 +69,7 @@ final readonly class RequestResponseEncryptionMiddleware
         '#^/api/v1/public/blog/report/[^/]+/download$#i',
         '#^/api/v1/public/mails/[^/]+/track/[^/]+$#i',
         '#^/api/v1/public/mails/unsubscribe/[^/]+$#i',
+        '#^/api/v1/advance-boulevard/newsletter/unsubscribe/[^/]+$#i',
     ];
 
     public function __construct(
