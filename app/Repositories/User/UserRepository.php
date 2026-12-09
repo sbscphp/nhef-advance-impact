@@ -157,9 +157,10 @@ class UserRepository implements UserRepositoryInterface
         return $query;
     }
 
-    public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end): array
+    public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end, array $constituentTypes = []): array
     {
         $scoped = fn () => User::query()
+            ->when($constituentTypes !== [], fn ($query) => $query->whereIn('constituent_type', $constituentTypes))
             ->when($start !== null, fn ($query) => $query->where('created_at', '>=', $start))
             ->when($end !== null, fn ($query) => $query->where('created_at', '<=', $end));
 

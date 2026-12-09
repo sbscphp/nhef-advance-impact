@@ -42,9 +42,10 @@ interface UserRepositoryInterface
     public function paginateForAdmin(array $filters, int $perPage): LengthAwarePaginator;
 
     /**
+     * @param  list<string>  $constituentTypes  empty means every type
      * @return array{all: int, active: int, access_revoked: int}
      */
-    public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end): array;
+    public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end, array $constituentTypes = []): array;
 
     public function countVerified(?CarbonInterface $start, ?CarbonInterface $end): int;
 

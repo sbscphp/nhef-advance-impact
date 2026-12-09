@@ -200,11 +200,12 @@ class AdminConstituentService
     }
 
     /**
+     * @param  list<string>  $constituentTypes
      * @return array{all: int, active: int, access_revoked: int}
      */
-    public function overview(?CarbonInterface $start, ?CarbonInterface $end): array
+    public function overview(?CarbonInterface $start, ?CarbonInterface $end, array $constituentTypes = []): array
     {
-        return $this->userRepository->countByStatus($start, $end);
+        return $this->userRepository->countByStatus($start, $end, $constituentTypes);
     }
 
     public function findForAdmin(string $uuid): User
