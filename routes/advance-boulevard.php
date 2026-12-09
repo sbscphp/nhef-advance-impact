@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\v1\AdvanceBoulevard\ContactController;
 use App\Http\Controllers\v1\AdvanceBoulevard\NewsletterController;
+use App\Http\Controllers\v1\AdvanceBoulevard\TrainingBookingController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Route;
  */
 Route::prefix('v1/advance-boulevard')->group(function () {
     Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:advance-boulevard-contact-create');
+    Route::get('training-options', [TrainingBookingController::class, 'options']);
+    Route::post('training-bookings', [TrainingBookingController::class, 'store'])->middleware('throttle:advance-boulevard-training-booking-create');
     Route::post('newsletter/subscribe', [NewsletterController::class, 'subscribe'])->middleware('throttle:advance-boulevard-newsletter-subscribe');
     // Opened straight from the welcome email, so it bypasses request encryption (see RequestResponseEncryptionMiddleware).
     Route::get('newsletter/unsubscribe/{subscriberUuid}', [NewsletterController::class, 'unsubscribe'])

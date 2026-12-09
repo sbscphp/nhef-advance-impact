@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Repositories\Admin\AdminRepository;
 use App\Repositories\AdvanceBoulevard\ContactMessageRepository;
 use App\Repositories\AdvanceBoulevard\NewsletterSubscriberRepository;
+use App\Repositories\AdvanceBoulevard\TrainingBookingRepository;
 use App\Repositories\ApiUser\ApiUserRepository;
 use App\Repositories\Auth\OtpRepository;
 use App\Repositories\Bank\BankRepository;
@@ -24,6 +25,7 @@ use App\Repositories\ConstituencyType\ConstituencyTypeRepository;
 use App\Repositories\Contracts\Admin\AdminRepositoryInterface;
 use App\Repositories\Contracts\AdvanceBoulevard\ContactMessageRepositoryInterface;
 use App\Repositories\Contracts\AdvanceBoulevard\NewsletterSubscriberRepositoryInterface;
+use App\Repositories\Contracts\AdvanceBoulevard\TrainingBookingRepositoryInterface;
 use App\Repositories\Contracts\ApiUser\ApiUserRepositoryInterface;
 use App\Repositories\Contracts\Auth\OtpRepositoryInterface;
 use App\Repositories\Contracts\Bank\BankRepositoryInterface;
@@ -207,6 +209,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DonorTierRepositoryInterface::class, DonorTierRepository::class);
         $this->app->bind(ContactMessageRepositoryInterface::class, ContactMessageRepository::class);
         $this->app->bind(NewsletterSubscriberRepositoryInterface::class, NewsletterSubscriberRepository::class);
+        $this->app->bind(TrainingBookingRepositoryInterface::class, TrainingBookingRepository::class);
         $this->app->bind(CustomFieldDefinitionRepositoryInterface::class, CustomFieldDefinitionRepository::class);
         $this->app->bind(CustomFieldValueRepositoryInterface::class, CustomFieldValueRepository::class);
         $this->app->bind(GeneratedReportRepositoryInterface::class, GeneratedReportRepository::class);
@@ -329,6 +332,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('api-user-dev-registration', function (Request $request) {
+            return Limit::perMinute(5)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('advance-boulevard-training-booking-create', function (Request $request) {
             return Limit::perMinute(5)->by((string) $request->ip());
         });
 
