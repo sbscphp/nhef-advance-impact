@@ -43,6 +43,7 @@ class ConstituentDetailResource extends JsonResource
                 'uuid' => $this->countryOfResidence->uuid,
                 'name' => $this->countryOfResidence->name,
             ]),
+            'employment_status' => $this->employment_status,
             'sector_of_employment' => $this->sector_of_employment,
             'area_of_interest' => $this->area_of_interest,
             'address' => $this->address,

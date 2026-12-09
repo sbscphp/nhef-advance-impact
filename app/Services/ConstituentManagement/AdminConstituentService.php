@@ -67,6 +67,13 @@ class AdminConstituentService
             // Empty for an Organisation account; its name is organisation_name below instead.
             'firstname' => $payload['first_name'] ?? null,
             'lastname' => $payload['last_name'] ?? null,
+            'middlename' => $payload['middle_name'] ?? null,
+            'gender' => $payload['gender'] ?? null,
+            'date_of_birth' => $payload['date_of_birth'] ?? null,
+            'country_of_residence_id' => Country::findIdByUuid($payload['country_of_residence_uuid'] ?? null),
+            'employment_status' => $payload['employment_status'] ?? null,
+            'sector_of_employment' => $payload['sector_of_employment'] ?? null,
+            'area_of_interest' => $payload['area_of_interest'] ?? null,
             'email' => $payload['email'],
             'phone_number' => $payload['phone_number'] ?? null,
             'invite_message' => $payload['invite_message'] ?? null,
@@ -111,7 +118,7 @@ class AdminConstituentService
             201,
         );
 
-        return $user->loadMissing(['tertiaryInstitution', 'department']);
+        return $user->loadMissing(['tertiaryInstitution', 'department', 'countryOfResidence']);
     }
 
     /**
@@ -243,6 +250,9 @@ class AdminConstituentService
         }
         if (array_key_exists('last_name', $payload)) {
             $updates['lastname'] = $payload['last_name'];
+        }
+        if (array_key_exists('middle_name', $payload)) {
+            $updates['middlename'] = $payload['middle_name'];
         }
         foreach (['email', 'phone_number', 'invite_message', 'status', 'constituent_type'] as $field) {
             if (array_key_exists($field, $payload)) {

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\ConstituentManagement;
 
 use App\Enums\ConstituentTypeEnum;
+use App\Enums\EmploymentStatusEnum;
 use App\Http\Requests\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,10 +27,13 @@ class InviteConstituentRequest extends ApiFormRequest
         $isOrganization = $this->isOrganization();
         $isPerson = ! $isOrganization;
         $isAlumni = in_array($this->input('constituent_type'), [null, ConstituentTypeEnum::ALUMNI->value], true);
+        $isNonAlumni = $this->input('constituent_type') === ConstituentTypeEnum::NON_ALUMNI->value;
+        $isWorking = in_array($this->input('employment_status'), [EmploymentStatusEnum::EMPLOYED->value, EmploymentStatusEnum::SELF_EMPLOYED->value], true);
 
         return [
             'first_name' => [Rule::requiredIf($isPerson), 'prohibited_if:constituent_type,organization', 'string', 'max:255'],
             'last_name' => [Rule::requiredIf($isPerson), 'prohibited_if:constituent_type,organization', 'string', 'max:255'],
+            'middle_name' => ['nullable', 'prohibited_if:constituent_type,organization', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone_number' => ['sometimes', 'nullable', 'string', 'max:30'],
             'constituent_type' => ['sometimes', Rule::in(ConstituentTypeEnum::values())],
@@ -37,6 +41,15 @@ class InviteConstituentRequest extends ApiFormRequest
 
             'department_uuid' => [Rule::requiredIf($isAlumni), Rule::prohibitedIf(! $isAlumni), 'uuid', Rule::exists('departments', 'uuid')],
             'year_of_graduation' => [Rule::requiredIf($isAlumni), Rule::prohibitedIf(! $isAlumni), 'integer', 'min:1960', 'max:'.now()->year],
+
+            'gender' => [Rule::requiredIf($isNonAlumni), Rule::prohibitedIf(! $isNonAlumni), 'string', 'max:50'],
+            'date_of_birth' => [Rule::requiredIf($isNonAlumni), Rule::prohibitedIf(! $isNonAlumni), 'date', 'before:today'],
+            'country_of_residence_uuid' => [Rule::requiredIf($isNonAlumni), Rule::prohibitedIf(! $isNonAlumni), 'uuid', Rule::exists('countries', 'uuid')->where('is_active', true)],
+            'area_of_interest' => [Rule::requiredIf($isNonAlumni), Rule::prohibitedIf(! $isNonAlumni), 'array', 'min:1'],
+            'area_of_interest.*' => ['string', 'max:255'],
+            'employment_status' => ['nullable', 'prohibited_if:constituent_type,organization', Rule::in(EmploymentStatusEnum::values())],
+            // Sector only makes sense for someone currently working (same rule as public signup).
+            'sector_of_employment' => [Rule::requiredIf($isNonAlumni && $isWorking), 'nullable', 'prohibited_if:constituent_type,organization', 'string', 'max:255'],
 
             'organisation_name' => [Rule::requiredIf($isOrganization), 'prohibited_unless:constituent_type,organization', 'string', 'max:255'],
             'organisation_type' => [Rule::requiredIf($isOrganization), 'prohibited_unless:constituent_type,organization', 'string', 'max:255'],
@@ -61,6 +74,7 @@ class InviteConstituentRequest extends ApiFormRequest
             'email.unique' => 'A constituent with this email already exists.',
             'department_uuid.required' => 'The department field is required.',
             'department_uuid.exists' => 'The selected department does not exist.',
+            'country_of_residence_uuid.required' => 'The country of residence field is required.',
         ]);
     }
 }

@@ -20,6 +20,7 @@ class UpdateConstituentRequest extends ApiFormRequest
         return [
             'first_name' => ['sometimes', 'string', 'max:255'],
             'last_name' => ['sometimes', 'string', 'max:255'],
+            'middle_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'email' => ['sometimes', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userUuid, 'uuid')],
             'phone_number' => ['sometimes', 'nullable', 'string', 'max:30'],
             'invite_message' => ['sometimes', 'nullable', 'string', 'max:2000'],
