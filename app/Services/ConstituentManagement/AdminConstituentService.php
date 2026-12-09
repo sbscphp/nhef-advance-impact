@@ -18,6 +18,7 @@ use App\Models\Institution;
 use App\Models\Pledge;
 use App\Models\User;
 use App\Notifications\GenericDatabaseNotification;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationPaymentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationRepositoryInterface;
 use App\Repositories\Contracts\DonorTier\DonorTierRepositoryInterface;
@@ -43,6 +44,7 @@ class AdminConstituentService
         private readonly EventRegistrationRepositoryInterface $eventRegistrationRepository,
         private readonly NotificationDispatchService $notificationDispatchService,
         private readonly InstitutionRepositoryInterface $institutionRepository,
+        private readonly DepartmentRepositoryInterface $departmentRepository,
     ) {}
 
     /**
@@ -68,6 +70,8 @@ class AdminConstituentService
             'email' => $payload['email'],
             'phone_number' => $payload['phone_number'] ?? null,
             'invite_message' => $payload['invite_message'] ?? null,
+            'department_id' => $this->departmentIdFor($payload['department_uuid'] ?? null),
+            'year_of_graduation' => $payload['year_of_graduation'] ?? null,
             'organisation_name' => $payload['organisation_name'] ?? null,
             'organisation_type' => $payload['organisation_type'] ?? null,
             'organisation_description' => $payload['organisation_description'] ?? null,
@@ -107,7 +111,7 @@ class AdminConstituentService
             201,
         );
 
-        return $user;
+        return $user->loadMissing(['tertiaryInstitution', 'department']);
     }
 
     /**
@@ -224,6 +228,11 @@ class AdminConstituentService
     /**
      * @param  array<string, mixed>  $payload
      */
+    private function departmentIdFor(?string $uuid): ?int
+    {
+        return $uuid === null ? null : $this->departmentRepository->findByUuid($uuid)?->id;
+    }
+
     public function update(string $uuid, array $payload, Admin $actor, Request $request): User
     {
         $user = $this->findForAdmin($uuid);
@@ -263,6 +272,13 @@ class AdminConstituentService
         }
         if (array_key_exists('country_of_residence_uuid', $payload)) {
             $updates['country_of_residence_id'] = Country::findIdByUuid($payload['country_of_residence_uuid']);
+        }
+
+        if (array_key_exists('department_uuid', $payload)) {
+            $updates['department_id'] = $this->departmentIdFor($payload['department_uuid']);
+        }
+        if (array_key_exists('year_of_graduation', $payload)) {
+            $updates['year_of_graduation'] = $payload['year_of_graduation'];
         }
 
         if (isset($updates['status'])) {

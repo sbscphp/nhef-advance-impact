@@ -25,6 +25,7 @@ class InviteConstituentRequest extends ApiFormRequest
     {
         $isOrganization = $this->isOrganization();
         $isPerson = ! $isOrganization;
+        $isAlumni = in_array($this->input('constituent_type'), [null, ConstituentTypeEnum::ALUMNI->value], true);
 
         return [
             'first_name' => [Rule::requiredIf($isPerson), 'prohibited_if:constituent_type,organization', 'string', 'max:255'],
@@ -33,6 +34,9 @@ class InviteConstituentRequest extends ApiFormRequest
             'phone_number' => ['sometimes', 'nullable', 'string', 'max:30'],
             'constituent_type' => ['sometimes', Rule::in(ConstituentTypeEnum::values())],
             'invite_message' => ['sometimes', 'nullable', 'string', 'max:2000'],
+
+            'department_uuid' => [Rule::requiredIf($isAlumni), Rule::prohibitedIf(! $isAlumni), 'uuid', Rule::exists('departments', 'uuid')],
+            'year_of_graduation' => [Rule::requiredIf($isAlumni), Rule::prohibitedIf(! $isAlumni), 'integer', 'min:1960', 'max:'.now()->year],
 
             'organisation_name' => [Rule::requiredIf($isOrganization), 'prohibited_unless:constituent_type,organization', 'string', 'max:255'],
             'organisation_type' => [Rule::requiredIf($isOrganization), 'prohibited_unless:constituent_type,organization', 'string', 'max:255'],
@@ -55,6 +59,8 @@ class InviteConstituentRequest extends ApiFormRequest
     {
         return array_merge(parent::messages(), [
             'email.unique' => 'A constituent with this email already exists.',
+            'department_uuid.required' => 'The department field is required.',
+            'department_uuid.exists' => 'The selected department does not exist.',
         ]);
     }
 }

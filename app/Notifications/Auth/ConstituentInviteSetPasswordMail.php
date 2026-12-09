@@ -36,6 +36,7 @@ class ConstituentInviteSetPasswordMail extends Notification
                 'recipientName' => $notifiable->displayName(),
                 'resetUrl' => $this->resetUrl,
                 'expiresInMinutes' => $expiresInMinutes,
+                'inviteMessage' => $notifiable->invite_message ?? null,
             ]);
     }
 

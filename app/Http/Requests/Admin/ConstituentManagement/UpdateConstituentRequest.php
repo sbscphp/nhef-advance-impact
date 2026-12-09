@@ -25,6 +25,8 @@ class UpdateConstituentRequest extends ApiFormRequest
             'invite_message' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'constituent_type' => ['sometimes', Rule::in(ConstituentTypeEnum::values())],
             'status' => ['sometimes', Rule::in(ConstituentStatusEnum::values())],
+            'department_uuid' => ['sometimes', 'nullable', 'uuid', Rule::exists('departments', 'uuid')],
+            'year_of_graduation' => ['sometimes', 'nullable', 'integer', 'min:1960', 'max:'.now()->year],
 
             // Organisation fields (see InviteConstituentRequest's create-time equivalents).
             // Left unconditional here (not `prohibited_unless`/`required_if` on constituent_type
