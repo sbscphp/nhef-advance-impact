@@ -143,6 +143,30 @@ class CampaignService
         return $campaign;
     }
 
+    /** Institution admins may only change campaigns created by an admin of their own institution. */
+    private function findManageableForAdmin(string $uuid, Admin $actor): Campaign
+    {
+        $campaign = $this->findForAdmin($uuid);
+
+        if (! $actor->isInstitutionAdmin()) {
+            return $campaign;
+        }
+
+        $creator = $campaign->created_by === null ? null : $this->adminRepository->findByUuid((string) $campaign->created_by);
+
+        if (! $creator instanceof Admin || $creator->institution_id !== $actor->institution_id) {
+            throw new ApiException('You can only manage campaigns your institution created.', 403);
+        }
+
+        return $campaign;
+    }
+
+    private function hasStarted(Campaign $campaign): bool
+    {
+        return $campaign->status !== CampaignStatusEnum::DRAFT->value
+            && ($campaign->starts_at === null || ! $campaign->starts_at->isFuture());
+    }
+
     public function donorsCount(Campaign $campaign): int
     {
         return $this->campaignRepository->countDistinctDonors($campaign);
@@ -746,7 +770,11 @@ class CampaignService
      */
     public function update(string $uuid, array $payload, Admin $actor, Request $request): Campaign
     {
-        $campaign = $this->findForAdmin($uuid);
+        $campaign = $this->findManageableForAdmin($uuid, $actor);
+
+        if ($this->hasStarted($campaign)) {
+            throw new ApiException('This campaign has started and can no longer be edited.', 422);
+        }
 
         $updates = [];
         foreach (['title', 'description', 'goal_amount', 'currency', 'timer_lead_hours'] as $field) {
@@ -825,7 +853,7 @@ class CampaignService
 
     public function pause(string $uuid, Admin $actor, Request $request): Campaign
     {
-        $campaign = $this->findForAdmin($uuid);
+        $campaign = $this->findManageableForAdmin($uuid, $actor);
 
         if ($campaign->status !== CampaignStatusEnum::ACTIVE->value) {
             throw new ApiException('Only an active campaign can be paused.', 422);
@@ -851,7 +879,7 @@ class CampaignService
 
     public function resume(string $uuid, Admin $actor, Request $request): Campaign
     {
-        $campaign = $this->findForAdmin($uuid);
+        $campaign = $this->findManageableForAdmin($uuid, $actor);
 
         if ($campaign->status !== CampaignStatusEnum::PAUSED->value) {
             throw new ApiException('Only a paused campaign can be resumed.', 422);
@@ -1050,6 +1078,10 @@ class CampaignService
      */
     public function syncInstitutions(string $uuid, array $institutions, Admin $actor, Request $request): Collection
     {
+        if (AdminScopeEnum::current() === AdminScopeEnum::INSTITUTION) {
+            throw new ApiException('Only NHEF can manage the institutions on a campaign.', 403);
+        }
+
         $campaign = $this->findForAdmin($uuid);
         $this->assertNationalGivingDay($campaign);
 
@@ -1107,6 +1139,10 @@ class CampaignService
      */
     public function updateInstitution(string $uuid, string $institutionUuid, array $payload, Admin $actor, Request $request): CampaignInstitution
     {
+        if (AdminScopeEnum::current() === AdminScopeEnum::INSTITUTION) {
+            throw new ApiException('Only NHEF can manage the institutions on a campaign.', 403);
+        }
+
         $campaign = $this->findForAdmin($uuid);
         $this->assertNationalGivingDay($campaign);
 

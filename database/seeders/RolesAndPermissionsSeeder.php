@@ -238,6 +238,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionEnum::CAMPAIGNS_CREATE_STANDARD,
             PermissionEnum::CAMPAIGNS_CREATE_NATIONAL_GIVING_DAY,
             PermissionEnum::CAMPAIGNS_READ,
+            PermissionEnum::CAMPAIGNS_UPDATE,
             PermissionEnum::PLEDGES_READ,
             PermissionEnum::ADMINS_CREATE,
             PermissionEnum::ADMINS_READ,
