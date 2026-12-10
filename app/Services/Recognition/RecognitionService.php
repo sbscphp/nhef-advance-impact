@@ -218,11 +218,15 @@ class RecognitionService
         $entries = $rows->map(function ($row) use ($user, $campaigns, $donorsCounts, $tiers) {
             /** @var ?Campaign $campaign */
             $campaign = $campaigns->get((int) $row->campaign_id);
+            $nextTier = $tiers->first(fn ($tier) => (float) $tier->minimum_amount > (float) $row->total);
 
             return (object) [
                 'campaign_uuid' => $campaign?->uuid,
                 'campaign_name' => $campaign?->title,
+                'can_donate' => $campaign?->isOpenForDonations() ?? false,
                 'tier' => $this->tierFor($tiers, (string) $row->total)?->name,
+                'next_tier' => $nextTier?->name,
+                'amount_to_next_tier' => $nextTier ? number_format((float) $nextTier->minimum_amount - (float) $row->total, 2, '.', '') : null,
                 'total' => (string) $row->total,
                 'position' => $this->paymentRepository->positionForUserInCampaign($user->id, (int) $row->campaign_id),
                 'donors_count' => $donorsCounts[(int) $row->campaign_id] ?? 0,

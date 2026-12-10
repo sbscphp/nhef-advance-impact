@@ -36,6 +36,7 @@ class ConstituentListRequest extends ApiFormRequest
                 'filters.tertiary_institution_uuid' => ['sometimes', 'nullable', 'uuid', Rule::exists('tertiary_institutions', 'uuid')],
                 'filters.department_uuid' => ['sometimes', 'nullable', 'uuid', Rule::exists('departments', 'uuid')],
                 'filters.graduation_year' => ['sometimes', 'nullable', 'integer', 'min:1960', 'max:'.now()->year],
+                'filters.donation_tier_uuid' => ['sometimes', 'nullable', 'uuid', Rule::exists('donor_tiers', 'uuid')],
                 'export' => ['sometimes', 'nullable', 'string', Rule::in(['csv', 'pdf'])],
             ]
         );

@@ -127,7 +127,7 @@ class AdminConstituentService
     public function paginateForAdmin(array $filters): LengthAwarePaginator
     {
         $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
-        $paginator = $this->userRepository->paginateForAdmin($filters, $perPage);
+        $paginator = $this->userRepository->paginateForAdmin($this->withTierBounds($filters), $perPage);
         $this->attachDonationStats($paginator->items());
 
         return $paginator;
@@ -139,7 +139,7 @@ class AdminConstituentService
      */
     public function exportForAdmin(array $filters): array
     {
-        [$rows, $truncated] = $this->userRepository->exportForAdmin($filters);
+        [$rows, $truncated] = $this->userRepository->exportForAdmin($this->withTierBounds($filters));
         $this->attachDonationStats($rows);
 
         return [$rows, $truncated];
@@ -151,6 +151,36 @@ class AdminConstituentService
      *
      * @param  iterable<User>  $users
      */
+    /**
+     * Turns filters.donation_tier_uuid into the donation-total range that tier covers: from its
+     * minimum up to the next active tier's minimum, the same bucketing the Donor Tier column uses.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    private function withTierBounds(array $filters): array
+    {
+        $tierUuid = $filters['filters']['donation_tier_uuid'] ?? null;
+        if (! filled($tierUuid)) {
+            return $filters;
+        }
+
+        $tier = $this->donorTierRepository->findByUuid((string) $tierUuid);
+        if (! $tier instanceof DonorTier) {
+            throw new ApiException('The selected donor tier does not exist.', 422);
+        }
+
+        $next = $this->donorTierRepository->activeOrderedByThreshold($tier->institution_id)
+            ->first(fn (DonorTier $candidate) => (float) $candidate->minimum_amount > (float) $tier->minimum_amount);
+
+        $filters['filters']['donation_total_range'] = $tier->is_active
+            ? ['min' => (string) $tier->minimum_amount, 'max' => $next !== null ? (string) $next->minimum_amount : null]
+            : null;
+        $filters['filters']['donation_tier_inactive'] = ! $tier->is_active;
+
+        return $filters;
+    }
+
     private function attachDonationStats(iterable $users): void
     {
         $users = collect($users);

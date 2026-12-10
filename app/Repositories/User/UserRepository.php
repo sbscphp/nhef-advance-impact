@@ -148,6 +148,8 @@ class UserRepository implements UserRepositoryInterface
                 fn ($query) => $query->where('year_of_graduation', $filters['filters']['graduation_year'])
             );
 
+        $this->applyDonationTotalRange($query, $filters);
+
         ListingFilterRules::applyResolvedDateRange($query, $filters, 'created_at');
 
         ListingFilterRules::applySort($query, $filters, [
@@ -155,6 +157,34 @@ class UserRepository implements UserRepositoryInterface
         ], 'created_at');
 
         return $query;
+    }
+
+    /**
+     * Lifetime successful NGN total (non-donors count as 0), matching totalsByUserIds() that
+     * feeds the Donor Tier column, so a tier filter returns exactly the rows labelled with it.
+     *
+     * @param  Builder<User>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyDonationTotalRange(Builder $query, array $filters): void
+    {
+        if (($filters['filters']['donation_tier_inactive'] ?? false) === true) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $range = $filters['filters']['donation_total_range'] ?? null;
+        if (! is_array($range)) {
+            return;
+        }
+
+        $total = '(SELECT COALESCE(SUM(dp.amount), 0) FROM donation_payments dp WHERE dp.user_id = users.id AND dp.status = ? AND dp.currency = ?)';
+        $query->whereRaw($total.' >= ?', [PaymentStatusEnum::SUCCESSFUL->value, 'NGN', $range['min']]);
+
+        if ($range['max'] !== null) {
+            $query->whereRaw($total.' < ?', [PaymentStatusEnum::SUCCESSFUL->value, 'NGN', $range['max']]);
+        }
     }
 
     public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end, array $constituentTypes = []): array
