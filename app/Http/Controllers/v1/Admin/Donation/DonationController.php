@@ -6,10 +6,10 @@ use App\Helpers\GeneralHelper;
 use App\Helpers\PDFReportHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DateRangeStatsRequest;
+use App\Http\Requests\Admin\Donation\DonationLeaderboardListRequest;
 use App\Http\Requests\Admin\Donation\DonationPaymentListRequest;
 use App\Http\Requests\Admin\Donation\RecordDonationRequest;
 use App\Http\Requests\Concerns\ListingFilterRules;
-use App\Http\Requests\Recognition\LeaderboardListRequest;
 use App\Http\Resources\Admin\Donation\DonationPaymentAdminResource;
 use App\Http\Resources\Fundraising\DonationResource;
 use App\Http\Resources\Recognition\LeaderboardEntryResource;
@@ -155,10 +155,16 @@ class DonationController extends Controller
         }
     }
 
-    public function leaderboard(LeaderboardListRequest $request)
+    public function leaderboard(DonationLeaderboardListRequest $request)
     {
         try {
-            $paginator = $this->recognitionService->leaderboard($request->validated());
+            $filters = $request->validated();
+
+            if (($filters['export'] ?? null) === 'csv') {
+                return $this->respondLeaderboardCsv($filters);
+            }
+
+            $paginator = $this->recognitionService->leaderboard($filters);
 
             return JsonResponser::send(false, 'Leaderboard retrieved.', $this->paginatedPayload($paginator, LeaderboardEntryResource::class));
         } catch (\Throwable $th) {
@@ -166,13 +172,38 @@ class DonationController extends Controller
         }
     }
 
+    private function respondLeaderboardCsv(array $filters): StreamedResponse
+    {
+        [$entries, $truncated] = $this->recognitionService->exportLeaderboard($filters);
+
+        return response()->streamDownload(function () use ($entries): void {
+            $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
+
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Rank', 'Donor', 'User Type', 'Donor Tier', 'Total Donated']);
+
+            foreach ($entries as $entry) {
+                fputcsv($out, [$entry->rank ?? '', $entry->donor_name, $entry->user_type_label ?? '', $entry->tier ?? '', Money::format($entry->total, 'NGN')]);
+            }
+
+            fclose($out);
+        }, 'top-donors-'.now()->format('Y-m-d-His').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'X-Export-Truncated' => $truncated ? '1' : '0',
+        ]);
+    }
+
     public function store(RecordDonationRequest $request)
     {
         try {
             $admin = $this->requireAdmin($request);
             $result = $this->donationService->recordManualDonation($admin, $request->validated(), $request);
+            $message = 'Donation recorded.'.(filled($result['email_notice'] ?? null) ? ' '.$result['email_notice'] : '');
 
-            return JsonResponser::send(false, 'Donation recorded.', DonationResource::make($result['donation'])->resolve(), 201);
+            return JsonResponser::send(false, $message, DonationResource::make($result['donation'])->resolve(), 201);
         } catch (\Throwable $th) {
             return GeneralHelper::handleControllerThrowable($th, 'Admin\Donation\DonationController@store');
         }

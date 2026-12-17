@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ProspectArchiveReasonEnum;
 use App\Enums\ProspectPipelineStageEnum;
 use App\Models\Concerns\OwnedByInstitution;
 use App\Traits\HasUuid;
@@ -22,7 +23,26 @@ class Prospect extends Model
         return [
             'estimated_value' => 'decimal:2',
             'stage_entered_at' => 'datetime',
+            'archived_at' => 'datetime',
         ];
+    }
+
+    public const ARCHIVED_MESSAGE = "This prospect is archived because the constituent's account was deleted. Its history is read-only.";
+
+    /** The constituent this prospect was added from; kept after they are deleted. */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class)->withTrashed();
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function archivedReason(): ?ProspectArchiveReasonEnum
+    {
+        return ProspectArchiveReasonEnum::tryFrom((string) $this->archived_reason);
     }
 
     public function assignedAdmin(): BelongsTo
@@ -76,7 +96,7 @@ class Prospect extends Model
             return 0;
         }
 
-        return self::daysBetween($this->stage_entered_at, now());
+        return self::daysBetween($this->stage_entered_at, $this->archived_at ?? now());
     }
 
     private static function daysBetween(CarbonInterface $start, CarbonInterface $end): int

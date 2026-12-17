@@ -22,6 +22,7 @@ class ProspectMessageResource extends JsonResource
             'send_at' => $this->send_at?->toIso8601String(),
             'status' => $this->status,
             'sent_at' => $this->sent_at?->toIso8601String(),
+            'failure_reason' => $this->failure_reason,
             'sent_by' => $this->whenLoaded('sender', fn () => $this->sender === null ? null : [
                 'uuid' => $this->sender->uuid,
                 'name' => $this->sender->displayName(),

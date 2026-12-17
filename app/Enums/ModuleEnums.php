@@ -64,6 +64,12 @@ enum ModuleEnums: string
     /** Advance Boulevard's own public marketing website "Contact Us" form - not part of the Institution/Workspace tenant system. */
     case advance_boulevard = 'advance_boulevard';
 
+    /** Moderation queue for the platform-wide tertiary-institution reference list. NHEF-only. */
+    case tertiary_institution = 'tertiary_institution';
+
+    /** Moderation queue for the platform-wide department reference list. NHEF-only. */
+    case department = 'department';
+
     public function label(): string
     {
         return match ($this) {
@@ -92,6 +98,8 @@ enum ModuleEnums: string
             self::constituency_type => 'Constituency type',
             self::donor_tier => 'Donation tier configuration',
             self::advance_boulevard => 'Advance Boulevard',
+            self::tertiary_institution => 'Tertiary institutions',
+            self::department => 'Departments',
         };
     }
 

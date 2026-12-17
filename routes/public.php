@@ -9,6 +9,7 @@ use App\Http\Controllers\v1\Fundraising\CampaignController;
 use App\Http\Controllers\v1\Fundraising\DonationPaymentController;
 use App\Http\Controllers\v1\Fundraising\DonationReceiptController;
 use App\Http\Controllers\v1\Fundraising\PaymentController;
+use App\Http\Controllers\v1\Fundraising\PledgeReceiptController;
 use App\Http\Controllers\v1\Recognition\LeaderboardController;
 use App\Http\Controllers\v1\Stats\PlatformStatsController;
 use App\Http\Controllers\v1\Webhooks\PaystackWebhookController;
@@ -62,6 +63,11 @@ Route::prefix('v1')->group(function () {
     Route::get('public/receipts/{uuid}/download', [DonationReceiptController::class, 'download'])
         ->middleware('signed')
         ->name('receipts.download');
+
+    // Pledge equivalent of the donation receipt route above - same signed-URL reasoning.
+    Route::get('public/pledge-receipts/{uuid}/download', [PledgeReceiptController::class, 'download'])
+        ->middleware('signed')
+        ->name('pledge-receipts.download');
 
     Route::get('public/recognition/leaderboard', [LeaderboardController::class, 'index']);
 

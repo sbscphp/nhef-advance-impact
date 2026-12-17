@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Mentorship;
 
+use App\Http\Resources\DepartmentResource;
 use App\Http\Resources\TertiaryInstitutionResource;
 use App\Models\MentorProfile;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class MentorProfileResource extends JsonResource
                 'profile_picture_url' => $this->user->profile_picture_url,
                 'matric_no' => $this->user->matric_no,
                 'university' => $this->user->tertiaryInstitution ? TertiaryInstitutionResource::make($this->user->tertiaryInstitution) : null,
-                'department' => $this->user->department,
+                'department' => $this->user->department ? DepartmentResource::make($this->user->department) : null,
                 'year_of_graduation' => $this->user->year_of_graduation,
                 'degree_earned' => $this->user->degree_earned,
                 'employment_status' => $this->user->employment_status,

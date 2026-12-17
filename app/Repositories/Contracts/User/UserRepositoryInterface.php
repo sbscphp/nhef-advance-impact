@@ -42,9 +42,10 @@ interface UserRepositoryInterface
     public function paginateForAdmin(array $filters, int $perPage): LengthAwarePaginator;
 
     /**
+     * @param  list<string>  $constituentTypes  empty means every type
      * @return array{all: int, active: int, access_revoked: int}
      */
-    public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end): array;
+    public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end, array $constituentTypes = []): array;
 
     public function countVerified(?CarbonInterface $start, ?CarbonInterface $end): int;
 
@@ -79,6 +80,15 @@ interface UserRepositoryInterface
      * @return Collection<int, User>
      */
     public function findManyByUuids(array $uuids): Collection;
+
+    /**
+     * The subset of $userIds visible to the caller that fall in a networking channel's audience:
+     * optionally one tertiary institution and/or one constituent type.
+     *
+     * @param  list<int>  $userIds
+     * @return list<int>
+     */
+    public function audienceIds(array $userIds, ?int $tertiaryInstitutionId, ?string $constituentType): array;
 
     /**
      * @param  list<string>  $emails
@@ -120,6 +130,15 @@ interface UserRepositoryInterface
      * admin dashboard's "X% active last 30 days" figure.
      */
     public function countActiveSince(CarbonInterface $since): int;
+
+    /**
+     * Constituents bucketed by engagement: signals are a successful donation and a completed event
+     * registration since $windowStart, plus platform activity since $recentlyActiveSince.
+     * High = 2+ signals, Medium = 1, Low = none but active since $windowStart, Inactive = the rest.
+     *
+     * @return array{high: int, medium: int, low: int, inactive: int}
+     */
+    public function countByEngagementBucket(CarbonInterface $windowStart, CarbonInterface $recentlyActiveSince): array;
 
     /**
      * Daily count of new accounts by constituent_type within the window; feeds the dashboard's

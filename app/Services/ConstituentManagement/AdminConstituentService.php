@@ -6,6 +6,7 @@ use App\Enums\AuditActionEnum;
 use App\Enums\ConstituentStatusEnum;
 use App\Enums\ConstituentTypeEnum;
 use App\Enums\ModuleEnums;
+use App\Enums\ProspectArchiveReasonEnum;
 use App\Enums\UserTypeEnum;
 use App\Exceptions\ApiException;
 use App\Helpers\GeneralHelper;
@@ -18,6 +19,8 @@ use App\Models\Institution;
 use App\Models\Pledge;
 use App\Models\User;
 use App\Notifications\GenericDatabaseNotification;
+use App\Repositories\Contracts\Crm\ProspectRepositoryInterface;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationPaymentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationRepositoryInterface;
 use App\Repositories\Contracts\DonorTier\DonorTierRepositoryInterface;
@@ -43,6 +46,8 @@ class AdminConstituentService
         private readonly EventRegistrationRepositoryInterface $eventRegistrationRepository,
         private readonly NotificationDispatchService $notificationDispatchService,
         private readonly InstitutionRepositoryInterface $institutionRepository,
+        private readonly DepartmentRepositoryInterface $departmentRepository,
+        private readonly ProspectRepositoryInterface $prospectRepository,
     ) {}
 
     /**
@@ -65,9 +70,18 @@ class AdminConstituentService
             // Empty for an Organisation account; its name is organisation_name below instead.
             'firstname' => $payload['first_name'] ?? null,
             'lastname' => $payload['last_name'] ?? null,
+            'middlename' => $payload['middle_name'] ?? null,
+            'gender' => $payload['gender'] ?? null,
+            'date_of_birth' => $payload['date_of_birth'] ?? null,
+            'country_of_residence_id' => Country::findIdByUuid($payload['country_of_residence_uuid'] ?? null),
+            'employment_status' => $payload['employment_status'] ?? null,
+            'sector_of_employment' => $payload['sector_of_employment'] ?? null,
+            'area_of_interest' => $payload['area_of_interest'] ?? null,
             'email' => $payload['email'],
             'phone_number' => $payload['phone_number'] ?? null,
             'invite_message' => $payload['invite_message'] ?? null,
+            'department_id' => $this->departmentIdFor($payload['department_uuid'] ?? null),
+            'year_of_graduation' => $payload['year_of_graduation'] ?? null,
             'organisation_name' => $payload['organisation_name'] ?? null,
             'organisation_type' => $payload['organisation_type'] ?? null,
             'organisation_description' => $payload['organisation_description'] ?? null,
@@ -107,7 +121,7 @@ class AdminConstituentService
             201,
         );
 
-        return $user;
+        return $user->loadMissing(['tertiaryInstitution', 'department', 'countryOfResidence']);
     }
 
     /**
@@ -116,7 +130,7 @@ class AdminConstituentService
     public function paginateForAdmin(array $filters): LengthAwarePaginator
     {
         $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
-        $paginator = $this->userRepository->paginateForAdmin($filters, $perPage);
+        $paginator = $this->userRepository->paginateForAdmin($this->withTierBounds($filters), $perPage);
         $this->attachDonationStats($paginator->items());
 
         return $paginator;
@@ -128,7 +142,7 @@ class AdminConstituentService
      */
     public function exportForAdmin(array $filters): array
     {
-        [$rows, $truncated] = $this->userRepository->exportForAdmin($filters);
+        [$rows, $truncated] = $this->userRepository->exportForAdmin($this->withTierBounds($filters));
         $this->attachDonationStats($rows);
 
         return [$rows, $truncated];
@@ -140,6 +154,36 @@ class AdminConstituentService
      *
      * @param  iterable<User>  $users
      */
+    /**
+     * Turns filters.donation_tier_uuid into the donation-total range that tier covers: from its
+     * minimum up to the next active tier's minimum, the same bucketing the Donor Tier column uses.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    private function withTierBounds(array $filters): array
+    {
+        $tierUuid = $filters['filters']['donation_tier_uuid'] ?? null;
+        if (! filled($tierUuid)) {
+            return $filters;
+        }
+
+        $tier = $this->donorTierRepository->findByUuid((string) $tierUuid);
+        if (! $tier instanceof DonorTier) {
+            throw new ApiException('The selected donor tier does not exist.', 422);
+        }
+
+        $next = $this->donorTierRepository->activeOrderedByThreshold($tier->institution_id)
+            ->first(fn (DonorTier $candidate) => (float) $candidate->minimum_amount > (float) $tier->minimum_amount);
+
+        $filters['filters']['donation_total_range'] = $tier->is_active
+            ? ['min' => (string) $tier->minimum_amount, 'max' => $next !== null ? (string) $next->minimum_amount : null]
+            : null;
+        $filters['filters']['donation_tier_inactive'] = ! $tier->is_active;
+
+        return $filters;
+    }
+
     private function attachDonationStats(iterable $users): void
     {
         $users = collect($users);
@@ -189,11 +233,12 @@ class AdminConstituentService
     }
 
     /**
+     * @param  list<string>  $constituentTypes
      * @return array{all: int, active: int, access_revoked: int}
      */
-    public function overview(?CarbonInterface $start, ?CarbonInterface $end): array
+    public function overview(?CarbonInterface $start, ?CarbonInterface $end, array $constituentTypes = []): array
     {
-        return $this->userRepository->countByStatus($start, $end);
+        return $this->userRepository->countByStatus($start, $end, $constituentTypes);
     }
 
     public function findForAdmin(string $uuid): User
@@ -215,7 +260,7 @@ class AdminConstituentService
     public function showForAdmin(string $uuid): User
     {
         $user = $this->findForAdmin($uuid);
-        $user->loadMissing(['tertiaryInstitution', 'constituencyTypes', 'countryOfResidence', 'countryOfOperation']);
+        $user->loadMissing(['tertiaryInstitution', 'department', 'constituencyTypes', 'countryOfResidence', 'countryOfOperation']);
         $this->attachDonationStats([$user]);
 
         return $user;
@@ -224,6 +269,11 @@ class AdminConstituentService
     /**
      * @param  array<string, mixed>  $payload
      */
+    private function departmentIdFor(?string $uuid): ?int
+    {
+        return $uuid === null ? null : $this->departmentRepository->findByUuid($uuid)?->id;
+    }
+
     public function update(string $uuid, array $payload, Admin $actor, Request $request): User
     {
         $user = $this->findForAdmin($uuid);
@@ -235,10 +285,44 @@ class AdminConstituentService
         if (array_key_exists('last_name', $payload)) {
             $updates['lastname'] = $payload['last_name'];
         }
+        if (array_key_exists('middle_name', $payload)) {
+            $updates['middlename'] = $payload['middle_name'];
+        }
         foreach (['email', 'phone_number', 'invite_message', 'status', 'constituent_type'] as $field) {
             if (array_key_exists($field, $payload)) {
                 $updates[$field] = $payload[$field];
             }
+        }
+
+        // Organisation fields (see invite()'s create-time equivalents).
+        foreach ([
+            'organisation_name', 'organisation_type', 'organisation_description', 'rc_number',
+            'date_of_incorporation', 'website', 'organisation_size', 'sector_of_operation',
+            'engagement_preference', 'address',
+        ] as $field) {
+            if (array_key_exists($field, $payload)) {
+                $updates[$field] = $payload[$field];
+            }
+        }
+
+        if (array_key_exists('country_of_operation_uuid', $payload)) {
+            $updates['country_of_operation_id'] = Country::findIdByUuid($payload['country_of_operation_uuid']);
+        }
+
+        foreach (['gender', 'date_of_birth', 'employment_status', 'sector_of_employment', 'area_of_interest'] as $field) {
+            if (array_key_exists($field, $payload)) {
+                $updates[$field] = $payload[$field];
+            }
+        }
+        if (array_key_exists('country_of_residence_uuid', $payload)) {
+            $updates['country_of_residence_id'] = Country::findIdByUuid($payload['country_of_residence_uuid']);
+        }
+
+        if (array_key_exists('department_uuid', $payload)) {
+            $updates['department_id'] = $this->departmentIdFor($payload['department_uuid']);
+        }
+        if (array_key_exists('year_of_graduation', $payload)) {
+            $updates['year_of_graduation'] = $payload['year_of_graduation'];
         }
 
         if (isset($updates['status'])) {
@@ -306,13 +390,14 @@ class AdminConstituentService
         $user->tokens()->delete();
         $this->userRepository->update($user, ['is_active' => false, 'can_login' => false]);
         $this->userRepository->delete($user);
+        $archivedProspects = $this->prospectRepository->archiveForUser($user->id, ProspectArchiveReasonEnum::CONSTITUENT_DELETED->value);
 
         GeneralHelper::storeAuditLog(
             UserTypeEnum::ADMIN,
             AuditActionEnum::CONSTITUENT_DELETED,
             $request,
             $actor->uuid,
-            ['user_uuid' => $userUuid, 'name' => $userName],
+            ['user_uuid' => $userUuid, 'name' => $userName, 'archived_prospects' => $archivedProspects],
             $actor->displayName().' deleted a constituent: '.$userName.'.',
             User::class,
             $userUuid,

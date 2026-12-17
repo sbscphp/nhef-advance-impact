@@ -47,6 +47,15 @@ class ChannelController extends Controller
         }
     }
 
+    public function constituents()
+    {
+        try {
+            return JsonResponser::send(false, 'Constituents retrieved.', $this->networkingService->constituentOptions());
+        } catch (\Throwable $th) {
+            return GeneralHelper::handleControllerThrowable($th, 'Admin\Networking\ChannelController@constituents');
+        }
+    }
+
     public function store(CreateChannelRequest $request)
     {
         try {

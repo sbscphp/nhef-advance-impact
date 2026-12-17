@@ -24,7 +24,15 @@ class MentorshipReviewRepository implements MentorshipReviewRepositoryInterface
         $query = MentorshipReview::query()
             ->select('mentorship_reviews.*')
             ->with(['match.menteeProfile.user'])
-            ->whereHas('match', fn ($query) => $query->where('mentor_profile_id', $mentorProfileId));
+            ->whereHas('match', fn ($query) => $query->where('mentor_profile_id', $mentorProfileId))
+            ->when(
+                filled($filters['search'] ?? null),
+                fn ($query) => $query->where(function ($query) use ($filters) {
+                    $term = '%'.$filters['search'].'%';
+                    $query->where('mentorship_reviews.description', 'like', $term)
+                        ->orWhereHas('match.menteeProfile.user', fn ($q) => $q->where('firstname', 'like', $term)->orWhere('lastname', 'like', $term));
+                })
+            );
 
         ListingFilterRules::applyResolvedDateRange($query, $filters, 'mentorship_reviews.created_at');
 

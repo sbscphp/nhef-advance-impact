@@ -276,7 +276,7 @@ class InstitutionController extends Controller
                     trim($user->firstname.' '.$user->lastname),
                     $user->email,
                     (int) ($user->donation_count ?? 0),
-                    $user->department,
+                    $user->department?->name,
                     $user->is_active ? 'active' : 'inactive',
                     $user->last_active_at?->toIso8601String(),
                 ]);

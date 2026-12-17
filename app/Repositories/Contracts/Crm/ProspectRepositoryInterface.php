@@ -31,4 +31,9 @@ interface ProspectRepositoryInterface
      * @return Collection<string, Collection<int, Prospect>>
      */
     public function kanban(): Collection;
+
+    /**
+     * Archives every not-yet-archived prospect linked to this constituent.
+     */
+    public function archiveForUser(int $userId, string $reason): int;
 }

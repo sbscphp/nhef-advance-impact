@@ -3,6 +3,7 @@
 namespace App\Services\Networking;
 
 use App\Enums\AuditActionEnum;
+use App\Enums\ConstituentTypeEnum;
 use App\Enums\ModuleEnums;
 use App\Enums\NetworkingChannelTypeEnum;
 use App\Enums\NetworkingReactionEmojiEnum;
@@ -13,10 +14,14 @@ use App\Events\Networking\NetworkingTypingSignal;
 use App\Exceptions\ApiException;
 use App\Helpers\FileUploadHelper;
 use App\Helpers\GeneralHelper;
+use App\Http\Resources\Networking\NetworkingMemberSummaryResource;
 use App\Models\Admin;
+use App\Models\Institution;
 use App\Models\NetworkingChannel;
 use App\Models\NetworkingMessage;
 use App\Models\User;
+use App\Repositories\Contracts\Institution\InstitutionRepositoryInterface;
+use App\Repositories\Contracts\Mentorship\MentorshipMatchRepositoryInterface;
 use App\Repositories\Contracts\Networking\NetworkingChannelRepositoryInterface;
 use App\Repositories\Contracts\Networking\NetworkingMessageReactionRepositoryInterface;
 use App\Repositories\Contracts\Networking\NetworkingMessageRepositoryInterface;
@@ -32,6 +37,8 @@ class NetworkingService
         private readonly NetworkingMessageRepositoryInterface $messageRepository,
         private readonly NetworkingMessageReactionRepositoryInterface $reactionRepository,
         private readonly UserRepositoryInterface $userRepository,
+        private readonly InstitutionRepositoryInterface $institutionRepository,
+        private readonly MentorshipMatchRepositoryInterface $mentorshipMatchRepository,
     ) {}
 
     /**
@@ -55,7 +62,7 @@ class NetworkingService
     public function listBrowsableChannels(User $user, array $filters): LengthAwarePaginator
     {
         $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
-        $paginator = $this->channelRepository->paginateBrowsable($filters, $perPage);
+        $paginator = $this->channelRepository->paginateBrowsable($filters, $perPage, $this->viewerInstitutionId($user), (string) $user->constituent_type);
         $memberChannelIds = $this->channelRepository->memberChannelIdsForUser($user->id);
 
         foreach ($paginator->items() as $channel) {
@@ -68,7 +75,13 @@ class NetworkingService
     public function getChannel(User $user, string $uuid): NetworkingChannel
     {
         $channel = $this->findChannelOrFail($uuid);
-        $channel->setAttribute('viewer_is_member', $this->channelRepository->isMember($channel->id, $user->id));
+        $isMember = $this->channelRepository->isMember($channel->id, $user->id);
+
+        if (! $channel->isDirect() && ! $isMember && ! $this->isVisibleTo($channel, $user)) {
+            throw new ApiException('Channel not found.', 404);
+        }
+
+        $channel->setAttribute('viewer_is_member', $isMember);
 
         if ($channel->isDirect()) {
             $this->attachDirectChannelDisplayData($channel, $user->id);
@@ -122,6 +135,10 @@ class NetworkingService
             throw new ApiException('Direct conversations cannot be joined.', 422);
         }
 
+        if (! $this->isVisibleTo($channel, $user) && ! $this->channelRepository->isMember($channel->id, $user->id)) {
+            throw new ApiException('Channel not found.', 404);
+        }
+
         if ($channel->is_archived) {
             throw new ApiException('This channel has been archived.', 422);
         }
@@ -162,7 +179,7 @@ class NetworkingService
 
         $perPage = max(1, min((int) ($filters['per_page'] ?? 20), 100));
 
-        return $channel->members()->with('tertiaryInstitution')->paginate($perPage);
+        return $channel->members()->with(['tertiaryInstitution', 'department'])->paginate($perPage);
     }
 
     /**
@@ -272,13 +289,16 @@ class NetworkingService
     }
 
     /**
-     * Backs "Add New Community" / "Add New Forum": creates the channel and, if the caller
-     * carried members over from the "Search & Select Alumni" step, adds them in the same call.
+     * Backs "Add New Community" / "Add New Forum". No members are added here: the constituent
+     * decides who can see and join it.
      *
      * @param  array<string, mixed>  $validated
      */
     public function createChannelForAdmin(Admin $actor, array $validated, UploadedFile|string|null $avatar, Request $request): NetworkingChannel
     {
+        $institution = $this->currentInstitutionOrFail();
+        $constituentType = $this->constituentTypeFrom($validated['constituent_type'] ?? null);
+
         $avatarUrl = FileUploadHelper::smartSingleFileUpload($avatar, 'networking/avatars');
 
         $channel = $this->channelRepository->create([
@@ -287,23 +307,21 @@ class NetworkingService
             'description' => $validated['description'] ?? null,
             'avatar_url' => $avatarUrl,
             'created_by_admin_id' => $actor->id,
+            'institution_id' => $institution->id,
+            'constituent_type' => $constituentType,
         ]);
-
-        $addedUuids = [];
-        foreach ($validated['member_uuids'] ?? [] as $memberUuid) {
-            $member = $this->userRepository->findByUuid($memberUuid);
-            if ($member instanceof User) {
-                $this->channelRepository->addMember($channel, $member->id);
-                $addedUuids[] = $member->uuid;
-            }
-        }
 
         GeneralHelper::storeAuditLog(
             UserTypeEnum::ADMIN,
             AuditActionEnum::NETWORKING_CHANNEL_CREATED,
             $request,
             $actor->uuid,
-            ['channel_uuid' => $channel->uuid, 'type' => $channel->type, 'name' => $channel->name, 'member_uuids' => $addedUuids],
+            [
+                'channel_uuid' => $channel->uuid,
+                'type' => $channel->type,
+                'name' => $channel->name,
+                'constituent_type' => $constituentType ?? 'all',
+            ],
             $actor->displayName().' created a '.$channel->type.' channel: '.$channel->name.'.',
             NetworkingChannel::class,
             $channel->uuid,
@@ -315,7 +333,7 @@ class NetworkingService
     }
 
     /**
-     * Backs the "About" tab of Community/Forum Details: name, description, avatar only.
+     * Backs the "About" tab of Community/Forum Details: name, description, constituent, avatar.
      * Membership is managed separately via {@see addMembersForAdmin()}/{@see removeMemberForAdmin()}.
      *
      * @param  array<string, mixed>  $validated
@@ -335,6 +353,15 @@ class NetworkingService
             }
         }
 
+        if (array_key_exists('constituent_type', $validated) && $validated['constituent_type'] !== null) {
+            $constituentType = $this->constituentTypeFrom($validated['constituent_type']);
+
+            if ($constituentType !== $channel->constituent_type) {
+                $this->assertMembersInAudience($channel, $constituentType);
+                $updates['constituent_type'] = $constituentType;
+            }
+        }
+
         if ($avatar !== null) {
             $updates['avatar_url'] = FileUploadHelper::smartSingleFileUpload($avatar, 'networking/avatars');
         }
@@ -343,7 +370,8 @@ class NetworkingService
             return $channel;
         }
 
-        $channel = $this->channelRepository->update($channel, $updates);
+        $this->channelRepository->update($channel, $updates);
+        $channel = $this->findChannelOrFail($channel->uuid);
 
         GeneralHelper::storeAuditLog(
             UserTypeEnum::ADMIN,
@@ -375,18 +403,19 @@ class NetworkingService
             throw new ApiException('Direct conversations cannot have members added.', 422);
         }
 
+        $institution = $this->currentInstitutionOrFail();
+        $constituentType = $channel->constituent_type;
         $addedUuids = [];
         $alreadyMemberUuids = [];
-        foreach ($memberUuids as $memberUuid) {
-            $member = $this->userRepository->findByUuid($memberUuid);
-            if (! $member instanceof User) {
-                throw new ApiException("Alumni {$memberUuid} not found.", 404);
-            }
 
-            if ($this->channelRepository->addMember($channel, $member->id)) {
-                $addedUuids[] = $member->uuid;
+        $memberIds = $this->selectedMemberIds($memberUuids, $institution, $constituentType);
+        $uuidsById = $this->userRepository->findManyByUuids($memberUuids)->pluck('uuid', 'id');
+
+        foreach ($memberIds as $memberId) {
+            if ($this->channelRepository->addMember($channel, $memberId)) {
+                $addedUuids[] = $uuidsById[$memberId];
             } else {
-                $alreadyMemberUuids[] = $member->uuid;
+                $alreadyMemberUuids[] = $uuidsById[$memberId];
             }
         }
 
@@ -544,7 +573,18 @@ class NetworkingService
         $channel = $this->findChannelOrFail($uuid);
         $perPage = max(1, min((int) ($filters['per_page'] ?? 20), 100));
 
-        return $channel->members()->with('tertiaryInstitution')->paginate($perPage);
+        $search = trim((string) ($filters['search'] ?? ''));
+
+        return $channel->members()
+            ->with(['tertiaryInstitution', 'department'])
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->where('users.firstname', 'like', '%'.$search.'%')
+                ->orWhere('users.lastname', 'like', '%'.$search.'%')
+                ->orWhere('users.organisation_name', 'like', '%'.$search.'%')
+                ->orWhere('users.email', 'like', '%'.$search.'%')))
+            ->orderByRaw("COALESCE(NULLIF(users.lastname, ''), users.organisation_name) asc")
+            ->orderBy('users.firstname')
+            ->paginate($perPage);
     }
 
     /**
@@ -562,7 +602,7 @@ class NetworkingService
     }
 
     /**
-     * Backs the "Search & Select Alumni" step of Add New Community/Forum.
+     * Backs "+ Add People" on the Members tab of Community Details.
      *
      * @param  array<string, mixed>  $filters
      */
@@ -585,6 +625,166 @@ class NetworkingService
         $perPage = max(1, min((int) ($filters['per_page'] ?? 20), 100));
 
         return $this->userRepository->paginateAlumniSearch([...$filters, 'exclude_user_id' => $viewer->id], $perPage);
+    }
+
+    /**
+     * Backs the admin "View Member" screen: profile, about, skills, profile performance and the
+     * first few mentees/mentors (the "See all" links page through the rest).
+     */
+    public function getMemberProfileForAdmin(string $uuid): User
+    {
+        $member = $this->findMemberOrFail($uuid);
+        $member->loadMissing(['department', 'mentorProfile', 'menteeProfile']);
+
+        $member->setAttribute('performance', [
+            'communities_joined' => $this->channelRepository->countJoinedByUser($member->id),
+            'contribution_likes' => $this->reactionRepository->countReceivedInBrowsableChannels($member->id),
+            'community_comments' => $this->messageRepository->countSentInBrowsableChannels($member->id),
+        ]);
+
+        $previewSize = 3;
+        $mentees = $this->mentorshipMatchRepository->paginateMenteesOfUser($member->id, $previewSize);
+        $mentors = $this->mentorshipMatchRepository->paginateMentorsOfUser($member->id, $previewSize);
+
+        $member->setAttribute('mentees', [
+            'total' => $mentees->total(),
+            'items' => $mentees->getCollection()->map(fn ($match) => (new NetworkingMemberSummaryResource($match, 'mentee'))->resolve())->all(),
+        ]);
+        $member->setAttribute('mentors', [
+            'total' => $mentors->total(),
+            'items' => $mentors->getCollection()->map(fn ($match) => (new NetworkingMemberSummaryResource($match, 'mentor'))->resolve())->all(),
+        ]);
+
+        return $member;
+    }
+
+    /**
+     * "See all" on the Mentees / Mentors cards of View Member.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function paginateMemberMentorshipsForAdmin(string $uuid, string $side, array $filters): LengthAwarePaginator
+    {
+        $member = $this->findMemberOrFail($uuid);
+        $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
+
+        return $side === 'mentee'
+            ? $this->mentorshipMatchRepository->paginateMenteesOfUser($member->id, $perPage)
+            : $this->mentorshipMatchRepository->paginateMentorsOfUser($member->id, $perPage);
+    }
+
+    private function findMemberOrFail(string $uuid): User
+    {
+        $member = $this->userRepository->findByUuid($uuid);
+
+        if (! $member instanceof User) {
+            throw new ApiException('Member not found.', 404);
+        }
+
+        return $member;
+    }
+
+    /**
+     * Options for the "Constituent" dropdown: who can see and join the community.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    public function constituentOptions(): array
+    {
+        return [
+            ['value' => 'all', 'label' => 'All Constituents'],
+            ...array_map(fn (ConstituentTypeEnum $type) => ['value' => $type->value, 'label' => $type->label()], ConstituentTypeEnum::cases()),
+        ];
+    }
+
+    /** Communities are managed by institution admins only; their institution owns every community they create. */
+    private function currentInstitutionOrFail(): Institution
+    {
+        $institution = Institution::current();
+
+        if (! $institution instanceof Institution) {
+            throw new ApiException('Only institution admins can manage communities.', 403);
+        }
+
+        return $institution;
+    }
+
+    /** Null means "All Constituents". */
+    private function constituentTypeFrom(?string $value): ?string
+    {
+        return $value === null || $value === 'all' ? null : ConstituentTypeEnum::from($value)->value;
+    }
+
+    /**
+     * Communities from the viewer's own institution (plus legacy platform-wide ones) whose
+     * constituent is the viewer's own type or "All Constituents".
+     */
+    private function isVisibleTo(NetworkingChannel $channel, User $viewer): bool
+    {
+        $institutionOk = $channel->institution_id === null || $channel->institution_id === $this->viewerInstitutionId($viewer);
+        $typeOk = $channel->constituent_type === null || $channel->constituent_type === $viewer->constituent_type;
+
+        return $institutionOk && $typeOk;
+    }
+
+    private function viewerInstitutionId(User $viewer): ?int
+    {
+        if ($viewer->tertiary_institution_id === null) {
+            return null;
+        }
+
+        return $this->institutionRepository
+            ->institutionIdsByTertiaryInstitutionIds([$viewer->tertiary_institution_id])[$viewer->tertiary_institution_id]
+            ?? null;
+    }
+
+    /** Changing a community's constituent must not leave members who could no longer see it. */
+    private function assertMembersInAudience(NetworkingChannel $channel, ?string $constituentType): void
+    {
+        $memberIds = $channel->members()->pluck('users.id')->all();
+
+        if ($memberIds === [] || $constituentType === null) {
+            return;
+        }
+
+        $inAudience = $this->userRepository->audienceIds($memberIds, null, $constituentType);
+        $outside = count($memberIds) - count($inAudience);
+
+        if ($outside > 0) {
+            throw new ApiException($outside.' current member(s) are not '.ConstituentTypeEnum::from($constituentType)->label().'. Remove them before changing the constituent.', 422);
+        }
+    }
+
+    /**
+     * Rejects people outside the community's constituent instead of silently dropping them.
+     *
+     * @param  list<string>  $memberUuids
+     * @return list<int>
+     */
+    private function selectedMemberIds(array $memberUuids, Institution $institution, ?string $constituentType): array
+    {
+        $memberUuids = array_values(array_unique($memberUuids));
+
+        if ($memberUuids === []) {
+            return [];
+        }
+
+        $found = $this->userRepository->findManyByUuids($memberUuids);
+        $inAudience = $institution->tertiary_institution_id === null
+            ? []
+            : $this->userRepository->audienceIds($found->pluck('id')->all(), $institution->tertiary_institution_id, $constituentType);
+        $valid = $found->whereIn('id', $inAudience);
+
+        $invalid = array_values(array_diff($memberUuids, $valid->pluck('uuid')->all()));
+
+        if ($invalid !== []) {
+            throw new ApiException(
+                'Some selected people are not in the chosen constituent: '.implode(', ', $invalid).'.',
+                422,
+            );
+        }
+
+        return $valid->pluck('id')->values()->all();
     }
 
     private function findChannelOrFail(string $uuid): NetworkingChannel

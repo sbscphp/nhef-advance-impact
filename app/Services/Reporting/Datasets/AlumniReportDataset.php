@@ -64,7 +64,7 @@ class AlumniReportDataset implements ReportDatasetInterface
                     ->limit(1),
                 'has_donated',
             )
-            ->with('tertiaryInstitution')
+            ->with(['tertiaryInstitution', 'department'])
             ->when($start !== null, fn ($query) => $query->where('created_at', '>=', $start))
             ->when($end !== null, fn ($query) => $query->where('created_at', '<=', $end))
             ->when(filled($search), function ($query) use ($search): void {
@@ -86,7 +86,7 @@ class AlumniReportDataset implements ReportDatasetInterface
             'full_name' => $record->displayName(),
             'email' => $record->email,
             'phone_number' => $record->phone_number,
-            'department' => $record->department,
+            'department' => $record->department?->name,
             'matric_no' => $record->matric_no,
             'year_of_graduation' => $record->year_of_graduation,
             'degree_earned' => $record->degree_earned,
@@ -118,7 +118,6 @@ class AlumniReportDataset implements ReportDatasetInterface
         return [
             ['key' => 'year_of_graduation', 'label' => 'Year of Graduation', 'type' => 'number'],
             ['key' => 'degree_earned', 'label' => 'Degree Earned', 'type' => 'string'],
-            ['key' => 'department', 'label' => 'Department', 'type' => 'string'],
             ['key' => 'status', 'label' => 'Status', 'type' => 'string'],
             ['key' => 'alumni_type', 'label' => 'Constituent Type', 'type' => 'string'],
         ];
@@ -126,10 +125,13 @@ class AlumniReportDataset implements ReportDatasetInterface
 
     public function groupableColumn(string $key): string
     {
+        // 'department' (like 'tertiary_institution') is deliberately not groupable here: this
+        // engine does a plain single-column GROUP BY with the raw column value as the label, and
+        // department is now a relation (department_id), not a plain string column - grouping by
+        // the id would show raw numbers instead of names. See mapRow() for the plain export field.
         return $this->resolveGroupableColumn([
             'year_of_graduation' => 'year_of_graduation',
             'degree_earned' => 'degree_earned',
-            'department' => 'department',
             'status' => 'status',
             'alumni_type' => 'constituent_type',
         ], $key);

@@ -26,6 +26,7 @@ class Event extends Model
         return [
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
+            'registration_starts_at' => 'datetime',
             'registration_ends_at' => 'datetime',
             'waitlist_enabled' => 'boolean',
         ];
@@ -61,12 +62,30 @@ class Event extends Model
                 ->where('starts_at', '>', $now),
             'ongoing' => $query->where('status', EventStatusEnum::PUBLISHED->value)
                 ->where('starts_at', '<=', $now)
-                ->where(fn (Builder $q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', $now)),
+                ->where('ends_at', '>=', $now),
             'completed' => $query->where('status', EventStatusEnum::PUBLISHED->value)
-                ->whereNotNull('ends_at')
                 ->where('ends_at', '<', $now),
             default => $query->where('status', $displayStatus),
         };
+    }
+
+    /**
+     * Puts events still open for registration first (same checks as
+     * {@see self::isRegistrationOpen()}, minus the status check already guaranteed by the
+     * `published()` scope applied upstream), so a donor sees what they can still register for
+     * before anything closed/completed. Must run in the query, not after fetching - this
+     * backs a paginated listing, so sorting in PHP after the fact would break page boundaries.
+     */
+    public function scopeOrderByRegistrationOpenFirst(Builder $query): Builder
+    {
+        $now = now();
+
+        return $query->orderByRaw(
+            '(CASE WHEN (registration_starts_at IS NULL OR registration_starts_at <= ?)'
+            .' AND (registration_ends_at IS NULL OR registration_ends_at >= ?)'
+            .' AND ends_at >= ? THEN 0 ELSE 1 END) ASC',
+            [$now, $now, $now]
+        );
     }
 
     /**
@@ -95,11 +114,15 @@ class Event extends Model
             return false;
         }
 
+        if ($this->registration_starts_at !== null && $this->registration_starts_at->isFuture()) {
+            return false;
+        }
+
         if ($this->registration_ends_at !== null && $this->registration_ends_at->isPast()) {
             return false;
         }
 
-        return $this->ends_at === null || ! $this->ends_at->isPast();
+        return ! $this->ends_at->isPast();
     }
 
     /**
@@ -113,7 +136,7 @@ class Event extends Model
             return 'upcoming';
         }
 
-        if ($this->ends_at !== null && $this->ends_at->isPast()) {
+        if ($this->ends_at->isPast()) {
             return 'ended';
         }
 

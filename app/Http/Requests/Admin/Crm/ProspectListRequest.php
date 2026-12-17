@@ -24,6 +24,7 @@ class ProspectListRequest extends ApiFormRequest
             [
                 'filters.stage' => ['sometimes', 'nullable', Rule::in(ProspectPipelineStageEnum::values())],
                 'filters.assigned_admin_id' => ['sometimes', 'nullable', 'uuid'],
+                'filters.archived' => ['sometimes', 'nullable', Rule::in(['true', 'false', '1', '0', 1, 0, true, false])],
             ]
         );
     }

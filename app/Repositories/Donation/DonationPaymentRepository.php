@@ -337,6 +337,46 @@ class DonationPaymentRepository implements DonationPaymentRepositoryInterface
             ->sum('amount');
     }
 
+    /**
+     * Registered donors whose own institution doesn't match the campaign's owner, giving to
+     * campaigns owned by `$institutionId` (null institution = unscoped, platform-wide). Resolves
+     * each donor's institution the same way {@see \App\Services\Fundraising\CampaignService::institutionIdFor()}
+     * does (via `institutions.tertiary_institution_id`), just done as a join instead of per-row.
+     * Same root cause as {@see self::sumSuccessfulForAdmin()}'s donor-scope vs the campaign's own
+     * campaign-owner-scope - this isolates the "wrong donor" sub-case of that mismatch (a guest
+     * giving cross-institution is the other sub-case, but has no `user_id` to resolve here at all).
+     */
+    public function sumSuccessfulOtherInstitutionDonorForCampaignOwner(?string $from, ?string $to, ?int $institutionId, ?string $campaignType = null): string
+    {
+        return (string) DonationPayment::withoutGlobalScopes()
+            ->where('donation_payments.status', PaymentStatusEnum::SUCCESSFUL->value)
+            ->where('donation_payments.currency', 'NGN')
+            ->whereNotNull('donation_payments.user_id')
+            ->join('donations', 'donations.id', '=', 'donation_payments.donation_id')
+            ->join('users', 'users.id', '=', 'donation_payments.user_id')
+            ->leftJoin('institutions', 'institutions.tertiary_institution_id', '=', 'users.tertiary_institution_id')
+            ->when($institutionId !== null, fn ($query) => $query->whereExists(function ($sub) use ($institutionId): void {
+                $sub->selectRaw('1')
+                    ->from('campaign_institutions')
+                    ->whereColumn('campaign_institutions.campaign_id', 'donations.campaign_id')
+                    ->where('campaign_institutions.institution_id', $institutionId);
+            }))
+            // The donor's own institution must NOT be one of the campaign's real co-owners - a
+            // standard campaign has exactly one, but a shared NGD campaign has many, and a donor
+            // from any one of THOSE is legitimate, not a leak, even though they differ from
+            // $institutionId above.
+            ->where(fn ($query) => $query->whereNull('institutions.id')->orWhereNotExists(function ($sub): void {
+                $sub->selectRaw('1')
+                    ->from('campaign_institutions as donor_institution_match')
+                    ->whereColumn('donor_institution_match.campaign_id', 'donations.campaign_id')
+                    ->whereColumn('donor_institution_match.institution_id', 'institutions.id');
+            }))
+            ->when($campaignType !== null, fn ($query) => $this->ofCampaignType($query, $campaignType))
+            ->when($from !== null, fn ($query) => $query->whereDate('donation_payments.paid_at', '>=', $from))
+            ->when($to !== null, fn ($query) => $query->whereDate('donation_payments.paid_at', '<=', $to))
+            ->sum('donation_payments.amount');
+    }
+
     public function countSuccessfulForAdmin(?string $from, ?string $to): int
     {
         return (int) DonationPayment::query()

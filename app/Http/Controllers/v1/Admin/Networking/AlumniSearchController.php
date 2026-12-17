@@ -9,7 +9,7 @@ use App\Http\Resources\Networking\NetworkingChannelMemberResource;
 use App\Responser\JsonResponser;
 use App\Services\Networking\NetworkingService;
 
-/** Backs the "Search & Select Alumni" step of Add New Community/Forum. */
+/** Backs "+ Add People" on the Members tab of Community Details. */
 class AlumniSearchController extends Controller
 {
     public function __construct(private readonly NetworkingService $networkingService) {}

@@ -9,13 +9,13 @@ use App\Http\Requests\Admin\ConstituentManagement\ConferConstituencyTypeRequest;
 use App\Http\Requests\Admin\ConstituentManagement\ConstituentDonationListRequest;
 use App\Http\Requests\Admin\ConstituentManagement\ConstituentEventListRequest;
 use App\Http\Requests\Admin\ConstituentManagement\ConstituentListRequest;
+use App\Http\Requests\Admin\ConstituentManagement\ConstituentOverviewRequest;
 use App\Http\Requests\Admin\ConstituentManagement\ConstituentPaymentListRequest;
 use App\Http\Requests\Admin\ConstituentManagement\ConstituentPaymentOverviewRequest;
 use App\Http\Requests\Admin\ConstituentManagement\ConstituentPledgeListRequest;
 use App\Http\Requests\Admin\ConstituentManagement\InviteConstituentRequest;
 use App\Http\Requests\Admin\ConstituentManagement\SendPledgeReminderRequest;
 use App\Http\Requests\Admin\ConstituentManagement\UpdateConstituentRequest;
-use App\Http\Requests\Admin\DateRangeStatsRequest;
 use App\Http\Requests\Concerns\ListingFilterRules;
 use App\Http\Resources\Admin\ConstituentManagement\ConstituentAdminResource;
 use App\Http\Resources\Admin\ConstituentManagement\ConstituentDetailResource;
@@ -135,18 +135,19 @@ class ConstituentController extends Controller
             $user->displayName(),
             $user->email,
             $user->tertiaryInstitution?->name ?? '',
-            $user->department ?? '',
+            $user->department?->name ?? '',
             $user->year_of_graduation !== null ? (string) $user->year_of_graduation : '',
             $user->status,
             $user->created_at?->toIso8601String() ?? '',
         ];
     }
 
-    public function overview(DateRangeStatsRequest $request)
+    public function overview(ConstituentOverviewRequest $request)
     {
         try {
-            $window = ListingFilterRules::resolveDateWindow($request->validated());
-            $overview = $this->constituentService->overview($window['start'], $window['end']);
+            $validated = $request->validated();
+            $window = ListingFilterRules::resolveDateWindow($validated);
+            $overview = $this->constituentService->overview($window['start'], $window['end'], (array) ($validated['filters']['constituent_type'] ?? []));
 
             return JsonResponser::send(false, 'Constituent overview retrieved.', $overview);
         } catch (\Throwable $th) {

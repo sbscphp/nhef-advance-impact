@@ -15,6 +15,7 @@ use App\Models\MentorProfile;
 use App\Models\MentorshipMatch;
 use App\Models\MentorshipReview;
 use App\Models\User;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -129,6 +130,13 @@ class MentorshipSeeder extends Seeder
             unset($alumniFields['university']);
             $alumniFields['tertiary_institution_id'] = app(TertiaryInstitutionRepositoryInterface::class)
                 ->findOrCreateByName($university)->id;
+        }
+
+        if (array_key_exists('department', $alumniFields)) {
+            $department = $alumniFields['department'];
+            unset($alumniFields['department']);
+            $alumniFields['department_id'] = app(DepartmentRepositoryInterface::class)
+                ->findOrCreateByName($department)->id;
         }
 
         $user = User::firstOrCreate(

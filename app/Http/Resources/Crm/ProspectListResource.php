@@ -26,6 +26,7 @@ class ProspectListResource extends JsonResource
                 'uuid' => $this->assignedAdmin->uuid,
                 'name' => $this->assignedAdmin->displayName(),
             ]),
+            'archived' => $this->isArchived(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

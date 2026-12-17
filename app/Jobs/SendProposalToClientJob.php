@@ -46,6 +46,20 @@ class SendProposalToClientJob implements ShouldQueue
             return;
         }
 
+        // Queued before the constituent was deleted: never email a deleted account.
+        if ($proposal->prospect?->isArchived()) {
+            foreach ($outstanding as $recipient) {
+                $recipient->forceFill([
+                    'status' => ProposalRecipientStatusEnum::FAILED->value,
+                    'last_error' => 'Not sent: the constituent\'s account was deleted.',
+                ])->save();
+            }
+            $proposal->forceFill(['status' => ProposalStatusEnum::FAILED->value])->save();
+            Log::info('Proposal send skipped: prospect is archived.', ['proposal_uuid' => $proposal->uuid]);
+
+            return;
+        }
+
         $theme = $themeResolver->resolveForMail();
         $pdfBytes = $proposalService->buildPdfBytes($proposal);
         $pdfFilename = Str::slug($proposal->title).'.pdf';

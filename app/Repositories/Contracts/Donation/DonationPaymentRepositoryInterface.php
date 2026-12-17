@@ -103,6 +103,14 @@ interface DonationPaymentRepositoryInterface
     public function sumSuccessfulForAdmin(?string $from, ?string $to, ?string $campaignType = null): string;
 
     /**
+     * Registered donors whose own institution differs from the campaign's owner, giving to
+     * campaigns owned by `$institutionId` (null institution = unscoped, platform-wide) - the
+     * "wrong donor" sub-case of why {@see self::sumSuccessfulForAdmin()}'s donor-scoped total
+     * doesn't match the sum of the institution's own campaigns' `raised_amount`.
+     */
+    public function sumSuccessfulOtherInstitutionDonorForCampaignOwner(?string $from, ?string $to, ?int $institutionId, ?string $campaignType = null): string;
+
+    /**
      * Count of successful NGN payments, optionally date-scoped; feeds the dashboard's average
      * donation figure alongside {@see self::sumSuccessfulForAdmin()}.
      */

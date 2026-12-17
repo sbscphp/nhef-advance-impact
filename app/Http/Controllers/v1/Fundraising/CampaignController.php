@@ -39,6 +39,7 @@ class CampaignController extends Controller
     {
         try {
             $campaign = $this->campaignService->findActiveByUuid($uuid);
+            $this->campaignService->attachInstitutionNames([$campaign]);
 
             return JsonResponser::send(false, 'Campaign retrieved.', CampaignResource::make($campaign), 200);
         } catch (\Throwable $th) {

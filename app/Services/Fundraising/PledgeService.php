@@ -3,7 +3,10 @@
 namespace App\Services\Fundraising;
 
 use App\Enums\AuditActionEnum;
+use App\Enums\CampaignTypeEnum;
+use App\Enums\eRole;
 use App\Enums\ModuleEnums;
+use App\Enums\PaymentMethodEnum;
 use App\Enums\PaymentStatusEnum;
 use App\Enums\PledgeFrequencyEnum;
 use App\Enums\PledgeInstallmentStatusEnum;
@@ -12,13 +15,17 @@ use App\Enums\UserTypeEnum;
 use App\Exceptions\ApiException;
 use App\Helpers\GeneralHelper;
 use App\Mail\PaymentReceiptMail;
+use App\Mail\PledgeAcknowledgementMail;
 use App\Models\Campaign;
 use App\Models\Pledge;
 use App\Models\PledgeInstallment;
 use App\Models\PledgePayment;
 use App\Models\User;
 use App\Notifications\GenericDatabaseNotification;
+use App\Repositories\Contracts\Admin\AdminRepositoryInterface;
 use App\Repositories\Contracts\Campaign\CampaignRepositoryInterface;
+use App\Repositories\Contracts\CampaignInstitution\CampaignInstitutionRepositoryInterface;
+use App\Repositories\Contracts\Institution\InstitutionRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeInstallmentRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgePaymentRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeRepositoryInterface;
@@ -34,6 +41,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class PledgeService
@@ -47,6 +55,9 @@ class PledgeService
         private readonly NotificationDispatchService $notificationDispatchService,
         private readonly PaymentMethodService $paymentMethodService,
         private readonly CustomFieldValueService $customFieldValueService,
+        private readonly AdminRepositoryInterface $adminRepository,
+        private readonly CampaignInstitutionRepositoryInterface $campaignInstitutionRepository,
+        private readonly InstitutionRepositoryInterface $institutionRepository,
     ) {}
 
     /**
@@ -66,6 +77,8 @@ class PledgeService
         if (! $campaign->isOpenForDonations()) {
             throw new ApiException('This campaign is not currently accepting donations.', 422);
         }
+
+        $this->assertDonorMayGiveToCampaign($user, $campaign);
 
         $frequency = PledgeFrequencyEnum::from($validated['frequency']);
 
@@ -144,6 +157,9 @@ class PledgeService
                 201,
             );
 
+            $this->notifyPledgeCreated($pledge, $campaign, $frequency, $schedule);
+            $this->notifyInstitutionOfPledge($pledge, $campaign, $frequency, $schedule);
+
             return [
                 'pledge' => $this->pledgeRepository->loadFresh($pledge, ['user', 'campaign', 'installments', 'payments']),
                 'authorization_url' => $initialization['authorization_url'],
@@ -211,9 +227,10 @@ class PledgeService
             throw new ApiException('Payment not found.', 404);
         }
 
-        // Already settled by the other entry point (webhook vs frontend verify); nothing to do.
+        // Already settled by the other entry point (webhook vs frontend verify); nothing to do,
+        // and no new email was sent by this call - that happened whenever it first settled.
         if ($payment->status === PaymentStatusEnum::SUCCESSFUL->value) {
-            return ['payment' => $payment, 'pledge' => $payment->pledge];
+            return ['payment' => $payment, 'pledge' => $payment->pledge, 'email_notice' => null];
         }
 
         $result = $this->paymentGatewayService->verify($reference, $payment->gateway, $payment->gateway_transaction_id);
@@ -228,7 +245,7 @@ class PledgeService
             }
 
             if ($payment->status === PaymentStatusEnum::SUCCESSFUL->value) {
-                return ['payment' => $payment, 'pledge' => $payment->pledge];
+                return ['payment' => $payment, 'pledge' => $payment->pledge, 'email_notice' => null];
             }
 
             return $result['status'] !== 'successful'
@@ -257,7 +274,7 @@ class PledgeService
             200,
         );
 
-        return ['payment' => $payment, 'pledge' => $payment->pledge];
+        return ['payment' => $payment, 'pledge' => $payment->pledge, 'email_notice' => null];
     }
 
     /**
@@ -267,6 +284,7 @@ class PledgeService
     {
         return DB::transaction(function () use ($payment, $result, $reference, $request): array {
             $payment = $this->paymentRepository->markSuccessful($payment, [
+                'method' => PaymentMethodEnum::fromGatewayChannel($result['channel'] ?? null)?->value,
                 'paid_at' => now(),
                 'card_last_four' => $result['card_last_four'],
                 'meta' => array_filter([
@@ -331,11 +349,13 @@ class PledgeService
                 );
             }
 
-            $this->notifyPaymentSucceeded($pledge, $campaign, $reference);
+            $emailNotice = $this->notifyPaymentSucceeded($pledge, $campaign, $payment, $reference);
+            $this->notifyInstitutionOfPledgePayment($pledge, $campaign, $payment);
 
             return [
                 'payment' => $payment,
                 'pledge' => $this->pledgeRepository->loadFresh($pledge, ['user', 'campaign', 'installments']),
+                'email_notice' => $emailNotice,
             ];
         });
     }
@@ -451,14 +471,27 @@ class PledgeService
     /**
      * Guests have no account to hold an in-app notification, so they get a direct email
      * receipt instead of {@see GenericDatabaseNotification} (which requires a Notifiable model).
+     *
+     * @return string a human-readable note on which email was sent, for the verify response.
      */
-    private function notifyPaymentSucceeded(Pledge $pledge, Campaign $campaign, string $reference): void
+    private function notifyPaymentSucceeded(Pledge $pledge, Campaign $campaign, PledgePayment $payment, string $reference): string
     {
-        if ($pledge->isGuest()) {
-            $this->sendGuestReceipt($pledge, $campaign, $reference);
+        $receiptUrl = URL::signedRoute('pledge-receipts.download', ['uuid' => $payment->uuid]);
 
-            return;
+        if ($pledge->isGuest()) {
+            $this->sendGuestReceipt($pledge, $campaign, $payment, $reference, $receiptUrl);
+
+            return 'A payment receipt email has been sent to '.$pledge->guest_email.'.';
         }
+
+        $detailsRows = array_filter([
+            ['label' => 'Donor Name', 'value' => $pledge->donorName()],
+            ['label' => 'Campaign', 'value' => $campaign->title],
+            ['label' => 'Amount', 'value' => Money::format($payment->amount, $payment->currency)],
+            $payment->method !== null ? ['label' => 'Payment Method', 'value' => PaymentMethodEnum::from($payment->method)->label()] : null,
+            ['label' => 'Payment Date', 'value' => ($payment->paid_at ?? now())->toFormattedDateString()],
+            ['label' => 'Receipt No.', 'value' => $reference],
+        ]);
 
         $notification = new GenericDatabaseNotification(
             module: ModuleEnums::fundraising->value,
@@ -466,14 +499,222 @@ class PledgeService
             title: 'Payment received',
             message: 'Thank you! Your payment of '.$pledge->currency.' '.number_format((float) $pledge->amount_paid, 2).' towards "'.$campaign->title.'" was received.',
             meta: ['pledge_uuid' => $pledge->uuid, 'campaign_uuid' => $campaign->uuid],
+            actionUrl: $receiptUrl,
+            actionText: 'Download Receipt',
             sendMail: true,
             mailSubject: 'Payment received - '.$campaign->title,
+            detailsRows: $detailsRows,
         );
 
-        $this->notificationDispatchService->notifyUsersByUuids([$pledge->user->uuid], $notification);
+        try {
+            $this->notificationDispatchService->notifyUsersByUuids([$pledge->user->uuid], $notification);
+        } catch (\Throwable $th) {
+            // A mail failure here must not roll back the payment-settlement transaction it runs
+            // inside - matches DonationService::notifyPaymentSucceeded()'s same guard.
+            Log::warning('Pledge payment-succeeded notification failed.', [
+                'pledge_uuid' => $pledge->uuid,
+                'error' => $th->getMessage(),
+            ]);
+        }
+
+        return 'A payment confirmation email has been sent to your registered email address.';
     }
 
-    private function sendGuestReceipt(Pledge $pledge, Campaign $campaign, string $reference): void
+    /**
+     * Notifies only the "Institution Admin" role. For NGD campaigns (which span many
+     * institutions), uses the pledger's own institution, not every participant - matches
+     * DonationService::notifyInstitutionOfDonation()'s same reasoning.
+     */
+    private function notifyInstitutionOfPledgePayment(Pledge $pledge, Campaign $campaign, PledgePayment $payment): void
+    {
+        $institutionId = $this->resolvePledgeInstitutionId($pledge, $campaign);
+
+        if ($institutionId === null) {
+            return;
+        }
+
+        $adminUuids = $this->adminRepository->uuidsForInstitutionsWithRole([$institutionId], eRole::INSTITUTION_ADMIN->value);
+
+        try {
+            $this->notificationDispatchService->notifyAdminsByUuids($adminUuids, new GenericDatabaseNotification(
+                module: ModuleEnums::fundraising->value,
+                event: 'pledge_payment_received',
+                title: 'New pledge payment received',
+                message: $pledge->donorName().' paid '.Money::format($payment->amount, $payment->currency).' towards their pledge for "'.$campaign->title.'".',
+                meta: ['pledge_uuid' => $pledge->uuid, 'campaign_uuid' => $campaign->uuid],
+                sendMail: true,
+                mailSubject: 'New pledge payment received - '.$campaign->title,
+            ));
+        } catch (\Throwable $th) {
+            // Same reasoning as notifyPaymentSucceeded(): isolate mail failures from the transaction.
+            Log::warning('Institution pledge-payment-received notification failed.', [
+                'pledge_uuid' => $pledge->uuid,
+                'institution_id' => $institutionId,
+                'error' => $th->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Acknowledges the pledge itself, before any money moves; payment receipts follow separately.
+     *
+     * @param  list<array{sequence: int, amount: string, due_date: string}>  $schedule
+     */
+    private function notifyPledgeCreated(Pledge $pledge, Campaign $campaign, PledgeFrequencyEnum $frequency, array $schedule): void
+    {
+        $title = 'Pledge received';
+        $subject = 'Pledge received - '.$campaign->title;
+        $message = 'Thank you, '.$pledge->donorName().'! We have received your pledge of '
+            .Money::format($pledge->total_amount, $pledge->currency).' towards "'.$campaign->title.'". '
+            .'This confirms your pledge and is not a payment receipt; you will get a receipt each time a payment is made.';
+        $detailsRows = $this->pledgeDetailsRows($pledge, $campaign, $frequency, $schedule);
+
+        try {
+            if ($pledge->isGuest()) {
+                Mail::to($pledge->guest_email)->send(new PledgeAcknowledgementMail(
+                    app(ThemeResolver::class)->resolveForMail(),
+                    $subject,
+                    $title,
+                    $message,
+                    $detailsRows,
+                ));
+
+                return;
+            }
+
+            $this->notificationDispatchService->notifyUsersByUuids([$pledge->user->uuid], new GenericDatabaseNotification(
+                module: ModuleEnums::fundraising->value,
+                event: 'pledge_created',
+                title: $title,
+                message: $message,
+                meta: ['pledge_uuid' => $pledge->uuid, 'campaign_uuid' => $campaign->uuid],
+                sendMail: true,
+                mailSubject: $subject,
+                detailsRows: $detailsRows,
+            ));
+        } catch (\Throwable $th) {
+            // Must not roll back the pledge-creation transaction this runs inside.
+            Log::warning('Pledge acknowledgement notification failed.', [
+                'pledge_uuid' => $pledge->uuid,
+                'error' => $th->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * @param  list<array{sequence: int, amount: string, due_date: string}>  $schedule
+     */
+    private function notifyInstitutionOfPledge(Pledge $pledge, Campaign $campaign, PledgeFrequencyEnum $frequency, array $schedule): void
+    {
+        $institutionId = $this->resolvePledgeInstitutionId($pledge, $campaign);
+
+        if ($institutionId === null) {
+            return;
+        }
+
+        $adminUuids = $this->adminRepository->uuidsForInstitutionsWithRole([$institutionId], eRole::INSTITUTION_ADMIN->value);
+
+        try {
+            $this->notificationDispatchService->notifyAdminsByUuids($adminUuids, new GenericDatabaseNotification(
+                module: ModuleEnums::fundraising->value,
+                event: 'pledge_received',
+                title: 'New pledge received',
+                message: $pledge->donorName().' pledged '.Money::format($pledge->total_amount, $pledge->currency)
+                    .' ('.strtolower($frequency->label()).') towards "'.$campaign->title.'". No payment has been made yet.',
+                meta: ['pledge_uuid' => $pledge->uuid, 'campaign_uuid' => $campaign->uuid],
+                sendMail: true,
+                mailSubject: 'New pledge received - '.$campaign->title,
+                detailsRows: $this->pledgeDetailsRows($pledge, $campaign, $frequency, $schedule),
+            ));
+        } catch (\Throwable $th) {
+            Log::warning('Institution pledge-received notification failed.', [
+                'pledge_uuid' => $pledge->uuid,
+                'institution_id' => $institutionId,
+                'error' => $th->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * @param  list<array{sequence: int, amount: string, due_date: string}>  $schedule
+     * @return list<array{label: string, value: string}>
+     */
+    private function pledgeDetailsRows(Pledge $pledge, Campaign $campaign, PledgeFrequencyEnum $frequency, array $schedule): array
+    {
+        $currency = $pledge->currency;
+        $first = $schedule[0];
+        $firstDue = Carbon::parse($first['due_date'])->toFormattedDateString();
+        $paymentCount = count($schedule);
+
+        return array_values(array_filter([
+            ['label' => 'Donor Name', 'value' => $pledge->donorName()],
+            ['label' => 'Donor Email', 'value' => $pledge->donorEmail()],
+            ['label' => 'Campaign', 'value' => $campaign->title],
+            ['label' => 'Pledge Amount', 'value' => Money::format($pledge->total_amount, $currency)],
+            ['label' => 'Frequency', 'value' => $frequency->label()],
+            $frequency->isRecurring()
+                ? ['label' => 'Payment Plan', 'value' => $paymentCount.' '.strtolower($frequency->label()).' payment'.($paymentCount === 1 ? '' : 's').' of '.Money::format($first['amount'], $currency)]
+                : null,
+            $frequency->isRecurring() ? ['label' => 'Start Date', 'value' => $pledge->start_date?->toFormattedDateString()] : null,
+            $frequency->isRecurring() ? ['label' => 'End Date', 'value' => $pledge->end_date?->toFormattedDateString()] : null,
+            $frequency->isRecurring()
+                ? ['label' => 'First Payment Due', 'value' => $firstDue.' ('.Money::format($first['amount'], $currency).')']
+                : ['label' => 'Expected Payment Date', 'value' => $firstDue],
+            ['label' => 'Status', 'value' => 'Awaiting first payment'],
+            ['label' => 'Anonymous Pledge', 'value' => $pledge->is_anonymous ? 'Yes' : 'No'],
+            ['label' => 'Pledge Date', 'value' => ($pledge->created_at ?? now())->toFormattedDateString()],
+        ], fn ($row) => $row !== null && filled($row['value'])));
+    }
+
+    private function resolvePledgeInstitutionId(Pledge $pledge, Campaign $campaign): ?int
+    {
+        if ($campaign->type === CampaignTypeEnum::STANDARD->value) {
+            return $this->campaignInstitutionRepository->allForCampaign($campaign->id)->first()?->institution_id;
+        }
+
+        return $pledge->user !== null ? $this->institutionIdFor($pledge->user) : null;
+    }
+
+    /**
+     * A logged-in pledger may only pledge to a campaign run by their own institution, or to a
+     * platform-wide campaign (no `campaign_institutions` rows at all - never unpledgeable).
+     * Guests are unrestricted, same as the public browse listing (see
+     * project_donor_institution_scoping_fix memory): no institution to check against. Matches
+     * DonationService::assertDonorMayGiveToCampaign()'s exact rule.
+     */
+    private function assertDonorMayGiveToCampaign(?User $user, Campaign $campaign): void
+    {
+        if ($user === null) {
+            return;
+        }
+
+        $campaignInstitutionIds = $this->campaignInstitutionRepository->allForCampaign($campaign->id)
+            ->pluck('institution_id')->all();
+
+        if ($campaignInstitutionIds === []) {
+            return;
+        }
+
+        $donorInstitutionId = $this->institutionIdFor($user);
+
+        if ($donorInstitutionId === null || ! in_array($donorInstitutionId, $campaignInstitutionIds, true)) {
+            throw new ApiException('This campaign is not available to your institution.', 403);
+        }
+    }
+
+    /** Resolves a pledger's own onboarded Institution.id from their tertiary_institution_id, same pattern as CampaignService::institutionIdFor(). */
+    private function institutionIdFor(User $user): ?int
+    {
+        if ($user->tertiary_institution_id === null) {
+            return null;
+        }
+
+        return $this->institutionRepository
+            ->institutionIdsByTertiaryInstitutionIds([$user->tertiary_institution_id])[$user->tertiary_institution_id]
+            ?? null;
+    }
+
+    private function sendGuestReceipt(Pledge $pledge, Campaign $campaign, PledgePayment $payment, string $reference, string $receiptUrl): void
     {
         try {
             $theme = app(ThemeResolver::class)->resolveForMail();
@@ -482,8 +723,11 @@ class PledgeService
                 $pledge->guest_name,
                 $theme,
                 $campaign->title,
-                Money::format($pledge->amount_paid, $pledge->currency),
+                Money::format($payment->amount, $payment->currency),
                 $reference,
+                $receiptUrl,
+                $payment->method !== null ? PaymentMethodEnum::from($payment->method)->label() : null,
+                ($payment->paid_at ?? now())->toFormattedDateString(),
             ));
         } catch (\Throwable $th) {
             Log::warning('Guest payment receipt email failed.', [

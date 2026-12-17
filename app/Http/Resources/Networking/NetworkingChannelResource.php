@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Networking;
 
+use App\Enums\ConstituentTypeEnum;
 use App\Models\NetworkingChannel;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -45,6 +46,9 @@ class NetworkingChannelResource extends JsonResource
             'avatar_url' => $this->avatar_url,
             'member_count' => $this->when(isset($this->members_count), fn () => $this->members_count),
             'is_member' => $this->when($this->viewer_is_member !== null, fn () => (bool) $this->viewer_is_member),
+            'constituent' => $this->when(! $this->isDirect(), fn () => $this->constituent_type === null
+                ? ['value' => 'all', 'label' => 'All Constituents']
+                : ['value' => $this->constituent_type, 'label' => ConstituentTypeEnum::from($this->constituent_type)->label()]),
             'is_archived' => $this->is_archived,
             'is_locked' => $this->is_locked,
             'created_by_admin' => $this->whenLoaded('createdByAdmin', fn () => $this->createdByAdmin === null ? null : [

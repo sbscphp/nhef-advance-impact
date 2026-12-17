@@ -96,6 +96,7 @@ use App\Repositories\Contracts\Research\ResearchRepositoryInterface;
 use App\Repositories\Contracts\Research\ResearchRunRepositoryInterface;
 use App\Repositories\Contracts\Research\ResearchSourceRepositoryInterface;
 use App\Repositories\Contracts\Settings\InstitutionWelcomeMessageRepositoryInterface;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
 use App\Repositories\Contracts\Theme\ThemeRepositoryInterface;
 use App\Repositories\Contracts\User\UserRepositoryInterface;
@@ -153,6 +154,7 @@ use App\Repositories\Research\ResearchRepository;
 use App\Repositories\Research\ResearchRunRepository;
 use App\Repositories\Research\ResearchSourceRepository;
 use App\Repositories\Settings\InstitutionWelcomeMessageRepository;
+use App\Repositories\Department\DepartmentRepository;
 use App\Repositories\TertiaryInstitution\TertiaryInstitutionRepository;
 use App\Repositories\Theme\ThemeRepository;
 use App\Repositories\User\UserRepository;
@@ -188,6 +190,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ApiUserRepositoryInterface::class, ApiUserRepository::class);
         $this->app->bind(ThemeRepositoryInterface::class, ThemeRepository::class);
         $this->app->bind(TertiaryInstitutionRepositoryInterface::class, TertiaryInstitutionRepository::class);
+        $this->app->bind(DepartmentRepositoryInterface::class, DepartmentRepository::class);
         $this->app->bind(CampaignRepositoryInterface::class, CampaignRepository::class);
         $this->app->bind(NationalGivingDayOpeningRepositoryInterface::class, NationalGivingDayOpeningRepository::class);
         $this->app->bind(CampaignInstitutionRepositoryInterface::class, CampaignInstitutionRepository::class);
@@ -351,6 +354,13 @@ class AppServiceProvider extends ServiceProvider
         // unauthenticated and a common spam target.
         RateLimiter::for('advance-boulevard-contact-create', function (Request $request) {
             return Limit::perMinute(5)->by((string) $request->ip());
+        });
+
+        // Unauthenticated "add it on the spot" create for the institutions/departments reference
+        // lists (no account to key off at this point in the flow); tight since each call can
+        // insert a new row into shared data everyone else's dropdown reads from.
+        RateLimiter::for('reference-data-create', function (Request $request) {
+            return Limit::perMinute(10)->by((string) $request->ip());
         });
 
         RateLimiter::for('customer-pledge-create', function (Request $request) {

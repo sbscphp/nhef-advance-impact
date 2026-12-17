@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Fundraising;
 
+use App\Enums\CampaignTypeEnum;
 use App\Http\Resources\Concerns\PresentsCampaign;
 use App\Models\Campaign;
 use App\Support\Money;
@@ -42,6 +43,12 @@ class CampaignResource extends JsonResource
             'timer' => $this->timer(),
             ...$this->projectsPayload(),
             'organizer' => $this->assigneePayload(),
+            // Only on the campaign list/detail endpoints, which attach it; same shape as CampaignAdminResource.
+            'institutions' => $this->when(array_key_exists('institutions', $this->resource->getAttributes()), fn () => $this->institutions),
+            'institution' => $this->when(
+                array_key_exists('institutions', $this->resource->getAttributes()),
+                fn () => $this->type === CampaignTypeEnum::STANDARD->value ? ($this->institutions[0] ?? null) : null
+            ),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

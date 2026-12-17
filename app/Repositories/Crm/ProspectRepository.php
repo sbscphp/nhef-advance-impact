@@ -2,12 +2,16 @@
 
 namespace App\Repositories\Crm;
 
+use App\Enums\ProspectMessageStatusEnum;
 use App\Enums\ProspectPipelineStageEnum;
 use App\Http\Requests\Concerns\ListingFilterRules;
 use App\Models\Prospect;
+use App\Models\ProspectMessage;
+use App\Models\Scopes\TenantScope;
 use App\Repositories\Contracts\Crm\ProspectRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class ProspectRepository implements ProspectRepositoryInterface
 {
@@ -19,7 +23,7 @@ class ProspectRepository implements ProspectRepositoryInterface
     public function findByUuid(string $uuid): ?Prospect
     {
         return Prospect::query()
-            ->with(['assignedAdmin', 'creator'])
+            ->with(['assignedAdmin', 'creator', 'user'])
             ->where('uuid', $uuid)
             ->first();
     }
@@ -34,7 +38,12 @@ class ProspectRepository implements ProspectRepositoryInterface
     public function paginate(array $filters, int $perPage): LengthAwarePaginator
     {
         $query = Prospect::query()
-            ->with(['assignedAdmin', 'creator'])
+            ->with(['assignedAdmin', 'creator', 'user'])
+            ->when(
+                filter_var($filters['filters']['archived'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                fn ($query) => $query->whereNotNull('archived_at'),
+                fn ($query) => $query->whereNull('archived_at')
+            )
             ->when(
                 filled($filters['search'] ?? null),
                 fn ($query) => $query->where(function ($query) use ($filters) {
@@ -63,10 +72,38 @@ class ProspectRepository implements ProspectRepositoryInterface
         return $query->paginate($perPage);
     }
 
+    public function archiveForUser(int $userId, string $reason): int
+    {
+        // Every institution's prospects for this person, not just the deleting admin's tenant.
+        $prospectIds = Prospect::query()
+            ->withoutGlobalScope(TenantScope::class)
+            ->where('user_id', $userId)
+            ->whereNull('archived_at')
+            ->pluck('id');
+
+        if ($prospectIds->isEmpty()) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($prospectIds, $reason): int {
+            ProspectMessage::query()
+                ->withoutGlobalScopes()
+                ->whereIn('prospect_id', $prospectIds)
+                ->where('status', ProspectMessageStatusEnum::SCHEDULED->value)
+                ->update(['status' => ProspectMessageStatusEnum::CANCELLED->value]);
+
+            return Prospect::query()
+                ->withoutGlobalScope(TenantScope::class)
+                ->whereIn('id', $prospectIds)
+                ->update(['archived_at' => now(), 'archived_reason' => $reason]);
+        });
+    }
+
     public function kanban(): Collection
     {
         $prospects = Prospect::query()
             ->with(['assignedAdmin'])
+            ->whereNull('archived_at')
             ->orderByDesc('created_at')
             ->get()
             ->groupBy('stage');

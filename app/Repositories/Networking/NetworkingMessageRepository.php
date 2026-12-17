@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Networking;
 
+use App\Enums\NetworkingChannelTypeEnum;
 use App\Http\Requests\Concerns\ListingFilterRules;
 use App\Models\NetworkingMessage;
 use App\Repositories\Contracts\Networking\NetworkingMessageRepositoryInterface;
@@ -36,5 +37,13 @@ class NetworkingMessageRepository implements NetworkingMessageRepositoryInterfac
         ListingFilterRules::applySort($query, $filters, [], 'created_at', 'asc');
 
         return $query->paginate($perPage);
+    }
+
+    public function countSentInBrowsableChannels(int $userId): int
+    {
+        return NetworkingMessage::query()
+            ->where('sender_id', $userId)
+            ->whereHas('channel', fn ($query) => $query->whereIn('type', NetworkingChannelTypeEnum::browsableValues()))
+            ->count();
     }
 }

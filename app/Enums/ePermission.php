@@ -135,6 +135,15 @@ enum ePermission: string
     case VISIBILITY_MONETARY = 'visibility.monetary';
     case VISIBILITY_INDIVIDUAL_RECORDS = 'visibility.individual_records';
 
+    // Moderation of the platform-wide institution/department reference lists a donor can add to
+    // on the fly (see TertiaryInstitutionRepository::findOrCreateByName() and its Department
+    // equivalent). NHEF-only (Super Admin, Admin) - platform-wide data, never an institution's own,
+    // so never granted to Institution Admin. read = see the unverified queue; update = approve/reject.
+    case TERTIARY_INSTITUTIONS_READ = 'tertiary_institutions.read';
+    case TERTIARY_INSTITUTIONS_UPDATE = 'tertiary_institutions.update';
+    case DEPARTMENTS_READ = 'departments.read';
+    case DEPARTMENTS_UPDATE = 'departments.update';
+
     public static function values(): array
     {
         return array_column(self::cases(), 'value');

@@ -29,4 +29,19 @@ enum PaymentMethodEnum: string
             self::MOBILE_WALLET => 'Mobile Wallet',
         };
     }
+
+    /**
+     * Normalizes a gateway's own channel vocabulary (Paystack: card/bank/bank_transfer/ussd/qr/
+     * mobile_money/eft; Stripe: card/us_bank_account/sepa_debit/...) down to our fixed set. An
+     * unrecognized channel returns null rather than guessing - better than mislabeling it.
+     */
+    public static function fromGatewayChannel(?string $channel): ?self
+    {
+        return match ($channel) {
+            'card' => self::CARD,
+            'bank', 'bank_transfer', 'eft', 'us_bank_account', 'sepa_debit', 'bacs_debit' => self::BANK_TRANSFER,
+            'mobile_money' => self::MOBILE_WALLET,
+            default => null,
+        };
+    }
 }

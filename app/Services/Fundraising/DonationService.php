@@ -8,6 +8,7 @@ use App\Enums\DonationFrequencyEnum;
 use App\Enums\DonationStatusEnum;
 use App\Enums\eRole;
 use App\Enums\ModuleEnums;
+use App\Enums\PaymentMethodEnum;
 use App\Enums\PaymentStatusEnum;
 use App\Enums\UserTypeEnum;
 use App\Exceptions\ApiException;
@@ -40,6 +41,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class DonationService
@@ -76,6 +78,8 @@ class DonationService
         if (! $campaign->isOpenForDonations()) {
             throw new ApiException('This campaign is not currently accepting donations.', 422);
         }
+
+        $this->assertDonorMayGiveToCampaign($user, $campaign);
 
         $frequency = DonationFrequencyEnum::from($validated['frequency']);
 
@@ -222,11 +226,12 @@ class DonationService
                 201,
             );
 
-            $this->notifyPaymentSucceeded($donation, $campaign, $payment, $reference);
+            $emailNotice = $this->notifyPaymentSucceeded($donation, $campaign, $payment, $reference);
             $this->notifyInstitutionOfDonation($donation, $campaign, $payment);
 
             return [
                 'donation' => $this->donationRepository->loadFresh($donation, ['user', 'campaign', 'payments']),
+                'email_notice' => $emailNotice,
             ];
         });
     }
@@ -428,9 +433,10 @@ class DonationService
             throw new ApiException('Payment not found.', 404);
         }
 
-        // Already settled by the other entry point (webhook vs frontend verify); nothing to do.
+        // Already settled by the other entry point (webhook vs frontend verify); nothing to do,
+        // and no new email was sent by this call - that happened whenever it first settled.
         if ($payment->status === PaymentStatusEnum::SUCCESSFUL->value) {
-            return ['payment' => $payment, 'donation' => $payment->donation];
+            return ['payment' => $payment, 'donation' => $payment->donation, 'email_notice' => null];
         }
 
         $result = $this->paymentGatewayService->verify($reference, $payment->gateway, $payment->gateway_transaction_id);
@@ -445,7 +451,7 @@ class DonationService
             }
 
             if ($payment->status === PaymentStatusEnum::SUCCESSFUL->value) {
-                return ['payment' => $payment, 'donation' => $payment->donation];
+                return ['payment' => $payment, 'donation' => $payment->donation, 'email_notice' => null];
             }
 
             return $result['status'] !== 'successful'
@@ -551,7 +557,7 @@ class DonationService
             200,
         );
 
-        return ['payment' => $payment, 'donation' => $payment->donation];
+        return ['payment' => $payment, 'donation' => $payment->donation, 'email_notice' => null];
     }
 
     /**
@@ -567,6 +573,7 @@ class DonationService
                 : null;
 
             $payment = $this->paymentRepository->markSuccessful($payment, [
+                'method' => PaymentMethodEnum::fromGatewayChannel($result['channel'] ?? null)?->value,
                 'paid_at' => now(),
                 'card_last_four' => $result['card_last_four'],
                 'meta' => array_filter([
@@ -631,12 +638,13 @@ class DonationService
                 );
             }
 
-            $this->notifyPaymentSucceeded($donation, $campaign, $payment, $reference);
+            $emailNotice = $this->notifyPaymentSucceeded($donation, $campaign, $payment, $reference);
             $this->notifyInstitutionOfDonation($donation, $campaign, $payment);
 
             return [
                 'payment' => $payment,
                 'donation' => $this->donationRepository->loadFresh($donation, ['user', 'campaign', 'payments']),
+                'email_notice' => $emailNotice,
             ];
         });
     }
@@ -800,14 +808,27 @@ class DonationService
     /**
      * Guests have no account to hold an in-app notification, so they get a direct email
      * receipt instead of {@see GenericDatabaseNotification} (which requires a Notifiable model).
+     *
+     * @return string a human-readable note on which email was sent, for the verify response.
      */
-    private function notifyPaymentSucceeded(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference): void
+    private function notifyPaymentSucceeded(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference): string
     {
-        if ($donation->isGuest()) {
-            $this->sendGuestReceipt($donation, $campaign, $payment, $reference);
+        $receiptUrl = URL::signedRoute('receipts.download', ['uuid' => $payment->uuid]);
 
-            return;
+        if ($donation->isGuest()) {
+            $this->sendGuestReceipt($donation, $campaign, $payment, $reference, $receiptUrl);
+
+            return 'A payment receipt email has been sent to '.$donation->guest_email.'.';
         }
+
+        $detailsRows = array_filter([
+            ['label' => 'Donor Name', 'value' => $donation->donorName()],
+            ['label' => 'Campaign', 'value' => $campaign->title],
+            ['label' => 'Amount', 'value' => Money::format($payment->amount, $payment->currency)],
+            $payment->method !== null ? ['label' => 'Payment Method', 'value' => PaymentMethodEnum::from($payment->method)->label()] : null,
+            ['label' => 'Payment Date', 'value' => ($payment->paid_at ?? now())->toFormattedDateString()],
+            ['label' => 'Receipt No.', 'value' => $reference],
+        ]);
 
         $notification = new GenericDatabaseNotification(
             module: ModuleEnums::fundraising->value,
@@ -815,8 +836,11 @@ class DonationService
             title: 'Donation received',
             message: 'Thank you! Your donation of '.Money::format($payment->amount, $payment->currency).' towards "'.$campaign->title.'" was received.',
             meta: ['donation_uuid' => $donation->uuid, 'campaign_uuid' => $campaign->uuid],
+            actionUrl: $receiptUrl,
+            actionText: 'Download Receipt',
             sendMail: true,
             mailSubject: 'Donation received - '.$campaign->title,
+            detailsRows: $detailsRows,
         );
 
         try {
@@ -828,6 +852,8 @@ class DonationService
                 'error' => $th->getMessage(),
             ]);
         }
+
+        return 'A payment confirmation email has been sent to your registered email address.';
     }
 
     /**
@@ -870,16 +896,48 @@ class DonationService
             return $this->campaignInstitutionRepository->allForCampaign($campaign->id)->first()?->institution_id;
         }
 
-        if ($donation->user === null || $donation->user->tertiary_institution_id === null) {
+        return $donation->user !== null ? $this->institutionIdFor($donation->user) : null;
+    }
+
+    /**
+     * A logged-in donor may only give to a campaign run by their own institution, or to a
+     * platform-wide campaign (no `campaign_institutions` rows at all - never undonatable).
+     * Guests are unrestricted, same as the public browse listing (see
+     * project_donor_institution_scoping_fix memory): no institution to check against.
+     */
+    private function assertDonorMayGiveToCampaign(?User $user, Campaign $campaign): void
+    {
+        if ($user === null) {
+            return;
+        }
+
+        $campaignInstitutionIds = $this->campaignInstitutionRepository->allForCampaign($campaign->id)
+            ->pluck('institution_id')->all();
+
+        if ($campaignInstitutionIds === []) {
+            return;
+        }
+
+        $donorInstitutionId = $this->institutionIdFor($user);
+
+        if ($donorInstitutionId === null || ! in_array($donorInstitutionId, $campaignInstitutionIds, true)) {
+            throw new ApiException('This campaign is not available to your institution.', 403);
+        }
+    }
+
+    /** Resolves a donor's own onboarded Institution.id from their tertiary_institution_id, same pattern as CampaignService::institutionIdFor(). */
+    private function institutionIdFor(User $user): ?int
+    {
+        if ($user->tertiary_institution_id === null) {
             return null;
         }
 
         return $this->institutionRepository
-            ->institutionIdsByTertiaryInstitutionIds([$donation->user->tertiary_institution_id])[$donation->user->tertiary_institution_id]
+            ->institutionIdsByTertiaryInstitutionIds([$user->tertiary_institution_id])[$user->tertiary_institution_id]
             ?? null;
     }
 
-    private function sendGuestReceipt(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference): void
+    private function sendGuestReceipt(Donation $donation, Campaign $campaign, DonationPayment $payment, string $reference, string $receiptUrl): void
     {
         try {
             $theme = app(ThemeResolver::class)->resolveForMail();
@@ -890,6 +948,9 @@ class DonationService
                 $campaign->title,
                 Money::format($payment->amount, $payment->currency),
                 $reference,
+                $receiptUrl,
+                $payment->method !== null ? PaymentMethodEnum::from($payment->method)->label() : null,
+                ($payment->paid_at ?? now())->toFormattedDateString(),
             ));
         } catch (\Throwable $th) {
             Log::warning('Guest donation receipt email failed.', [

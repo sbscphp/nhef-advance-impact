@@ -51,6 +51,7 @@ class ProposalService
     public function create(string $prospectUuid, array $payload, Admin $actor, Request $request): ProspectProposal
     {
         $prospect = $this->findProspect($prospectUuid);
+        $this->assertProspectWritable($prospect);
 
         $proposal = $this->proposalRepository->create([
             'prospect_id' => $prospect->id,
@@ -114,7 +115,7 @@ class ProposalService
      */
     public function update(string $prospectUuid, string $proposalUuid, array $payload, Admin $actor, Request $request): ProspectProposal
     {
-        $proposal = $this->find($prospectUuid, $proposalUuid);
+        $proposal = $this->findWritable($prospectUuid, $proposalUuid);
         $this->assertCanEdit($proposal, $actor);
 
         $data = array_filter([
@@ -152,7 +153,7 @@ class ProposalService
 
     public function duplicate(string $prospectUuid, string $proposalUuid, Admin $actor, Request $request): ProspectProposal
     {
-        $original = $this->find($prospectUuid, $proposalUuid);
+        $original = $this->findWritable($prospectUuid, $proposalUuid);
         $this->assertCanEdit($original, $actor);
 
         $copyPrefix = $original->title.' - Copy (';
@@ -195,7 +196,7 @@ class ProposalService
 
     public function delete(string $prospectUuid, string $proposalUuid, Admin $actor, Request $request): void
     {
-        $proposal = $this->find($prospectUuid, $proposalUuid);
+        $proposal = $this->findWritable($prospectUuid, $proposalUuid);
         $this->assertIsOwner($proposal, $actor);
 
         GeneralHelper::storeAuditLog(
@@ -230,7 +231,7 @@ class ProposalService
      */
     public function inviteCollaborators(string $prospectUuid, string $proposalUuid, array $collaborators, Admin $actor, Request $request): Collection
     {
-        $proposal = $this->find($prospectUuid, $proposalUuid);
+        $proposal = $this->findWritable($prospectUuid, $proposalUuid);
         $this->assertIsOwner($proposal, $actor);
 
         $invited = collect();
@@ -360,7 +361,7 @@ class ProposalService
      */
     public function sendToClient(string $prospectUuid, string $proposalUuid, array $payload, Admin $actor, Request $request): ProspectProposal
     {
-        $proposal = $this->find($prospectUuid, $proposalUuid);
+        $proposal = $this->findWritable($prospectUuid, $proposalUuid);
         $this->assertCanEdit($proposal, $actor);
         $this->assertSendable($proposal);
 
@@ -407,7 +408,7 @@ class ProposalService
     /** Only retries recipients still `pending`/`failed`; anyone already `sent` is left alone. */
     public function resend(string $prospectUuid, string $proposalUuid, Admin $actor, Request $request): ProspectProposal
     {
-        $proposal = $this->find($prospectUuid, $proposalUuid);
+        $proposal = $this->findWritable($prospectUuid, $proposalUuid);
         $this->assertCanEdit($proposal, $actor);
         $this->assertSendable($proposal);
 
@@ -491,6 +492,21 @@ class ProposalService
     {
         if ($proposal->collaboratorRole($actor) !== ProposalCollaboratorRoleEnum::OWNER) {
             throw new ApiException('Only the proposal owner can do that.', 403);
+        }
+    }
+
+    private function findWritable(string $prospectUuid, string $proposalUuid): ProspectProposal
+    {
+        $proposal = $this->find($prospectUuid, $proposalUuid);
+        $this->assertProspectWritable($proposal->prospect);
+
+        return $proposal;
+    }
+
+    private function assertProspectWritable(?Prospect $prospect): void
+    {
+        if ($prospect?->isArchived()) {
+            throw new ApiException(Prospect::ARCHIVED_MESSAGE, 422);
         }
     }
 

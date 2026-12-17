@@ -4,6 +4,7 @@ namespace App\Http\Resources\Admin\ConstituentManagement;
 
 use App\Enums\ConstituentTypeEnum;
 use App\Http\Resources\Admin\SystemConfiguration\ConstituencyTypeAdminResource;
+use App\Http\Resources\DepartmentResource;
 use App\Http\Resources\TertiaryInstitutionResource;
 use App\Models\User;
 use App\Support\Money;
@@ -31,7 +32,7 @@ class ConstituentDetailResource extends JsonResource
             'phone_number' => $this->phone_number,
             'avatar_url' => $this->profile_picture_url,
             'university' => $this->whenLoaded('tertiaryInstitution', fn () => $this->tertiaryInstitution === null ? null : TertiaryInstitutionResource::make($this->tertiaryInstitution)),
-            'department' => $this->department,
+            'department' => $this->whenLoaded('department', fn () => $this->department === null ? null : DepartmentResource::make($this->department)),
             'year_of_graduation' => $this->year_of_graduation,
             'degree_earned' => $this->degree_earned,
             'organisation_name' => $this->organisation_name,
@@ -42,6 +43,7 @@ class ConstituentDetailResource extends JsonResource
                 'uuid' => $this->countryOfResidence->uuid,
                 'name' => $this->countryOfResidence->name,
             ]),
+            'employment_status' => $this->employment_status,
             'sector_of_employment' => $this->sector_of_employment,
             'area_of_interest' => $this->area_of_interest,
             'address' => $this->address,

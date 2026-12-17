@@ -74,7 +74,7 @@ enum ReportDatasetEnum: string
             self::MENTORSHIP => 'Mentor/mentee matches and their review outcomes.',
             self::MENTOR => 'Mentor directory: profiles, capacity, and their current mentees.',
             self::MENTEE => 'Mentee directory: profiles and their matched mentor.',
-            self::NETWORKING => 'Alumni networking channels and their activity.',
+            self::NETWORKING => 'Networking communities and forums: members, the constituents they are for, and activity. Direct messages are excluded.',
             self::ADMIN_USER => 'Admin/staff accounts and their access.',
             self::PROJECT => 'Projects tracked under Project Management.',
             self::PROJECT_MILESTONE => 'Milestones raised against tracked projects.',

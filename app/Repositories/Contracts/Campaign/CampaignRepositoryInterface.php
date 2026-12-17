@@ -71,6 +71,12 @@ interface CampaignRepositoryInterface
     public function sumRaisedAmountForCampaigns(array $campaignIds): string;
 
     /**
+     * Every campaign visible under the current tenant scope (every status) - feeds a from-scratch
+     * total so it always matches summing the same rows the admin campaign list itself shows.
+     */
+    public function allForCurrentTenant(?string $type = null): Collection;
+
+    /**
      * Previous campaigns for the same institution (standard campaigns only), newest first,
      * excluding the campaign currently being viewed - backs the "Previous Campaigns" panel on a
      * standard campaign's detail page.

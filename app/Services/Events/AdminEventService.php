@@ -60,7 +60,8 @@ class AdminEventService
                 'venue_name' => $eventType === EventTypeEnum::PHYSICAL->value ? ($payload['venue_name'] ?? null) : null,
                 'venue_address' => $eventType === EventTypeEnum::PHYSICAL->value ? ($payload['venue_address'] ?? null) : null,
                 'starts_at' => $payload['starts_at'],
-                'ends_at' => $payload['ends_at'] ?? null,
+                'ends_at' => $payload['ends_at'],
+                'registration_starts_at' => $payload['registration_starts_at'] ?? null,
                 'registration_ends_at' => $payload['registration_ends_at'] ?? null,
                 'waitlist_enabled' => (bool) ($payload['waitlist_enabled'] ?? false),
                 'capacity' => 0,
@@ -103,7 +104,7 @@ class AdminEventService
 
         $event = DB::transaction(function () use ($event, $payload) {
             $updates = [];
-            foreach (['title', 'description', 'starts_at', 'ends_at', 'registration_ends_at'] as $field) {
+            foreach (['title', 'description', 'starts_at', 'ends_at', 'registration_starts_at', 'registration_ends_at'] as $field) {
                 if (array_key_exists($field, $payload)) {
                     $updates[$field] = $payload[$field];
                 }

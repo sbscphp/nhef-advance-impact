@@ -183,6 +183,19 @@ class CampaignRepository implements CampaignRepositoryInterface
             ->count();
     }
 
+    /**
+     * Every campaign visible under the current tenant scope (every status, unlike
+     * {@see self::paginateAdmin()}'s own filters) - feeds a from-scratch total so it always
+     * matches summing the same rows the admin campaign list itself shows.
+     */
+    public function allForCurrentTenant(?string $type = null): Collection
+    {
+        return Campaign::query()
+            ->with('campaignInstitutions')
+            ->when($type !== null, fn ($query) => $query->where('type', $type))
+            ->get();
+    }
+
     public function countOngoing(?string $type = null): int
     {
         return Campaign::query()

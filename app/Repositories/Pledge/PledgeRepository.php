@@ -45,6 +45,10 @@ class PledgeRepository implements PledgeRepositoryInterface
             ->when(
                 filled($filters['status'] ?? null),
                 fn ($query) => $query->where('pledges.status', $filters['status'])
+            )
+            ->when(
+                filled($filters['search'] ?? null),
+                fn ($query) => $query->whereHas('campaign', fn ($q) => $q->where('title', 'like', '%'.$filters['search'].'%'))
             );
 
         ListingFilterRules::applyResolvedDateRange($query, $filters, 'pledges.created_at');

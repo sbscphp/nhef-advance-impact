@@ -24,6 +24,9 @@ class PaymentReceiptMail extends Mailable
         public readonly string $campaignTitle,
         public readonly string $amountFormatted,
         public readonly string $reference,
+        public readonly ?string $receiptUrl = null,
+        public readonly ?string $paymentMethodLabel = null,
+        public readonly ?string $paymentDate = null,
     ) {}
 
     public function envelope(): Envelope
@@ -43,6 +46,9 @@ class PaymentReceiptMail extends Mailable
                 'amountFormatted' => $this->amountFormatted,
                 'reference' => $this->reference,
                 'theme' => $this->mailTheme,
+                'receiptUrl' => $this->receiptUrl,
+                'paymentMethodLabel' => $this->paymentMethodLabel,
+                'paymentDate' => $this->paymentDate,
             ],
         );
     }

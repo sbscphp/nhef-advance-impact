@@ -74,7 +74,25 @@ class CampaignService
         $perPage = max(1, min((int) ($filters['per_page'] ?? 15), 100));
         $viewerInstitutionId = $viewer !== null ? $this->institutionIdFor($viewer) : null;
 
-        return $this->campaignRepository->paginateActive($filters, $perPage, $viewer !== null, $viewerInstitutionId);
+        $paginator = $this->campaignRepository->paginateActive($filters, $perPage, $viewer !== null, $viewerInstitutionId);
+        $this->attachInstitutionNames($paginator->getCollection());
+
+        return $paginator;
+    }
+
+    /**
+     * Participating institutions (uuid/name) for the public campaign list and detail, one query per page.
+     *
+     * @param  iterable<Campaign>  $campaigns
+     */
+    public function attachInstitutionNames(iterable $campaigns): void
+    {
+        $campaigns = collect($campaigns);
+        $names = $this->campaignInstitutionRepository->namesByCampaigns($campaigns->pluck('id')->all());
+
+        foreach ($campaigns as $campaign) {
+            $campaign->setAttribute('institutions', $names[$campaign->id] ?? []);
+        }
     }
 
     /**
@@ -125,6 +143,30 @@ class CampaignService
         return $campaign;
     }
 
+    /** Institution admins may only change campaigns created by an admin of their own institution. */
+    private function findManageableForAdmin(string $uuid, Admin $actor): Campaign
+    {
+        $campaign = $this->findForAdmin($uuid);
+
+        if (! $actor->isInstitutionAdmin()) {
+            return $campaign;
+        }
+
+        $creator = $campaign->created_by === null ? null : $this->adminRepository->findByUuid((string) $campaign->created_by);
+
+        if (! $creator instanceof Admin || $creator->institution_id !== $actor->institution_id) {
+            throw new ApiException('You can only manage campaigns your institution created.', 403);
+        }
+
+        return $campaign;
+    }
+
+    private function hasStarted(Campaign $campaign): bool
+    {
+        return $campaign->status !== CampaignStatusEnum::DRAFT->value
+            && ($campaign->starts_at === null || ! $campaign->starts_at->isFuture());
+    }
+
     public function donorsCount(Campaign $campaign): int
     {
         return $this->campaignRepository->countDistinctDonors($campaign);
@@ -145,18 +187,27 @@ class CampaignService
     }
 
     /**
-     * The overall target is the sum of its institutions' goals; `$campaign->campaignInstitutions`
-     * must be eager-loaded by the caller. Raised amount aggregates institution-level payments and
-     * pledges (NGN only, since summing across currencies isn't meaningful).
+     * NHEF (no current tenant) sees the whole shared campaign: target is the sum of every
+     * participating institution's own goal, raised is every institution's own payments/pledges
+     * summed together. An Institution Admin sees only their own slice of both - `$campaign->raised_amount`
+     * is the platform-wide total (every institution combined), which is the wrong number to show
+     * on an institution's own campaign card; this recomputes it scoped to just their own
+     * `campaign_institutions` row instead. `$campaign->campaignInstitutions` must be eager-loaded
+     * by the caller. NGN only, since summing across currencies isn't meaningful.
      *
      * @return array{goal_amount: string, raised_amount: string, currency: string}
      */
     public function nationalGivingDayTotals(Campaign $campaign): array
     {
-        $goalAmount = (string) $campaign->campaignInstitutions->sum('goal_amount');
-
         $rows = $this->campaignInstitutionRepository->allForCampaign($campaign->id)
             ->filter(fn (CampaignInstitution $row) => $row->currency === 'NGN');
+
+        $tenant = Institution::current();
+        if ($tenant !== null) {
+            $rows = $rows->filter(fn (CampaignInstitution $row) => $row->institution_id === $tenant->id);
+        }
+
+        $goalAmount = (string) $rows->sum('goal_amount');
 
         $raisedAmount = (string) $rows->sum(function (CampaignInstitution $row) use ($campaign) {
             return (float) $this->paymentRepository->sumSuccessfulForCampaignAndInstitution($campaign->id, $row->institution->tertiary_institution_id)
@@ -168,6 +219,25 @@ class CampaignService
             'raised_amount' => $raisedAmount,
             'currency' => 'NGN',
         ];
+    }
+
+    /**
+     * Sums exactly the rows the admin campaign list itself shows (every status, current tenant),
+     * so the Overview total always matches that list's own sum - a standard campaign's own
+     * `raised_amount` column is already correctly institution-scoped, but an NGD campaign's isn't
+     * (it's the whole shared campaign's total across every participating institution), so that
+     * one goes through {@see self::nationalGivingDayTotals()} instead, same as the list does via
+     * the controller's `applyNationalGivingDayTotals()`.
+     */
+    private function sumRaisedAmountForOwnCampaigns(?string $type): string
+    {
+        $campaigns = $this->campaignRepository->allForCurrentTenant($type);
+
+        return (string) $campaigns->sum(function (Campaign $campaign) {
+            return $campaign->type === CampaignTypeEnum::NATIONAL_GIVING_DAY->value
+                ? (float) $this->nationalGivingDayTotals($campaign)['raised_amount']
+                : (float) $campaign->raised_amount;
+        });
     }
 
     /**
@@ -700,7 +770,11 @@ class CampaignService
      */
     public function update(string $uuid, array $payload, Admin $actor, Request $request): Campaign
     {
-        $campaign = $this->findForAdmin($uuid);
+        $campaign = $this->findManageableForAdmin($uuid, $actor);
+
+        if ($this->hasStarted($campaign)) {
+            throw new ApiException('This campaign has started and can no longer be edited.', 422);
+        }
 
         $updates = [];
         foreach (['title', 'description', 'goal_amount', 'currency', 'timer_lead_hours'] as $field) {
@@ -779,7 +853,7 @@ class CampaignService
 
     public function pause(string $uuid, Admin $actor, Request $request): Campaign
     {
-        $campaign = $this->findForAdmin($uuid);
+        $campaign = $this->findManageableForAdmin($uuid, $actor);
 
         if ($campaign->status !== CampaignStatusEnum::ACTIVE->value) {
             throw new ApiException('Only an active campaign can be paused.', 422);
@@ -805,7 +879,7 @@ class CampaignService
 
     public function resume(string $uuid, Admin $actor, Request $request): Campaign
     {
-        $campaign = $this->findForAdmin($uuid);
+        $campaign = $this->findManageableForAdmin($uuid, $actor);
 
         if ($campaign->status !== CampaignStatusEnum::PAUSED->value) {
             throw new ApiException('Only a paused campaign can be resumed.', 422);
@@ -1004,6 +1078,10 @@ class CampaignService
      */
     public function syncInstitutions(string $uuid, array $institutions, Admin $actor, Request $request): Collection
     {
+        if (AdminScopeEnum::current() === AdminScopeEnum::INSTITUTION) {
+            throw new ApiException('Only NHEF can manage the institutions on a campaign.', 403);
+        }
+
         $campaign = $this->findForAdmin($uuid);
         $this->assertNationalGivingDay($campaign);
 
@@ -1061,6 +1139,10 @@ class CampaignService
      */
     public function updateInstitution(string $uuid, string $institutionUuid, array $payload, Admin $actor, Request $request): CampaignInstitution
     {
+        if (AdminScopeEnum::current() === AdminScopeEnum::INSTITUTION) {
+            throw new ApiException('Only NHEF can manage the institutions on a campaign.', 403);
+        }
+
         $campaign = $this->findForAdmin($uuid);
         $this->assertNationalGivingDay($campaign);
 
@@ -1272,9 +1354,18 @@ class CampaignService
         $end = $window['end']?->toDateString();
 
         $type = filled($filters['type'] ?? null) ? (string) $filters['type'] : null;
+        $tenant = Institution::current();
 
-        $totalRaised = $this->paymentRepository->sumSuccessfulForAdmin($start, $end, $type);
+        // An institution's own campaigns' raised_amount has no date dimension to filter by, so
+        // this only replaces the donor-scoped total for the unfiltered (all-time) case - the one
+        // every screenshot of this mismatch has actually been. A date-filtered request keeps the
+        // donor-scoped total below, same as NHEF/no-tenant always does.
+        $totalRaised = ($tenant !== null && $start === null && $end === null)
+            ? $this->sumRaisedAmountForOwnCampaigns($type)
+            : $this->paymentRepository->sumSuccessfulForAdmin($start, $end, $type);
+
         $totalDonors = count($this->paymentRepository->distinctSuccessfulDonorUserIdsForAdmin($start, $end, $type));
+        $otherInstitutionDonorRaised = $this->paymentRepository->sumSuccessfulOtherInstitutionDonorForCampaignOwner($start, $end, $tenant?->id, $type);
 
         return array_merge(ListingFilterRules::periodMeta($filters), [
             // Matches the unfiltered campaign list's own total (every status) - client feedback,
@@ -1291,6 +1382,12 @@ class CampaignService
             ...ViewerVisibility::money([
                 'total_raised' => $totalRaised,
                 'total_raised_formatted' => Money::format($totalRaised, 'NGN'),
+                // Only still relevant for a date-filtered request (total_raised above falls back
+                // to the donor-scoped total then, which excludes this) - the unfiltered case this
+                // was originally built to explain is now resolved by summing own-campaign totals
+                // directly above instead, so this reads 0 for every unfiltered request.
+                'other_institution_donor_raised' => $otherInstitutionDonorRaised,
+                'other_institution_donor_raised_formatted' => Money::format($otherInstitutionDonorRaised, 'NGN'),
             ]),
             'total_donors' => $totalDonors,
         ]);

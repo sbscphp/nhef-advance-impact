@@ -3,10 +3,16 @@
 namespace App\Repositories\User;
 
 use App\Enums\ConstituentStatusEnum;
+use App\Enums\EventRegistrationStatusEnum;
+use App\Enums\MentorReviewStatusEnum;
+use App\Enums\PaymentStatusEnum;
 use App\Http\Requests\Concerns\ListingFilterRules;
+use App\Models\DonorTier;
 use App\Models\Scopes\TenantScope;
 use App\Models\User;
+use App\Repositories\Contracts\DonorTier\DonorTierRepositoryInterface;
 use App\Repositories\Contracts\User\UserRepositoryInterface;
+use App\Services\ConstituentManagement\AdminConstituentService;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,6 +22,8 @@ use Illuminate\Support\Facades\DB;
 class UserRepository implements UserRepositoryInterface
 {
     private const MAX_EXPORT_ROWS = 5000;
+
+    public function __construct(private readonly DonorTierRepositoryInterface $donorTierRepository) {}
 
     public function create(array $data): User
     {
@@ -110,7 +118,7 @@ class UserRepository implements UserRepositoryInterface
     private function adminListQuery(array $filters): Builder
     {
         $query = User::query()
-            ->with('tertiaryInstitution')
+            ->with(['tertiaryInstitution', 'department'])
             ->when(
                 filled($filters['search'] ?? null),
                 fn ($query) => $query->where(function ($query) use ($filters) {
@@ -132,13 +140,15 @@ class UserRepository implements UserRepositoryInterface
                 fn ($query) => $query->whereHas('tertiaryInstitution', fn ($q) => $q->where('uuid', $filters['filters']['tertiary_institution_uuid']))
             )
             ->when(
-                filled($filters['filters']['department'] ?? null),
-                fn ($query) => $query->where('department', $filters['filters']['department'])
+                filled($filters['filters']['department_uuid'] ?? null),
+                fn ($query) => $query->whereHas('department', fn ($q) => $q->where('uuid', $filters['filters']['department_uuid']))
             )
             ->when(
                 filled($filters['filters']['graduation_year'] ?? null),
                 fn ($query) => $query->where('year_of_graduation', $filters['filters']['graduation_year'])
             );
+
+        $this->applyDonationTotalRange($query, $filters);
 
         ListingFilterRules::applyResolvedDateRange($query, $filters, 'created_at');
 
@@ -149,9 +159,38 @@ class UserRepository implements UserRepositoryInterface
         return $query;
     }
 
-    public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end): array
+    /**
+     * Lifetime successful NGN total (non-donors count as 0), matching totalsByUserIds() that
+     * feeds the Donor Tier column, so a tier filter returns exactly the rows labelled with it.
+     *
+     * @param  Builder<User>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyDonationTotalRange(Builder $query, array $filters): void
+    {
+        if (($filters['filters']['donation_tier_inactive'] ?? false) === true) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $range = $filters['filters']['donation_total_range'] ?? null;
+        if (! is_array($range)) {
+            return;
+        }
+
+        $total = '(SELECT COALESCE(SUM(dp.amount), 0) FROM donation_payments dp WHERE dp.user_id = users.id AND dp.status = ? AND dp.currency = ?)';
+        $query->whereRaw($total.' >= ?', [PaymentStatusEnum::SUCCESSFUL->value, 'NGN', $range['min']]);
+
+        if ($range['max'] !== null) {
+            $query->whereRaw($total.' < ?', [PaymentStatusEnum::SUCCESSFUL->value, 'NGN', $range['max']]);
+        }
+    }
+
+    public function countByStatus(?CarbonInterface $start, ?CarbonInterface $end, array $constituentTypes = []): array
     {
         $scoped = fn () => User::query()
+            ->when($constituentTypes !== [], fn ($query) => $query->whereIn('constituent_type', $constituentTypes))
             ->when($start !== null, fn ($query) => $query->where('created_at', '>=', $start))
             ->when($end !== null, fn ($query) => $query->where('created_at', '<=', $end));
 
@@ -173,7 +212,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function paginateForSegment(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->segmentQuery($filters)->with('tertiaryInstitution')->paginate($perPage);
+        return $this->segmentQuery($filters)->with(['tertiaryInstitution', 'department'])->paginate($perPage);
     }
 
     public function resolveSegmentMembers(array $segment): Collection
@@ -183,6 +222,16 @@ class UserRepository implements UserRepositoryInterface
         }
 
         return $this->segmentQuery($segment)->select(['id', 'email'])->get();
+    }
+
+    public function audienceIds(array $userIds, ?int $tertiaryInstitutionId, ?string $constituentType): array
+    {
+        return User::query()
+            ->whereIn('users.id', $userIds)
+            ->when($tertiaryInstitutionId !== null, fn ($query) => $query->where('users.tertiary_institution_id', $tertiaryInstitutionId))
+            ->when($constituentType !== null, fn ($query) => $query->where('users.constituent_type', $constituentType))
+            ->pluck('users.id')
+            ->all();
     }
 
     public function findManyByUuids(array $uuids): Collection
@@ -206,6 +255,7 @@ class UserRepository implements UserRepositoryInterface
     public function paginateForInstitution(int $tertiaryInstitutionId, array $filters, int $perPage): LengthAwarePaginator
     {
         $query = User::query()
+            ->with('department')
             ->where('tertiary_institution_id', $tertiaryInstitutionId)
             ->when(
                 filled($filters['search'] ?? null),
@@ -230,6 +280,13 @@ class UserRepository implements UserRepositoryInterface
      */
     private function segmentQuery(array $filters): Builder
     {
+        // "Send to everyone" bypasses every other criterion outright, rather than being just
+        // another `when()` clause - it's meant to mean literally everyone, not "everyone, plus
+        // whatever other filters happen to also be set".
+        if (self::toBool($filters['all'] ?? false)) {
+            return User::query();
+        }
+
         return User::query()
             ->when(
                 filled($filters['search'] ?? null),
@@ -244,8 +301,8 @@ class UserRepository implements UserRepositoryInterface
                 fn ($query) => $query->whereHas('tertiaryInstitution', fn ($q) => $q->where('uuid', $filters['tertiary_institution_uuid']))
             )
             ->when(
-                filled($filters['department'] ?? null),
-                fn ($query) => $query->where('department', $filters['department'])
+                filled($filters['department_uuid'] ?? null),
+                fn ($query) => $query->whereHas('department', fn ($q) => $q->where('uuid', $filters['department_uuid']))
             )
             ->when(
                 filled($filters['graduation_year_from'] ?? null),
@@ -254,7 +311,101 @@ class UserRepository implements UserRepositoryInterface
             ->when(
                 filled($filters['graduation_year_to'] ?? null),
                 fn ($query) => $query->where('year_of_graduation', '<=', $filters['graduation_year_to'])
+            )
+            ->when(
+                filled($filters['faculty'] ?? null),
+                fn ($query) => $query->whereHas('department', fn ($q) => $q->where('category', $filters['faculty']))
+            )
+            ->when(
+                filled($filters['constituent_type'] ?? null),
+                fn ($query) => $query->whereIn('constituent_type', (array) $filters['constituent_type'])
+            )
+            ->when(
+                filled($filters['sector_of_operation'] ?? null),
+                fn ($query) => $query->where('sector_of_operation', $filters['sector_of_operation'])
+            )
+            ->when(
+                self::toBool($filters['is_mentor'] ?? false),
+                fn ($query) => $query->whereHas('mentorProfile', fn ($q) => $q->where('review_status', MentorReviewStatusEnum::APPROVED->value))
+            )
+            ->when(
+                self::toBool($filters['is_mentee'] ?? false),
+                fn ($query) => $query->whereHas('menteeProfile')
+            )
+            ->when(
+                filled($filters['event_uuid'] ?? null),
+                fn ($query) => $query->whereHas(
+                    'eventRegistrations',
+                    fn ($q) => $q->where('status', EventRegistrationStatusEnum::COMPLETED->value)
+                        ->whereHas('event', fn ($eq) => $eq->where('uuid', $filters['event_uuid']))
+                )
+            )
+            ->when(
+                // Only applied when no specific event_uuid is given - that's the more specific ask.
+                empty($filters['event_uuid']) && self::toBool($filters['any_event_registration'] ?? false),
+                fn ($query) => $query->whereHas('eventRegistrations', fn ($q) => $q->where('status', EventRegistrationStatusEnum::COMPLETED->value))
+            )
+            ->when(
+                filled($filters['birthday_month_from'] ?? null) && filled($filters['birthday_month_to'] ?? null),
+                function ($query) use ($filters) {
+                    $from = (int) $filters['birthday_month_from'];
+                    $to = (int) $filters['birthday_month_to'];
+
+                    $query->whereNotNull('date_of_birth');
+
+                    // Wraps across the year boundary (e.g. 11 to 1 means Nov, Dec, and Jan).
+                    if ($from <= $to) {
+                        $query->whereRaw('MONTH(date_of_birth) BETWEEN ? AND ?', [$from, $to]);
+                    } else {
+                        $query->where(fn ($inner) => $inner
+                            ->whereRaw('MONTH(date_of_birth) >= ?', [$from])
+                            ->orWhereRaw('MONTH(date_of_birth) <= ?', [$to]));
+                    }
+                }
+            )
+            ->when(
+                filled($filters['donor_tier_uuid'] ?? null),
+                fn ($query) => $this->applyDonorTierFilter($query, $filters['donor_tier_uuid'])
             );
+    }
+
+    /**
+     * Buckets donors by lifetime successful-donation total against the tier's own ladder (same
+     * ladder, same "highest tier whose minimum the total meets" rule as
+     * {@see AdminConstituentService::tierForAmount()}), scoped
+     * to the tier's own institution via its linked tertiary institution.
+     */
+    private function applyDonorTierFilter(Builder $query, string $donorTierUuid): Builder
+    {
+        $tier = $this->donorTierRepository->findByUuid($donorTierUuid);
+        if (! $tier instanceof DonorTier) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $ladder = $this->donorTierRepository->activeOrderedByThreshold($tier->institution_id);
+        $nextTier = $ladder->first(fn (DonorTier $candidate): bool => bccomp((string) $candidate->minimum_amount, (string) $tier->minimum_amount, 2) > 0);
+
+        return $query->whereIn('id', function ($sub) use ($tier, $nextTier) {
+            $sub->select('user_id')
+                ->from('donation_payments')
+                ->where('status', PaymentStatusEnum::SUCCESSFUL->value)
+                ->groupBy('user_id')
+                ->havingRaw('SUM(amount) >= ?', [$tier->minimum_amount]);
+
+            if ($nextTier instanceof DonorTier) {
+                $sub->havingRaw('SUM(amount) < ?', [$nextTier->minimum_amount]);
+            }
+        });
+    }
+
+    /**
+     * Query-string/JSON-body booleans arrive as "1"/"0"/"true"/"false" strings as often as real
+     * booleans - a strict `=== true` silently treats every string form as falsy (the filter is
+     * just ignored, not rejected), so every boolean criterion goes through this instead.
+     */
+    private static function toBool(mixed $value): bool
+    {
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
@@ -262,10 +413,20 @@ class UserRepository implements UserRepositoryInterface
      */
     private function hasSegmentCriteria(array $segment): bool
     {
-        return filled($segment['tertiary_institution_uuid'] ?? null)
-            || filled($segment['department'] ?? null)
+        return self::toBool($segment['all'] ?? false)
+            || filled($segment['tertiary_institution_uuid'] ?? null)
+            || filled($segment['department_uuid'] ?? null)
             || filled($segment['graduation_year_from'] ?? null)
-            || filled($segment['graduation_year_to'] ?? null);
+            || filled($segment['graduation_year_to'] ?? null)
+            || filled($segment['faculty'] ?? null)
+            || filled($segment['constituent_type'] ?? null)
+            || filled($segment['sector_of_operation'] ?? null)
+            || self::toBool($segment['is_mentor'] ?? false)
+            || self::toBool($segment['is_mentee'] ?? false)
+            || filled($segment['event_uuid'] ?? null)
+            || self::toBool($segment['any_event_registration'] ?? false)
+            || (filled($segment['birthday_month_from'] ?? null) && filled($segment['birthday_month_to'] ?? null))
+            || filled($segment['donor_tier_uuid'] ?? null);
     }
 
     public function countByConstituentTypeForInstitutions(array $tertiaryInstitutionIds): array
@@ -339,6 +500,51 @@ class UserRepository implements UserRepositoryInterface
     public function countActiveSince(CarbonInterface $since): int
     {
         return (int) User::query()->where('last_active_at', '>=', $since)->count();
+    }
+
+    public function countByEngagementBucket(CarbonInterface $windowStart, CarbonInterface $recentlyActiveSince): array
+    {
+        // Raw subqueries on purpose: a constituent's giving/attendance counts wherever it happened,
+        // so the payment/registration tenant scopes must not narrow it. The outer User query keeps
+        // its own tenant scope, which is what limits the result to the admin's institution.
+        $donated = DB::table('donation_payments')
+            ->selectRaw('1')
+            ->whereColumn('donation_payments.user_id', 'users.id')
+            ->where('donation_payments.status', PaymentStatusEnum::SUCCESSFUL->value)
+            ->where('donation_payments.paid_at', '>=', $windowStart);
+
+        $attended = DB::table('event_registrations')
+            ->selectRaw('1')
+            ->whereColumn('event_registrations.user_id', 'users.id')
+            ->where('event_registrations.status', EventRegistrationStatusEnum::COMPLETED->value)
+            ->where('event_registrations.completed_at', '>=', $windowStart);
+
+        $signals = User::query()
+            ->select('users.last_active_at')
+            ->selectRaw('exists('.$donated->toSql().') as donated', $donated->getBindings())
+            ->selectRaw('exists('.$attended->toSql().') as attended', $attended->getBindings());
+
+        $row = DB::query()
+            ->fromSub($signals, 's')
+            ->selectRaw('
+                sum(donated + attended + coalesce(last_active_at >= ?, 0) >= 2) as high,
+                sum(donated + attended + coalesce(last_active_at >= ?, 0) = 1) as medium,
+                sum(donated + attended + coalesce(last_active_at >= ?, 0) = 0 and coalesce(last_active_at >= ?, 0) = 1) as low,
+                sum(donated + attended + coalesce(last_active_at >= ?, 0) = 0 and coalesce(last_active_at >= ?, 0) = 0) as inactive
+            ', [
+                $recentlyActiveSince,
+                $recentlyActiveSince,
+                $recentlyActiveSince, $windowStart,
+                $recentlyActiveSince, $windowStart,
+            ])
+            ->first();
+
+        return [
+            'high' => (int) ($row->high ?? 0),
+            'medium' => (int) ($row->medium ?? 0),
+            'low' => (int) ($row->low ?? 0),
+            'inactive' => (int) ($row->inactive ?? 0),
+        ];
     }
 
     public function dailyOnboardedByConstituentType(CarbonInterface $start, CarbonInterface $end): \Illuminate\Support\Collection

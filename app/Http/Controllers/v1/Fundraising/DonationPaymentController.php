@@ -22,8 +22,9 @@ class DonationPaymentController extends Controller
     {
         try {
             $result = $this->donationService->verifyPayment($reference, $request);
+            $message = 'Payment verified.'.(filled($result['email_notice'] ?? null) ? ' '.$result['email_notice'] : '');
 
-            return JsonResponser::send(false, 'Payment verified.', [
+            return JsonResponser::send(false, $message, [
                 'payment' => DonationPaymentResource::make($result['payment']),
                 'donation' => DonationResource::make($result['donation']),
             ], 200);

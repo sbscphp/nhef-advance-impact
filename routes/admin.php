@@ -6,6 +6,7 @@ use App\Http\Controllers\v1\Admin\Auth\PasswordController as AdminPasswordContro
 use App\Http\Controllers\v1\Admin\Communications\CallLogController;
 use App\Http\Controllers\v1\Admin\Communications\ConstituentPickerController;
 use App\Http\Controllers\v1\Admin\Communications\MailController;
+use App\Http\Controllers\v1\Admin\Communications\SegmentOptionsController;
 use App\Http\Controllers\v1\Admin\Communications\TaskController as CommunicationTaskController;
 use App\Http\Controllers\v1\Admin\ConstituentManagement\ConstituentController;
 use App\Http\Controllers\v1\Admin\ConstituentManagement\InstitutionController as ConstituentInstitutionController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\v1\Admin\Mentorship\MenteeController as AdminMentorship
 use App\Http\Controllers\v1\Admin\Mentorship\MentorController as AdminMentorshipMentorController;
 use App\Http\Controllers\v1\Admin\Networking\AlumniSearchController;
 use App\Http\Controllers\v1\Admin\Networking\ChannelController as AdminNetworkingChannelController;
+use App\Http\Controllers\v1\Admin\Networking\MemberController as AdminNetworkingMemberController;
 use App\Http\Controllers\v1\Admin\Notification\NotificationController;
 use App\Http\Controllers\v1\Admin\Projects\ProjectController;
 use App\Http\Controllers\v1\Admin\Reporting\ReportController;
@@ -35,10 +37,13 @@ use App\Http\Controllers\v1\Admin\Research\ResearchActivityController;
 use App\Http\Controllers\v1\Admin\Research\ResearchAssessmentController;
 use App\Http\Controllers\v1\Admin\Research\ResearchController;
 use App\Http\Controllers\v1\Admin\Research\ResearchRunController;
+use App\Http\Controllers\v1\Admin\Settings\InstitutionLogoController;
 use App\Http\Controllers\v1\Admin\Settings\SettingsController;
 use App\Http\Controllers\v1\Admin\Settings\WelcomeMessageController;
 use App\Http\Controllers\v1\Admin\SystemConfiguration\ConstituencyTypeController;
+use App\Http\Controllers\v1\Admin\SystemConfiguration\DepartmentController as AdminDepartmentController;
 use App\Http\Controllers\v1\Admin\SystemConfiguration\DonorTierController;
+use App\Http\Controllers\v1\Admin\SystemConfiguration\TertiaryInstitutionController as AdminTertiaryInstitutionController;
 use App\Http\Controllers\v1\Admin\UserManagement\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -85,6 +90,13 @@ Route::prefix('v1/admin')->group(function () {
         Route::get('/welcome-message', [WelcomeMessageController::class, 'show'])
             ->middleware(['permission:dashboard.read']);
         Route::patch('/welcome-message', [WelcomeMessageController::class, 'update'])
+            ->middleware(['permission:dashboard.update']);
+
+        // Institution-level, not personal - kept separate from /profile on purpose, same split
+        // as the welcome message above. Writes to the shared tertiary_institutions row (see
+        // InstitutionLogoService); match(patch/post) since multipart needs POST, same as 2fa/
+        // password/notifications above.
+        Route::match(['patch', 'post'], '/institution-logo', [InstitutionLogoController::class, 'update'])
             ->middleware(['permission:dashboard.update']);
     });
 
@@ -152,6 +164,30 @@ Route::prefix('v1/admin')->group(function () {
                 ->middleware(['permission:campaigns.read']);
             Route::post('/', [InstitutionController::class, 'store'])
                 ->middleware(['permission:campaigns.create']);
+        });
+
+        // Moderation of the platform-wide tertiary-institution/department reference lists;
+        // NHEF-only (tertiary_institutions.*/departments.* are never granted to Institution Admin).
+        Route::prefix('tertiary-institutions')->group(function () {
+            Route::get('/pending', [AdminTertiaryInstitutionController::class, 'pending'])
+                ->middleware(['permission:tertiary_institutions.read']);
+            Route::patch('/{uuid}', [AdminTertiaryInstitutionController::class, 'update'])
+                ->middleware(['permission:tertiary_institutions.update']);
+            Route::patch('/{uuid}/approve', [AdminTertiaryInstitutionController::class, 'approve'])
+                ->middleware(['permission:tertiary_institutions.update']);
+            Route::delete('/{uuid}/reject', [AdminTertiaryInstitutionController::class, 'reject'])
+                ->middleware(['permission:tertiary_institutions.update']);
+        });
+
+        Route::prefix('departments')->group(function () {
+            Route::get('/pending', [AdminDepartmentController::class, 'pending'])
+                ->middleware(['permission:departments.read']);
+            Route::patch('/{uuid}', [AdminDepartmentController::class, 'update'])
+                ->middleware(['permission:departments.update']);
+            Route::patch('/{uuid}/approve', [AdminDepartmentController::class, 'approve'])
+                ->middleware(['permission:departments.update']);
+            Route::delete('/{uuid}/reject', [AdminDepartmentController::class, 'reject'])
+                ->middleware(['permission:departments.update']);
         });
 
         Route::prefix('campaigns')->group(function () {
@@ -374,8 +410,8 @@ Route::prefix('v1/admin')->group(function () {
         });
 
         // Every route below is shared by both scopes (DashboardService branches internally on
-        // AdminScopeEnum::current()), except campaign-tracking (AdvanceImpact-only) and
-        // donation-intelligence (Institution-only).
+        // AdminScopeEnum::current(), or relies on tenant scoping for campaign-tracking), except
+        // donation-intelligence and engagement-score (Institution-only).
         Route::prefix('dashboard')->group(function () {
             Route::get('/national-snapshot', [AdminDashboardController::class, 'nationalSnapshot'])
                 ->middleware(['permission:dashboard.read']);
@@ -386,6 +422,8 @@ Route::prefix('v1/admin')->group(function () {
             Route::get('/institution-ranking', [AdminDashboardController::class, 'institutionRanking'])
                 ->middleware(['permission:dashboard.read']);
             Route::get('/donation-intelligence', [AdminDashboardController::class, 'donationIntelligence'])
+                ->middleware(['permission:dashboard.read']);
+            Route::get('/engagement-score', [AdminDashboardController::class, 'engagementScore'])
                 ->middleware(['permission:dashboard.read']);
             Route::get('/live-activity', [AdminDashboardController::class, 'liveActivity'])
                 ->middleware(['permission:dashboard.read', 'permission:audit_trail.read']);
@@ -696,6 +734,10 @@ Route::prefix('v1/admin')->group(function () {
         });
 
         Route::prefix('communications')->group(function () {
+            // Everything the "Send To" segmentation form needs for its dropdowns, in one call.
+            Route::get('/segment-options', [SegmentOptionsController::class, 'index'])
+                ->middleware(['permission:communications.read']);
+
             // Must be registered before /mails/{uuid}; otherwise these would be swallowed as a
             // wildcard mail uuid by the route below (same caution as events/overview).
             Route::get('/mails/dashboard', [MailController::class, 'dashboard'])
@@ -815,6 +857,14 @@ Route::prefix('v1/admin')->group(function () {
 
         Route::prefix('networking')->group(function () {
             Route::get('/alumni/search', [AlumniSearchController::class, 'index'])
+                ->middleware(['permission:networking.read']);
+            Route::get('/constituents', [AdminNetworkingChannelController::class, 'constituents'])
+                ->middleware(['permission:networking.read']);
+            Route::get('/members/{uuid}', [AdminNetworkingMemberController::class, 'show'])
+                ->middleware(['permission:networking.read']);
+            Route::get('/members/{uuid}/mentees', [AdminNetworkingMemberController::class, 'mentees'])
+                ->middleware(['permission:networking.read']);
+            Route::get('/members/{uuid}/mentors', [AdminNetworkingMemberController::class, 'mentors'])
                 ->middleware(['permission:networking.read']);
 
             // Must be registered before /channels/{uuid}; otherwise "browse" would be swallowed

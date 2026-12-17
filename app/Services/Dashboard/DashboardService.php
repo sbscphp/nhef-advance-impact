@@ -85,15 +85,15 @@ class DashboardService
     }
 
     /**
-     * NHEF-only: cross-institution active campaign progress. No Institution Admin equivalent
-     * exists on their dashboard (their own campaigns show only as a count, in snapshot()).
+     * NHEF sees active campaign progress across every institution; an Institution Admin sees the
+     * same card scoped to just their own institution's campaigns - CampaignInstitution's own
+     * tenant scope (BelongsToTenant) already restricts {@see self::$campaignInstitutionRepository}'s
+     * query automatically, so no extra scoping is needed here.
      *
      * @param  array<string, mixed>  $filters
      */
     public function campaignTracking(array $filters): LengthAwarePaginator
     {
-        $this->assertNhefScope('This dashboard card is only available to NHEF-level accounts.');
-
         $perPage = max(1, min((int) ($filters['per_page'] ?? 10), 100));
         $paginator = $this->campaignInstitutionRepository->paginateActiveTracking($filters, $perPage);
 
@@ -266,6 +266,39 @@ class DashboardService
             'alumni_donors' => $donorTypes['alumni'],
             'non_alumni_donors' => $donorTypes['non_alumni'],
             ...ViewerVisibility::money(['trend' => $this->donationTrend($filters)]),
+        ];
+    }
+
+    /**
+     * Institution-only "Engagement Score" donut. Bucket rules live in
+     * {@see UserRepositoryInterface::countByEngagementBucket()};
+     * the definitions below are returned so the FE legend never drifts from the query.
+     *
+     * @return array<string, mixed>
+     */
+    public function engagementScore(): array
+    {
+        $this->assertInstitutionScope('This dashboard card is only available to institution admins.');
+
+        $counts = $this->userRepository->countByEngagementBucket(now()->subMonths(12), now()->subDays(30));
+        $total = array_sum($counts);
+
+        $definitions = [
+            'high' => ['label' => 'High', 'definition' => 'At least two of: donated in the last 12 months, attended an event in the last 12 months, active on the platform in the last 30 days.'],
+            'medium' => ['label' => 'Medium', 'definition' => 'Exactly one of: donated in the last 12 months, attended an event in the last 12 months, active on the platform in the last 30 days.'],
+            'low' => ['label' => 'Low', 'definition' => 'No donation or event in the last 12 months and not active in the last 30 days, but active on the platform at some point in the last 12 months.'],
+            'inactive' => ['label' => 'Inactive', 'definition' => 'No donation, event attendance or platform activity in the last 12 months.'],
+        ];
+
+        return [
+            'total' => $total,
+            'buckets' => array_map(fn (string $key): array => [
+                'key' => $key,
+                'label' => $definitions[$key]['label'],
+                'count' => $counts[$key],
+                'percent' => $total > 0 ? round(($counts[$key] / $total) * 100, 1) : 0,
+                'definition' => $definitions[$key]['definition'],
+            ], array_keys($definitions)),
         ];
     }
 

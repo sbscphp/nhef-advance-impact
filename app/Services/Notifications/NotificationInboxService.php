@@ -121,9 +121,17 @@ class NotificationInboxService
      */
     private function listQuery(Model $recipient, array $validated): Builder|Relation
     {
+        $direction = strtolower((string) ($validated['sort_direction'] ?? 'desc')) === 'asc' ? 'asc' : 'desc';
         $query = $this->scopedQuery($recipient, $validated)
             ->with('notifiable')
-            ->latest();
+            ->when(
+                filled($validated['search'] ?? null),
+                fn ($query) => $query->where(function ($query) use ($validated) {
+                    $term = '%'.$validated['search'].'%';
+                    $query->where('data->title', 'like', $term)->orWhere('data->message', 'like', $term);
+                })
+            )
+            ->reorder('created_at', $direction);
         $this->applyReadStatusFilter($query, $validated);
         $this->applyCategoryFilter($query, $validated);
 

@@ -150,6 +150,13 @@ class RolesAndPermissionsSeeder extends Seeder
             ...$nhefExcluded,
             PermissionEnum::ROLES_DELETE,
             PermissionEnum::ADMINS_DELETE,
+            // Approving/rejecting a donor-submitted institution or department name into the
+            // platform-wide reference list is Super Admin only (2026-11-26), not shared with
+            // NHEF's plain "Admin" role - never institution-scoped either way (see $nhefExcluded).
+            PermissionEnum::TERTIARY_INSTITUTIONS_READ,
+            PermissionEnum::TERTIARY_INSTITUTIONS_UPDATE,
+            PermissionEnum::DEPARTMENTS_READ,
+            PermissionEnum::DEPARTMENTS_UPDATE,
         ]));
 
         // One-time corrections: `grant()`/givePermissionTo() only adds, never strips, so
@@ -196,6 +203,19 @@ class RolesAndPermissionsSeeder extends Seeder
                 PermissionEnum::DONATIONS_DELETE->value,
             ]);
 
+        // Institution/department reference-list moderation only (see the Admin grant above) -
+        // Super Admin only, stripped from Admin in case a prior seeder run already granted it.
+        Role::query()
+            ->where('name', RoleEnum::ADMIN->value)
+            ->where('guard_name', self::GUARD)
+            ->first()
+            ?->revokePermissionTo([
+                PermissionEnum::TERTIARY_INSTITUTIONS_READ->value,
+                PermissionEnum::TERTIARY_INSTITUTIONS_UPDATE->value,
+                PermissionEnum::DEPARTMENTS_READ->value,
+                PermissionEnum::DEPARTMENTS_UPDATE->value,
+            ]);
+
         // Fail closed: only tenant-scoped modules, never delete. Left off: custom fields.
         // roles.* IS granted: an institution admin may manage custom roles, scoped by
         // RoleService to rows where `institution_id` matches their own (the shared "Institution
@@ -223,6 +243,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionEnum::CAMPAIGNS_CREATE_STANDARD,
             PermissionEnum::CAMPAIGNS_CREATE_NATIONAL_GIVING_DAY,
             PermissionEnum::CAMPAIGNS_READ,
+            PermissionEnum::CAMPAIGNS_UPDATE,
             PermissionEnum::PLEDGES_READ,
             PermissionEnum::ADMINS_CREATE,
             PermissionEnum::ADMINS_READ,
@@ -242,6 +263,7 @@ class RolesAndPermissionsSeeder extends Seeder
             PermissionEnum::NETWORKING_CREATE,
             PermissionEnum::NETWORKING_READ,
             PermissionEnum::NETWORKING_UPDATE,
+            PermissionEnum::NETWORKING_DELETE,
             PermissionEnum::CRM_CREATE,
             PermissionEnum::CRM_READ,
             PermissionEnum::CRM_UPDATE,

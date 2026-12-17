@@ -59,7 +59,9 @@ use App\Repositories\Contracts\Donation\DonationRepositoryInterface;
 use App\Repositories\Contracts\Event\EventRepositoryInterface;
 use App\Repositories\Contracts\Event\EventTicketTypeRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeInstallmentRepositoryInterface;
+use App\Repositories\Contracts\Pledge\PledgePaymentRepositoryInterface;
 use App\Repositories\Contracts\Pledge\PledgeRepositoryInterface;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
 use App\Services\Communications\CallLogService;
 use App\Services\Communications\MailService;
@@ -136,6 +138,45 @@ class DemoDataSeeder extends Seeder
         'Bayero University Kano',
     ];
 
+    /**
+     * Made-up names for each institution's seeded Networking Forum channel, picked by position
+     * in {@see self::INSTITUTION_NAMES} (not the real institution name) - a generic "Common Room"
+     * feel reads better in a demo than "<University> Alumni Forum" repeated ten times.
+     *
+     * @var list<string>
+     */
+    private const NETWORKING_FORUM_NAMES = [
+        'The Common Room',
+        'Open Floor',
+        'The Roundtable',
+        'The Think Tank',
+        'Reunion Hall',
+        'The Quad',
+        'Legacy Lounge',
+        'The Gathering Place',
+        'The Assembly',
+        'The Fireside',
+    ];
+
+    /**
+     * Made-up names for each institution's seeded Networking Community channel, same
+     * positional-pick convention as {@see self::NETWORKING_FORUM_NAMES}.
+     *
+     * @var list<string>
+     */
+    private const NETWORKING_COMMUNITY_NAMES = [
+        'The Impact Circle',
+        'Changemakers Collective',
+        'Pay It Forward Network',
+        'The Ripple Effect',
+        'Hands That Give',
+        'The Legacy Fund Circle',
+        'Giving Tree Collective',
+        'The Bridge Builders',
+        'Forward Together',
+        'The Kindred Circle',
+    ];
+
     /** @var array<string, float> country_of_residence weighting; must sum to 1.0 */
     private const COUNTRY_WEIGHTS = [
         'Nigeria' => 0.70,
@@ -155,6 +196,8 @@ class DemoDataSeeder extends Seeder
     private PledgeRepositoryInterface $pledgeRepository;
 
     private PledgeInstallmentRepositoryInterface $installmentRepository;
+
+    private PledgePaymentRepositoryInterface $pledgePaymentRepository;
 
     private CampaignService $campaignService;
 
@@ -184,6 +227,7 @@ class DemoDataSeeder extends Seeder
         $this->paymentRepository = app(DonationPaymentRepositoryInterface::class);
         $this->pledgeRepository = app(PledgeRepositoryInterface::class);
         $this->installmentRepository = app(PledgeInstallmentRepositoryInterface::class);
+        $this->pledgePaymentRepository = app(PledgePaymentRepositoryInterface::class);
         $this->campaignService = app(CampaignService::class);
         $this->mentorshipService = app(MentorshipService::class);
         $this->request = Request::create('/', 'POST');
@@ -249,6 +293,12 @@ class DemoDataSeeder extends Seeder
                 $this->createDonationsForCampaign($campaign, $constituents, rand(10, 18));
                 $this->createPledgesForCampaign($campaign, $constituents, rand(3, 6));
             }
+
+            // CustomerSeeder's fixed demo/QA login (nhef-customer-1|2@yopmail.com) is a separate
+            // account from $constituents above, so it never otherwise gets a donation of its own
+            // - leaving its personal "Recognition Wall" view empty even though the institution's
+            // own leaderboard is full of other donors.
+            $this->donateAsFixedDemoAccount($institution, $campaigns);
 
             $events = $this->createEvents($institution, $admin);
             foreach ($events as $event) {
@@ -410,7 +460,9 @@ class DemoDataSeeder extends Seeder
                 // Required for all three constituent types in the real registration flow
                 // (CustomerRegisterRequest: "Required across all three 'Sign Up as' flavours").
                 'tertiary_institution_id' => $tertiaryInstitutionId,
-                'department' => $type !== ConstituentTypeEnum::ORGANIZATION ? $this->fakerName('randomElement', [['Computer Science', 'Economics', 'Law', 'Medicine', 'Mechanical Engineering', 'Mass Communication', 'Accounting', 'Political Science']]) : null,
+                'department_id' => $type !== ConstituentTypeEnum::ORGANIZATION
+                    ? app(DepartmentRepositoryInterface::class)->findOrCreateByName($this->fakerName('randomElement', [['Computer Science', 'Economics', 'Law', 'Medicine', 'Mechanical Engineering', 'Mass Communication', 'Accounting', 'Political Science']]))->id
+                    : null,
                 'year_of_graduation' => $type === ConstituentTypeEnum::ALUMNI ? rand(1995, 2023) : null,
                 'degree_earned' => $type === ConstituentTypeEnum::ALUMNI ? $this->fakerName('randomElement', [['B.Sc', 'B.A', 'B.Eng', 'LLB', 'MBBS', 'M.Sc']]) : null,
                 'employment_status' => $type !== ConstituentTypeEnum::ORGANIZATION ? $this->fakerName('randomElement', [['Employed', 'Self-employed', 'Unemployed', 'Retired']]) : null,
@@ -464,6 +516,79 @@ class DemoDataSeeder extends Seeder
         }
 
         return $campaigns;
+    }
+
+    /**
+     * CustomerSeeder's own two fixed login emails, keyed by the institution each one belongs to.
+     * Every other institution gets its own new `demo-customer-{slug}@yopmail.com` instead (see
+     * {@see self::resolveFixedDemoCustomer()}), the same always-named, always-same-password
+     * convention {@see self::resolveInstitutionAdmin()} already uses for admins.
+     *
+     * @var array<string, string>
+     */
+    private const FIXED_DEMO_DONOR_EMAILS = [
+        'University of Lagos' => 'nhef-customer-1@yopmail.com',
+        'University of Ibadan' => 'nhef-customer-2@yopmail.com',
+    ];
+
+    /**
+     * @param  list<Campaign>  $campaigns
+     */
+    private function donateAsFixedDemoAccount(Institution $institution, array $campaigns): void
+    {
+        $email = self::FIXED_DEMO_DONOR_EMAILS[$institution->name] ?? null;
+        $donor = $email !== null
+            ? User::where('email', $email)->first()
+            : $this->resolveFixedDemoCustomer($institution);
+
+        if (! $donor instanceof User) {
+            return;
+        }
+
+        foreach ($campaigns as $campaign) {
+            $this->createDonationsForCampaign($campaign, [$donor], 1, spreadDays: 30);
+        }
+    }
+
+    /**
+     * Every institution without one of CustomerSeeder's two fixed logins gets its own real,
+     * always-the-same donor account instead - same naming convention as
+     * {@see self::resolveInstitutionAdmin()}'s `demo-admin-{slug}@yopmail.com`.
+     */
+    private function resolveFixedDemoCustomer(Institution $institution): User
+    {
+        $slug = Str::slug($institution->name);
+        $email = "demo-customer-{$slug}@yopmail.com";
+
+        $customer = User::firstOrCreate(
+            ['email' => $email],
+            [
+                'firstname' => $institution->name,
+                'lastname' => 'Donor',
+                'phone_number' => $this->nigerianPhoneNumber(),
+                'country_code' => '+234',
+                '2fa' => false,
+                'is_active' => true,
+                'can_login' => true,
+                'password' => Hash::make(self::PASSWORD),
+                'constituent_type' => ConstituentTypeEnum::ALUMNI->value,
+                'tertiary_institution_id' => $institution->tertiary_institution_id,
+                'department_id' => app(DepartmentRepositoryInterface::class)->findOrCreateByName('Computer Science')->id,
+                'year_of_graduation' => 2015,
+                'degree_earned' => 'B.Sc',
+                'employment_status' => 'Employed',
+                'status' => 'active',
+                'email_verified_at' => now(),
+                'onboarded_at' => now(),
+                'last_active_at' => now(),
+            ]
+        );
+
+        if ($customer->roles()->count() === 0) {
+            $customer->syncRoles([eRole::CUSTOMER->value]);
+        }
+
+        return $customer;
     }
 
     /**
@@ -585,6 +710,27 @@ class DemoDataSeeder extends Seeder
                 if ($sequence <= $paidInstallments) {
                     $this->installmentRepository->markPaid($installment);
                     $this->pledgeRepository->incrementAmountPaid($pledge, (string) $perInstallment);
+
+                    // A paid installment with no backing PledgePayment row: pledge_payments was
+                    // empty platform-wide before this - no payment history, no receipt, no
+                    // institution-payment-received notification, nothing for anything built on
+                    // top of it to show. Mirrors PledgeService::settleSuccessfulPayment()'s own
+                    // shape (paid_at before now(), unlike markPaid()'s own always-"now").
+                    $payment = $this->pledgePaymentRepository->create([
+                        'pledge_id' => $pledge->id,
+                        'pledge_installment_id' => $installment->id,
+                        'user_id' => $donor->id,
+                        'amount' => $perInstallment,
+                        'currency' => 'NGN',
+                        'method' => 'card',
+                        'gateway' => 'paystack',
+                        'gateway_reference' => 'DEMO_'.strtoupper(Str::random(20)),
+                        'status' => PaymentStatusEnum::PENDING->value,
+                        'created_at' => $dueDate,
+                        'updated_at' => $dueDate,
+                    ]);
+                    $this->pledgePaymentRepository->markSuccessful($payment, ['paid_at' => $dueDate]);
+                    $this->campaignRepository->incrementRaisedAmount($campaign, (string) $perInstallment);
                 }
             }
 
@@ -878,8 +1024,13 @@ class DemoDataSeeder extends Seeder
             return;
         }
 
+        $nameIndex = array_search($institution->name, self::INSTITUTION_NAMES, true);
+        $nameIndex = $nameIndex === false ? 0 : $nameIndex;
+        $forumName = self::NETWORKING_FORUM_NAMES[$nameIndex % count(self::NETWORKING_FORUM_NAMES)];
+        $communityName = self::NETWORKING_COMMUNITY_NAMES[$nameIndex % count(self::NETWORKING_COMMUNITY_NAMES)];
+
         $forum = NetworkingChannel::firstOrCreate(
-            ['type' => NetworkingChannelTypeEnum::FORUM->value, 'name' => $institution->name.' Alumni Forum'],
+            ['type' => NetworkingChannelTypeEnum::FORUM->value, 'name' => $forumName],
             [
                 'institution_id' => $institution->id,
                 'description' => 'Open discussion space for '.$institution->name.' alumni.',
@@ -888,7 +1039,7 @@ class DemoDataSeeder extends Seeder
         );
 
         $community = NetworkingChannel::firstOrCreate(
-            ['type' => NetworkingChannelTypeEnum::COMMUNITY->value, 'name' => $institution->name.' Giving Circle'],
+            ['type' => NetworkingChannelTypeEnum::COMMUNITY->value, 'name' => $communityName],
             [
                 'institution_id' => $institution->id,
                 'description' => 'A space for '.$institution->name.' alumni to coordinate giving and mentorship.',
@@ -1079,6 +1230,13 @@ class DemoDataSeeder extends Seeder
             'contact_user_uuid' => $contacts[0]->uuid,
             'log_type' => CommunicationLogTypeEnum::PHONE->value,
             'summary' => 'Called to thank them for their continued support and discuss this year\'s priorities.',
+            'phone_number' => $this->nigerianPhoneNumber(),
+        ], $admin, $this->request);
+
+        $callLogService->create([
+            'contact_user_uuid' => $contacts[2]->uuid,
+            'log_type' => CommunicationLogTypeEnum::SMS->value,
+            'summary' => 'Sent a reminder about the upcoming giving day and asked if they had any questions.',
             'phone_number' => $this->nigerianPhoneNumber(),
         ], $admin, $this->request);
 
