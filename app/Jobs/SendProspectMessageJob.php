@@ -13,6 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 /** Sends one composed prospect message and marks it sent; see ProspectService::composeMessage(). */
 class SendProspectMessageJob implements ShouldQueue
@@ -32,6 +33,11 @@ class SendProspectMessageJob implements ShouldQueue
             return;
         }
 
+        // Already marked failed or cancelled: a late worker must not send it anyway.
+        if ($message->status !== ProspectMessageStatusEnum::SCHEDULED->value) {
+            return;
+        }
+
         // Scheduled before the constituent was deleted: never email a deleted account.
         if ($message->prospect->isArchived()) {
             $message->forceFill(['status' => ProspectMessageStatusEnum::CANCELLED->value])->save();
@@ -48,13 +54,20 @@ class SendProspectMessageJob implements ShouldQueue
                 $theme,
                 $message->subject,
                 $message->body,
+                $message->banner_url,
             ));
 
             $message->forceFill([
                 'status' => ProspectMessageStatusEnum::SENT->value,
                 'sent_at' => now(),
+                'failure_reason' => null,
             ])->save();
         } catch (\Throwable $th) {
+            $message->forceFill([
+                'status' => ProspectMessageStatusEnum::FAILED->value,
+                'failure_reason' => Str::limit($th->getMessage(), 500),
+            ])->save();
+
             Log::warning('Prospect message email failed.', [
                 'prospect_message_uuid' => $message->uuid,
                 'exception' => $th::class,

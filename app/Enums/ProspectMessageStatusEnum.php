@@ -8,6 +8,7 @@ enum ProspectMessageStatusEnum: string
     case SCHEDULED = 'scheduled';
     case SENT = 'sent';
     case CANCELLED = 'cancelled';
+    case FAILED = 'failed';
 
     /** @return list<string> */
     public static function values(): array

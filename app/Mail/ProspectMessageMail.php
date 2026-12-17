@@ -20,6 +20,7 @@ class ProspectMessageMail extends Mailable
         public readonly Theme $mailTheme,
         public readonly string $messageSubject,
         public readonly string $bodyHtml,
+        public readonly ?string $bannerUrl = null,
     ) {}
 
     public function envelope(): Envelope
@@ -37,6 +38,7 @@ class ProspectMessageMail extends Mailable
                 'campaignName' => $this->messageSubject,
                 'recipientName' => $this->recipientName,
                 'bodyHtml' => $this->bodyHtml,
+                'bannerUrl' => $this->bannerUrl,
                 'theme' => $this->mailTheme,
             ],
         );
