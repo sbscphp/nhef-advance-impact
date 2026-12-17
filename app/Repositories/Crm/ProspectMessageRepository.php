@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Crm;
 
+use App\Http\Requests\Concerns\ListingFilterRules;
 use App\Models\ProspectMessage;
 use App\Repositories\Contracts\Crm\ProspectMessageRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -39,10 +40,19 @@ class ProspectMessageRepository implements ProspectMessageRepositoryInterface
 
     public function paginateForProspect(int $prospectId, array $filters, int $perPage): LengthAwarePaginator
     {
-        return ProspectMessage::query()
+        $query = ProspectMessage::query()
             ->with(['sender'])
             ->where('prospect_id', $prospectId)
-            ->orderByDesc('created_at')
-            ->paginate($perPage);
+            ->when(
+                filled($filters['search'] ?? null),
+                fn ($query) => $query->where('subject', 'like', '%'.$filters['search'].'%')
+            );
+
+        ListingFilterRules::applyResolvedDateRange($query, $filters, 'created_at');
+        ListingFilterRules::applySort($query, $filters, [
+            'created_at' => fn ($query, string $direction) => $query->orderBy('created_at', $direction),
+        ], 'created_at');
+
+        return $query->paginate($perPage);
     }
 }
