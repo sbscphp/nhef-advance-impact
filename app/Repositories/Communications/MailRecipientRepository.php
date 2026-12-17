@@ -73,8 +73,17 @@ class MailRecipientRepository implements MailRecipientRepositoryInterface
             ->when(
                 filled($filters['filters']['status'] ?? null),
                 fn ($query) => $query->where('status', $filters['filters']['status'])
+            )
+            ->when(
+                filled($filters['search'] ?? null),
+                fn ($query) => $query->where(function ($query) use ($filters) {
+                    $term = '%'.$filters['search'].'%';
+                    $query->where('email', 'like', $term)
+                        ->orWhereHas('user', fn ($q) => $q->where('firstname', 'like', $term)->orWhere('lastname', 'like', $term));
+                })
             );
 
+        ListingFilterRules::applyResolvedDateRange($query, $filters, 'created_at');
         ListingFilterRules::applySort($query, $filters, [], 'created_at');
 
         return $query;

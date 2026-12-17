@@ -43,6 +43,10 @@ class EventRegistrationRepository implements EventRegistrationRepositoryInterfac
             ->when(
                 filled($filters['status'] ?? null),
                 fn ($query) => $query->where('event_registrations.status', $filters['status'])
+            )
+            ->when(
+                filled($filters['search'] ?? null),
+                fn ($query) => $query->whereHas('event', fn ($q) => $q->where('title', 'like', '%'.$filters['search'].'%'))
             );
 
         ListingFilterRules::applyResolvedDateRange($query, $filters, 'event_registrations.created_at');

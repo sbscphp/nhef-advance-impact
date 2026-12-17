@@ -57,8 +57,33 @@ class NetworkingChannelRepository implements NetworkingChannelRepositoryInterfac
             $query->where('type', $filters['type']);
         }
 
+        // Direct messages have no name, so search also matches the other members' names.
+        $query->when(
+            filled($filters['search'] ?? null),
+            fn ($query) => $query->where(function ($query) use ($filters, $userId) {
+                $term = '%'.$filters['search'].'%';
+                $query->where('networking_channels.name', 'like', $term)
+                    ->orWhereHas('members', fn ($q) => $q->where('users.id', '!=', $userId)
+                        ->where(fn ($q) => $q->where('firstname', 'like', $term)->orWhere('lastname', 'like', $term)));
+            })
+        );
+
+        ListingFilterRules::applyResolvedDateRange($query, $filters, 'networking_channels.created_at');
+
+        if (filled($filters['sort_by'] ?? null)) {
+            ListingFilterRules::applySort($query, $filters, [
+                'name' => fn ($query, string $direction) => $query->orderBy('networking_channels.name', $direction),
+                'created_at' => fn ($query, string $direction) => $query->orderBy('networking_channels.created_at', $direction),
+                'members_count' => fn ($query, string $direction) => $query->orderBy('members_count', $direction),
+            ]);
+
+            return $query->paginate($perPage);
+        }
+
+        $direction = strtolower((string) ($filters['sort_direction'] ?? 'desc')) === 'asc' ? 'asc' : 'desc';
+
         return $query
-            ->orderByDesc(DB::raw('COALESCE(last_activity_at, networking_channels.created_at)'))
+            ->orderBy(DB::raw('COALESCE(last_activity_at, networking_channels.created_at)'), $direction)
             ->paginate($perPage);
     }
 
