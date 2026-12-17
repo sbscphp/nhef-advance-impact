@@ -49,7 +49,8 @@ class ProspectService
     public function create(array $payload, Admin $actor, Request $request): Prospect
     {
         $assignedAdmin = $this->resolveAdmin((string) $payload['assign_to']);
-        $constituent = $this->resolveConstituent($payload['user_uuid'] ?? null);
+        $constituent = $this->resolveConstituent($payload['user_uuid'] ?? null)
+            ?? $this->userRepository->findByEmail((string) $payload['email']);
         $enteredAt = now();
 
         $prospect = $this->prospectRepository->create([

@@ -96,7 +96,7 @@ class Prospect extends Model
             return 0;
         }
 
-        return self::daysBetween($this->stage_entered_at, now());
+        return self::daysBetween($this->stage_entered_at, $this->archived_at ?? now());
     }
 
     private static function daysBetween(CarbonInterface $start, CarbonInterface $end): int

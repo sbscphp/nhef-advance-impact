@@ -2,12 +2,16 @@
 
 namespace App\Repositories\Crm;
 
+use App\Enums\ProspectMessageStatusEnum;
 use App\Enums\ProspectPipelineStageEnum;
 use App\Http\Requests\Concerns\ListingFilterRules;
 use App\Models\Prospect;
+use App\Models\ProspectMessage;
+use App\Models\Scopes\TenantScope;
 use App\Repositories\Contracts\Crm\ProspectRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class ProspectRepository implements ProspectRepositoryInterface
 {
@@ -70,10 +74,29 @@ class ProspectRepository implements ProspectRepositoryInterface
 
     public function archiveForUser(int $userId, string $reason): int
     {
-        return Prospect::query()
+        // Every institution's prospects for this person, not just the deleting admin's tenant.
+        $prospectIds = Prospect::query()
+            ->withoutGlobalScope(TenantScope::class)
             ->where('user_id', $userId)
             ->whereNull('archived_at')
-            ->update(['archived_at' => now(), 'archived_reason' => $reason]);
+            ->pluck('id');
+
+        if ($prospectIds->isEmpty()) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($prospectIds, $reason): int {
+            ProspectMessage::query()
+                ->withoutGlobalScopes()
+                ->whereIn('prospect_id', $prospectIds)
+                ->where('status', ProspectMessageStatusEnum::SCHEDULED->value)
+                ->update(['status' => ProspectMessageStatusEnum::CANCELLED->value]);
+
+            return Prospect::query()
+                ->withoutGlobalScope(TenantScope::class)
+                ->whereIn('id', $prospectIds)
+                ->update(['archived_at' => now(), 'archived_reason' => $reason]);
+        });
     }
 
     public function kanban(): Collection
