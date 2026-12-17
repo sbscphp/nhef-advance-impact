@@ -25,7 +25,7 @@ class ProspectMessageRepository implements ProspectMessageRepositoryInterface
     public function findByUuidForProspect(int $prospectId, string $uuid): ?ProspectMessage
     {
         return ProspectMessage::query()
-            ->with(['sender'])
+            ->with(['sender', 'prospect'])
             ->where('prospect_id', $prospectId)
             ->where('uuid', $uuid)
             ->first();
@@ -41,7 +41,7 @@ class ProspectMessageRepository implements ProspectMessageRepositoryInterface
     public function paginateForProspect(int $prospectId, array $filters, int $perPage): LengthAwarePaginator
     {
         $query = ProspectMessage::query()
-            ->with(['sender'])
+            ->with(['sender', 'prospect'])
             ->where('prospect_id', $prospectId)
             ->when(
                 filled($filters['search'] ?? null),
