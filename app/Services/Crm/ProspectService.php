@@ -352,6 +352,7 @@ class ProspectService
         ]);
 
         $message->setRelation('sender', $actor);
+        $message->setRelation('prospect', $prospect);
 
         // Always queued, never sent inline; status only flips once a worker runs the job.
         if ($isImmediate) {
