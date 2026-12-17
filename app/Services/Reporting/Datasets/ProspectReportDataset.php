@@ -29,6 +29,7 @@ class ProspectReportDataset implements ReportDatasetInterface
             'Pipeline' => [
                 ['key' => 'lead_source', 'label' => 'Lead Source', 'type' => 'string'],
                 ['key' => 'stage', 'label' => 'Pipeline Stage', 'type' => 'string'],
+                ['key' => 'status', 'label' => 'Status', 'type' => 'string'],
                 ['key' => 'estimated_value', 'label' => 'Estimated Value', 'type' => 'number'],
                 ['key' => 'currency', 'label' => 'Currency', 'type' => 'string'],
                 ['key' => 'assigned_admin', 'label' => 'Assigned Admin', 'type' => 'string'],
@@ -67,6 +68,7 @@ class ProspectReportDataset implements ReportDatasetInterface
             'institution_name' => $record->institution?->name,
             'lead_source' => $record->lead_source,
             'stage' => $record->stage,
+            'status' => $record->isArchived() ? 'Archived: '.($record->archivedReason()?->label() ?? 'archived') : 'Active',
             'estimated_value' => (string) $record->estimated_value,
             'currency' => $record->currency,
             'assigned_admin' => $record->assignedAdmin?->displayName(),

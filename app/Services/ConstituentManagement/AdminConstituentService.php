@@ -6,6 +6,7 @@ use App\Enums\AuditActionEnum;
 use App\Enums\ConstituentStatusEnum;
 use App\Enums\ConstituentTypeEnum;
 use App\Enums\ModuleEnums;
+use App\Enums\ProspectArchiveReasonEnum;
 use App\Enums\UserTypeEnum;
 use App\Exceptions\ApiException;
 use App\Helpers\GeneralHelper;
@@ -18,6 +19,7 @@ use App\Models\Institution;
 use App\Models\Pledge;
 use App\Models\User;
 use App\Notifications\GenericDatabaseNotification;
+use App\Repositories\Contracts\Crm\ProspectRepositoryInterface;
 use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationPaymentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationRepositoryInterface;
@@ -45,6 +47,7 @@ class AdminConstituentService
         private readonly NotificationDispatchService $notificationDispatchService,
         private readonly InstitutionRepositoryInterface $institutionRepository,
         private readonly DepartmentRepositoryInterface $departmentRepository,
+        private readonly ProspectRepositoryInterface $prospectRepository,
     ) {}
 
     /**
@@ -387,13 +390,14 @@ class AdminConstituentService
         $user->tokens()->delete();
         $this->userRepository->update($user, ['is_active' => false, 'can_login' => false]);
         $this->userRepository->delete($user);
+        $archivedProspects = $this->prospectRepository->archiveForUser($user->id, ProspectArchiveReasonEnum::CONSTITUENT_DELETED->value);
 
         GeneralHelper::storeAuditLog(
             UserTypeEnum::ADMIN,
             AuditActionEnum::CONSTITUENT_DELETED,
             $request,
             $actor->uuid,
-            ['user_uuid' => $userUuid, 'name' => $userName],
+            ['user_uuid' => $userUuid, 'name' => $userName, 'archived_prospects' => $archivedProspects],
             $actor->displayName().' deleted a constituent: '.$userName.'.',
             User::class,
             $userUuid,

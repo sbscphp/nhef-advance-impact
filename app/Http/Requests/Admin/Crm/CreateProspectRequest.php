@@ -22,6 +22,7 @@ class CreateProspectRequest extends ApiFormRequest
             'estimated_value' => ['required', 'numeric', 'min:0'],
             'currency' => ['sometimes', 'nullable', Rule::in(CurrencyEnum::values())],
             'assign_to' => ['required', 'uuid', 'exists:admins,uuid'],
+            'user_uuid' => ['sometimes', 'nullable', 'uuid'],
         ];
     }
 

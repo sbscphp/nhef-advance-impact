@@ -38,6 +38,17 @@ class ProspectResource extends JsonResource
                 'uuid' => $this->creator->uuid,
                 'name' => $this->creator->displayName(),
             ]),
+            'constituent' => $this->whenLoaded('user', fn () => $this->user === null ? null : [
+                'uuid' => $this->user->uuid,
+                'name' => $this->user->displayName(),
+                'deleted' => $this->user->trashed(),
+            ]),
+            'archived' => $this->isArchived(),
+            'archived_at' => $this->archived_at?->toIso8601String(),
+            'archived_reason' => $this->archivedReason() === null ? null : [
+                'value' => $this->archivedReason()->value,
+                'label' => $this->archivedReason()->label(),
+            ],
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

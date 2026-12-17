@@ -18,12 +18,14 @@ use App\Models\Prospect;
 use App\Models\ProspectCallLog;
 use App\Models\ProspectInvite;
 use App\Models\ProspectMessage;
+use App\Models\User;
 use App\Repositories\Contracts\Admin\AdminRepositoryInterface;
 use App\Repositories\Contracts\Crm\ProspectCallLogRepositoryInterface;
 use App\Repositories\Contracts\Crm\ProspectInviteRepositoryInterface;
 use App\Repositories\Contracts\Crm\ProspectMessageRepositoryInterface;
 use App\Repositories\Contracts\Crm\ProspectRepositoryInterface;
 use App\Repositories\Contracts\Crm\ProspectStageHistoryRepositoryInterface;
+use App\Repositories\Contracts\User\UserRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -38,6 +40,7 @@ class ProspectService
         private readonly ProspectMessageRepositoryInterface $messageRepository,
         private readonly ProspectStageHistoryRepositoryInterface $stageHistoryRepository,
         private readonly AdminRepositoryInterface $adminRepository,
+        private readonly UserRepositoryInterface $userRepository,
     ) {}
 
     /**
@@ -46,6 +49,7 @@ class ProspectService
     public function create(array $payload, Admin $actor, Request $request): Prospect
     {
         $assignedAdmin = $this->resolveAdmin((string) $payload['assign_to']);
+        $constituent = $this->resolveConstituent($payload['user_uuid'] ?? null);
         $enteredAt = now();
 
         $prospect = $this->prospectRepository->create([
@@ -53,6 +57,7 @@ class ProspectService
             'last_name' => $payload['last_name'],
             'email' => $payload['email'],
             'phone' => $payload['phone'] ?? null,
+            'user_id' => $constituent?->id,
             'lead_source' => $payload['lead_source'],
             'estimated_value' => $payload['estimated_value'],
             'currency' => $payload['currency'] ?? 'NGN',
@@ -69,6 +74,7 @@ class ProspectService
         ]);
 
         $prospect->setRelation('assignedAdmin', $assignedAdmin);
+        $prospect->setRelation('user', $constituent);
 
         GeneralHelper::storeAuditLog(
             UserTypeEnum::ADMIN,
@@ -91,7 +97,7 @@ class ProspectService
      */
     public function update(string $uuid, array $payload, Admin $actor, Request $request): Prospect
     {
-        $prospect = $this->findForAdmin($uuid);
+        $prospect = $this->findWritableForAdmin($uuid);
 
         $data = array_filter([
             'first_name' => $payload['first_name'] ?? null,
@@ -136,6 +142,18 @@ class ProspectService
         return $prospect;
     }
 
+    /** Archived prospects stay readable, but nothing can be added to or changed on them. */
+    public function findWritableForAdmin(string $uuid): Prospect
+    {
+        $prospect = $this->findForAdmin($uuid);
+
+        if ($prospect->isArchived()) {
+            throw new ApiException(Prospect::ARCHIVED_MESSAGE, 422);
+        }
+
+        return $prospect;
+    }
+
     /**
      * @param  array<string, mixed>  $filters
      */
@@ -156,7 +174,7 @@ class ProspectService
 
     public function changeStage(string $uuid, string $stage, Admin $actor, Request $request): Prospect
     {
-        $prospect = $this->findForAdmin($uuid);
+        $prospect = $this->findWritableForAdmin($uuid);
 
         if (! in_array($stage, ProspectPipelineStageEnum::values(), true)) {
             throw new ApiException('Invalid pipeline stage.', 422);
@@ -198,7 +216,7 @@ class ProspectService
      */
     public function logCall(string $uuid, array $payload, Admin $actor, Request $request): ProspectCallLog
     {
-        $prospect = $this->findForAdmin($uuid);
+        $prospect = $this->findWritableForAdmin($uuid);
 
         $call = $this->callLogRepository->create([
             'prospect_id' => $prospect->id,
@@ -255,7 +273,7 @@ class ProspectService
      */
     public function sendInvite(string $uuid, array $payload, Admin $actor, Request $request): ProspectInvite
     {
-        $prospect = $this->findForAdmin($uuid);
+        $prospect = $this->findWritableForAdmin($uuid);
         $inviteType = $payload['invite_type'];
 
         $invite = $this->inviteRepository->create([
@@ -316,7 +334,7 @@ class ProspectService
      */
     public function composeMessage(string $uuid, array $payload, Admin $actor, Request $request): ProspectMessage
     {
-        $prospect = $this->findForAdmin($uuid);
+        $prospect = $this->findWritableForAdmin($uuid);
 
         $bannerUrl = FileUploadHelper::smartSingleFileUpload($payload['banner'] ?? null, 'crm/message-banners');
         $sendAt = Carbon::parse($payload['send_date']);
@@ -378,6 +396,21 @@ class ProspectService
         }
 
         return $message;
+    }
+
+    private function resolveConstituent(?string $uuid): ?User
+    {
+        if (! filled($uuid)) {
+            return null;
+        }
+
+        $user = $this->userRepository->findByUuid((string) $uuid);
+
+        if (! $user instanceof User) {
+            throw new ApiException('The selected constituent does not exist.', 422);
+        }
+
+        return $user;
     }
 
     private function resolveAdmin(string $uuid): Admin

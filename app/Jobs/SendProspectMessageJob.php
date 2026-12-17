@@ -32,6 +32,13 @@ class SendProspectMessageJob implements ShouldQueue
             return;
         }
 
+        // Scheduled before the constituent was deleted: never email a deleted account.
+        if ($message->prospect->isArchived()) {
+            Log::info('Prospect message skipped: prospect is archived.', ['prospect_message_uuid' => $message->uuid]);
+
+            return;
+        }
+
         try {
             $theme = $themeResolver->resolveForMail();
 
