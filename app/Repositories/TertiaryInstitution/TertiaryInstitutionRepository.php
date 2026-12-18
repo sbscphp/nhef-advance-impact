@@ -6,6 +6,7 @@ use App\Enums\InstitutionStatusEnum;
 use App\Exceptions\ApiException;
 use App\Models\TertiaryInstitution;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class TertiaryInstitutionRepository implements TertiaryInstitutionRepositoryInterface
@@ -32,6 +33,17 @@ class TertiaryInstitutionRepository implements TertiaryInstitutionRepositoryInte
             )
             ->orderBy('name')
             ->paginate($perPage);
+    }
+
+    public function listVerified(?string $search): Collection
+    {
+        return TertiaryInstitution::query()
+            ->where('is_verified', true)
+            ->when(filled($search), fn ($builder) => $builder->where(fn ($inner) => $inner
+                ->where('name', 'like', '%'.$search.'%')
+                ->orWhere('abbreviation', 'like', '%'.$search.'%')))
+            ->orderBy('name')
+            ->get();
     }
 
     public function paginateOnboarded(array $filters, int $perPage): LengthAwarePaginator

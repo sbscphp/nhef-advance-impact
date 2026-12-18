@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Repositories\Admin\AdminRepository;
+use App\Repositories\AdvanceBoulevard\ComplimentaryTrainingRepository;
 use App\Repositories\AdvanceBoulevard\ContactMessageRepository;
 use App\Repositories\AdvanceBoulevard\NewsletterSubscriberRepository;
 use App\Repositories\AdvanceBoulevard\TrainingBookingRepository;
@@ -23,6 +24,7 @@ use App\Repositories\Communications\MailRecipientRepository;
 use App\Repositories\Communications\MailRepository;
 use App\Repositories\ConstituencyType\ConstituencyTypeRepository;
 use App\Repositories\Contracts\Admin\AdminRepositoryInterface;
+use App\Repositories\Contracts\AdvanceBoulevard\ComplimentaryTrainingRepositoryInterface;
 use App\Repositories\Contracts\AdvanceBoulevard\ContactMessageRepositoryInterface;
 use App\Repositories\Contracts\AdvanceBoulevard\NewsletterSubscriberRepositoryInterface;
 use App\Repositories\Contracts\AdvanceBoulevard\TrainingBookingRepositoryInterface;
@@ -53,6 +55,7 @@ use App\Repositories\Contracts\Crm\ProspectRepositoryInterface;
 use App\Repositories\Contracts\Crm\ProspectStageHistoryRepositoryInterface;
 use App\Repositories\Contracts\CustomField\CustomFieldDefinitionRepositoryInterface;
 use App\Repositories\Contracts\CustomField\CustomFieldValueRepositoryInterface;
+use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationPaymentRepositoryInterface;
 use App\Repositories\Contracts\Donation\DonationRepositoryInterface;
 use App\Repositories\Contracts\DonorTier\DonorTierRepositoryInterface;
@@ -96,7 +99,6 @@ use App\Repositories\Contracts\Research\ResearchRepositoryInterface;
 use App\Repositories\Contracts\Research\ResearchRunRepositoryInterface;
 use App\Repositories\Contracts\Research\ResearchSourceRepositoryInterface;
 use App\Repositories\Contracts\Settings\InstitutionWelcomeMessageRepositoryInterface;
-use App\Repositories\Contracts\Department\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\TertiaryInstitution\TertiaryInstitutionRepositoryInterface;
 use App\Repositories\Contracts\Theme\ThemeRepositoryInterface;
 use App\Repositories\Contracts\User\UserRepositoryInterface;
@@ -111,6 +113,7 @@ use App\Repositories\Crm\ProspectRepository;
 use App\Repositories\Crm\ProspectStageHistoryRepository;
 use App\Repositories\CustomField\CustomFieldDefinitionRepository;
 use App\Repositories\CustomField\CustomFieldValueRepository;
+use App\Repositories\Department\DepartmentRepository;
 use App\Repositories\Donation\DonationPaymentRepository;
 use App\Repositories\Donation\DonationRepository;
 use App\Repositories\DonorTier\DonorTierRepository;
@@ -154,7 +157,6 @@ use App\Repositories\Research\ResearchRepository;
 use App\Repositories\Research\ResearchRunRepository;
 use App\Repositories\Research\ResearchSourceRepository;
 use App\Repositories\Settings\InstitutionWelcomeMessageRepository;
-use App\Repositories\Department\DepartmentRepository;
 use App\Repositories\TertiaryInstitution\TertiaryInstitutionRepository;
 use App\Repositories\Theme\ThemeRepository;
 use App\Repositories\User\UserRepository;
@@ -213,6 +215,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ContactMessageRepositoryInterface::class, ContactMessageRepository::class);
         $this->app->bind(NewsletterSubscriberRepositoryInterface::class, NewsletterSubscriberRepository::class);
         $this->app->bind(TrainingBookingRepositoryInterface::class, TrainingBookingRepository::class);
+        $this->app->bind(ComplimentaryTrainingRepositoryInterface::class, ComplimentaryTrainingRepository::class);
         $this->app->bind(CustomFieldDefinitionRepositoryInterface::class, CustomFieldDefinitionRepository::class);
         $this->app->bind(CustomFieldValueRepositoryInterface::class, CustomFieldValueRepository::class);
         $this->app->bind(GeneratedReportRepositoryInterface::class, GeneratedReportRepository::class);
@@ -340,6 +343,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('advance-boulevard-training-booking-create', function (Request $request) {
             return Limit::perMinute(5)->by((string) $request->ip());
+        });
+
+        // Looser than the other Boulevard forms: one campus IP may register all its nominees back to back.
+        RateLimiter::for('advance-boulevard-complimentary-training', function (Request $request) {
+            return Limit::perMinute(20)->by((string) $request->ip());
         });
 
         RateLimiter::for('advance-boulevard-newsletter-subscribe', function (Request $request) {

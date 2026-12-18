@@ -3,6 +3,7 @@
 namespace App\Repositories\Contracts\TertiaryInstitution;
 
 use App\Models\TertiaryInstitution;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface TertiaryInstitutionRepositoryInterface
@@ -15,6 +16,13 @@ interface TertiaryInstitutionRepositoryInterface
      * @param  array<string, mixed>  $filters
      */
     public function paginate(array $filters, int $perPage): LengthAwarePaginator;
+
+    /**
+     * Every verified row, onboarded or not, for Advance Boulevard's training form.
+     *
+     * @return Collection<int, TertiaryInstitution>
+     */
+    public function listVerified(?string $search): Collection;
 
     /**
      * Only universities onboarded as an active institution, for the public signup/profile dropdown.
